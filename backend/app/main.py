@@ -5,13 +5,15 @@ from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
-
 from app.database import init_db, get_db
 from app.providers import seed_providers, search_providers, get_provider
 from app.llm import ask_nemotron
 from app.rag.ingestion import ingest_provider
 from app.rag.retriever import retrieve_documents
 from app.services.rag_service import answer_with_rag
+from app.services.research_service import (run_research, DEFAULT_QUESTION)
+from app.rag.discovery import discover_sources
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -158,3 +160,54 @@ def ask(request: ResearchRequest):
             status_code=502,
             detail="Research generation failed."
         )
+
+
+class AgentResearchRequest(BaseModel):
+
+    provider: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
+    question: str = Field(
+        default=DEFAULT_QUESTION,
+        min_length=1,
+        max_length=2000
+    )
+
+    force_refresh: bool = False
+
+
+@app.post("/api/research")
+def research(request: AgentResearchRequest):
+
+    try:
+        return run_research(
+            provider=request.provider,
+            question=request.question,
+            force_refresh=request.force_refresh
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        )
+
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="Research workflow failed."
+        )
+
+
+@app.get("/api/research/discover/{provider}")
+def discover(provider: str):
+
+    if not provider.strip() or len(provider) > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid provider name"
+        )
+
+    return discover_sources(provider)

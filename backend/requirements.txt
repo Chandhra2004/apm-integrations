@@ -18,3 +18,5 @@ sqlalchemy
 beautifulsoup4
 sentence-transformers
 numpy
+ddgs
+pytest

@@ -1,27 +1,44 @@
 
 from mcp.server.fastmcp import FastMCP
-from app.rag.retriever import retrieve_documents
-from app.services.rag_service import answer_with_rag
 
 from app.database import init_db, SessionLocal
-from app.providers import seed_providers, search_providers, get_provider
+
+from app.providers import (
+    seed_providers,
+    search_providers,
+    get_provider
+)
+
+from app.rag.retriever import retrieve_documents
+from app.rag.discovery import discover_sources
+
+from app.services.research_service import (
+    run_research,
+    DEFAULT_QUESTION
+)
+
 
 mcp = FastMCP("APM Integrations")
 
+
 def initialize():
+
     init_db()
 
     db = SessionLocal()
+
     try:
         seed_providers(db)
     finally:
         db.close()
+
 
 @mcp.tool()
 def search_integrations(query: str = "") -> list[dict]:
     """Search the APM Integrations provider library."""
 
     db = SessionLocal()
+
     try:
         providers = search_providers(db, query)
 
@@ -34,42 +51,21 @@ def search_integrations(query: str = "") -> list[dict]:
             }
             for p in providers
         ]
+
     finally:
         db.close()
+
 
 @mcp.tool()
 def get_oauth_guide(provider_name: str) -> dict:
-    """Get the available OAuth documentation entry for a provider."""
+    """
+    Generate a structured OAuth integration guide
+    with claim-level evidence verification.
+    """
 
-    db = SessionLocal()
-    try:
-        provider = get_provider(db, provider_name)
-
-        if not provider:
-            return {
-                "found": False,
-                "message": f"{provider_name} is not in the provider library."
-            }
-
-        return {
-            "found": True,
-            "provider": provider.name,
-            "category": provider.category,
-            "description": provider.description,
-            "official_documentation": provider.documentation_url,
-            "guide_status": "Documentation entry only; detailed guide is planned."
-        }
-    finally:
-        db.close()
-
-@mcp.tool()
-def research_provider(provider_name: str, question: str = "Explain the OAuth setup requirements.") -> dict:
-    """Generate an evidence-grounded OAuth answer
-    using indexed provider documentation."""
-
-    return answer_with_rag(
+    return run_research(
         provider=provider_name,
-        question=question
+        question=DEFAULT_QUESTION
     )
 
 
@@ -79,8 +75,7 @@ def search_documentation(
     query: str
 ) -> list[dict]:
     """
-    Search indexed official OAuth documentation
-    and return relevant evidence.
+    Retrieve relevant indexed official documentation.
     """
 
     return retrieve_documents(
@@ -90,11 +85,35 @@ def search_documentation(
     )
 
 
+@mcp.tool()
+def discover_provider(provider_name: str) -> dict:
+    """
+    Discover official documentation and identify
+    unconfirmed candidate sources.
+    """
+
+    return discover_sources(provider_name)
+
+
+@mcp.tool()
+def research_provider(
+    provider_name: str,
+    question: str = DEFAULT_QUESTION,
+    force_refresh: bool = False
+) -> dict:
+    """
+    Execute the LangGraph OAuth research workflow.
+    Includes discovery, retrieval, research,
+    evidence verification and report generation.
+    """
+
+    return run_research(
+        provider=provider_name,
+        question=question,
+        force_refresh=force_refresh
+    )
+
 
 if __name__ == "__main__":
     initialize()
     mcp.run(transport="stdio")
-
-
-
-

@@ -1,22 +1,45 @@
 
+from urllib.parse import urlparse
+
 from app.database import init_db
 from app.rag.sources import get_sources
 from app.rag.scraper import scrape_document
 from app.rag.chunker import chunk_text
 from app.rag.embeddings import embed_texts
 from app.rag.vector_store import store_document
+from app.rag.discovery import OFFICIAL_DOMAINS
 
 
-def ingest_provider(provider: str) -> dict:
+def ingest_provider(
+    provider: str,
+    discovered_urls: list[str] | None = None
+) -> dict:
+
     provider = provider.strip().lower()
 
-    sources = get_sources(provider)
+    curated = get_sources(provider)
+
+    sources = list(dict.fromkeys(
+        curated + (discovered_urls or [])
+    ))
+
+    sources = sources[:8]
+
+    allowed_hosts = set(
+        OFFICIAL_DOMAINS.get(provider, [])
+    )
+
+    allowed_hosts.update(
+        urlparse(url).hostname
+        for url in curated
+        if urlparse(url).hostname
+    )
 
     if not sources:
         return {
             "provider": provider,
             "status": "no_sources",
-            "message": "No curated documentation sources found."
+            "results": []
         }
 
     init_db()
@@ -25,7 +48,13 @@ def ingest_provider(provider: str) -> dict:
 
     for url in sources:
         try:
-            document = scrape_document(url)
+            if urlparse(url).hostname not in allowed_hosts:
+                raise ValueError("Unconfirmed source domain")
+
+            document = scrape_document(
+                url,
+                allowed_hosts=allowed_hosts
+            )
 
             chunks = chunk_text(document["text"])
 
@@ -42,7 +71,7 @@ def ingest_provider(provider: str) -> dict:
             )
 
             results.append({
-                "url": url,
+                "url": document["url"],
                 "status": "success",
                 "chunks": len(chunks)
             })
