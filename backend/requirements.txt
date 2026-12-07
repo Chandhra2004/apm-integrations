@@ -7,3 +7,14 @@ openai
 langgraph
 mcp
 sqlalchemy
+fastapi
+uvicorn[standard]
+python-dotenv
+httpx
+openai
+langgraph
+mcp
+sqlalchemy
+beautifulsoup4
+sentence-transformers
+numpy

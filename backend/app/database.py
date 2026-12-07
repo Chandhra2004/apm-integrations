@@ -26,6 +26,31 @@ class Provider(Base):
     description = Column(Text, nullable=False)
     documentation_url = Column(String(500), nullable=False)
 
+
+class DocumentChunk(Base):
+    __tablename__ = "document_chunks"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    provider = Column(
+        String(100),
+        nullable=False,
+        index=True
+    )
+
+    source_url = Column(Text, nullable=False)
+
+    title = Column(Text, nullable=False)
+
+    content = Column(Text, nullable=False)
+
+    embedding = Column(Text, nullable=False)
+
+    chunk_index = Column(Integer, nullable=False)
+
+    retrieved_at = Column(String(50), nullable=False)
+
+
 def init_db():
     Base.metadata.create_all(bind=engine)
 
@@ -35,3 +60,4 @@ def get_db():
         yield db
     finally:
         db.close()
+

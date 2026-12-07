@@ -1,5 +1,7 @@
 
 from mcp.server.fastmcp import FastMCP
+from app.rag.retriever import retrieve_documents
+from app.services.rag_service import answer_with_rag
 
 from app.database import init_db, SessionLocal
 from app.providers import seed_providers, search_providers, get_provider
@@ -61,17 +63,33 @@ def get_oauth_guide(provider_name: str) -> dict:
         db.close()
 
 @mcp.tool()
-def research_provider(provider_name: str) -> dict:
-    """Request live OAuth research for a provider."""
+def research_provider(provider_name: str, question: str = "Explain the OAuth setup requirements.") -> dict:
+    """Generate an evidence-grounded OAuth answer
+    using indexed provider documentation."""
 
-    return {
-        "provider": provider_name,
-        "status": "not_implemented",
-        "message": (
-            "Live provider research will be connected "
-            "in the research-agent phase."
-        )
-    }
+    return answer_with_rag(
+        provider=provider_name,
+        question=question
+    )
+
+
+@mcp.tool()
+def search_documentation(
+    provider_name: str,
+    query: str
+) -> list[dict]:
+    """
+    Search indexed official OAuth documentation
+    and return relevant evidence.
+    """
+
+    return retrieve_documents(
+        provider=provider_name,
+        query=query,
+        top_k=6
+    )
+
+
 
 if __name__ == "__main__":
     initialize()
