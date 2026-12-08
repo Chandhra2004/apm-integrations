@@ -21,5 +21,5 @@ NVIDIA_MODEL = os.getenv(
     "nvidia/nemotron-3.5-lightning-30b-a3b"
 )
 
-DATABASE_PATH = DATA_DIR / "apm_integrations.db"
+DATABASE_PATH = Path(os.getenv("APM_DATABASE_PATH") or DATA_DIR / "apm_integrations.db").resolve()
 DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"

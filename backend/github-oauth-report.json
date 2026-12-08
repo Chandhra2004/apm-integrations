@@ -1,0 +1,406 @@
+{
+  "provider": "github",
+  "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
+  "status": "partial",
+  "difficulty": "Unknown",
+  "setup_estimate": "The device flow requires the app to poll POST https://github.com/login/oauth/access_token at the minimum interval retrieved from the device code response to avoid rate limit errors.",
+  "approval_estimate": "The access token expires after eight hours, and the refresh token expires after six months without use, for apps configured with expiring tokens.",
+  "claims": [
+    {
+      "category": "oauth_flow",
+      "statement": "The device authorization requires the grant type urn:ietf:params:oauth:grant-type:device_code as an input parameter when polling the OAuth token request.",
+      "evidence": [
+        {
+          "source_id": "S12",
+          "quote": "unsupported_grant_type The grant type must be urn:ietf:params:oauth:grant-type:device_code and included as an input parameter when you poll the OAuth token request POST https://github.com/login/oauth/access_token."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S12."
+    },
+    {
+      "category": "oauth_flow",
+      "statement": "The user must enter the user_code at https://github.com/login/device within 15 minutes (900 seconds) before a new device authorization is required.",
+      "evidence": [
+        {
+          "source_id": "S8",
+          "quote": "The user must enter a valid code within 15 minutes (or 900 seconds). After 15 minutes, you will need to request a new device authorization code with POST https://github.com/login/device/code."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S8."
+    },
+    {
+      "category": "redirect_uri",
+      "statement": "The redirect_uri is strongly recommended as the URL where users are sent after authorization, and must match the URI originally provided when the code was issued to prevent attacks.",
+      "evidence": [
+        {
+          "source_id": "S4",
+          "quote": "redirect_uri string Strongly recommended The URL in your application where users will be sent after authorization. See details below about redirect urls ... code_verifier string Strongly recommended Used to secure the authentication flow with PKCE ... Must be the original value used to generate the code_challenge in the authorization request."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S4."
+    },
+    {
+      "category": "permissions",
+      "statement": "OAuth apps can request multiple scopes separated by %20 in the authorization request; users can edit token scopes after the OAuth flow, potentially granting less access than originally requested.",
+      "evidence": [
+        {
+          "source_id": "S7",
+          "quote": "You can specify multiple scopes by separating them with a space using %20 ... Normally, these scopes will be identical to what you requested. However, users can edit their scopes, effectively granting your application less access than you originally requested."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S7."
+    },
+    {
+      "category": "security",
+      "statement": "PKCE code_verifier is required when code_challenge was sent during user authorization; must be the original value used to generate code_challenge.",
+      "evidence": [
+        {
+          "source_id": "S4",
+          "quote": "code_verifier string Strongly recommended Used to secure the authentication flow with PKCE (Proof Key for Code Exchange). Required if code_challenge was sent during the user authorization. Must be the original value used to generate the code_challenge in the authorization request."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S4."
+    },
+    {
+      "category": "limitations",
+      "statement": "The offline_access scope may have no effect for GitHub Enterprise Server instances that do not yet support expiring tokens, resulting in non-expiring tokens without refresh tokens.",
+      "evidence": [
+        {
+          "source_id": "S10",
+          "quote": "If your app supports both GitHub Enterprise Server and GitHub.com, you should be prepared for the offline_access scope to have no effect, because the GitHub Enterprise Server instance may not yet support expiring tokens. In this case, you will receive a non-expiring token and no refresh token."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S10."
+    },
+    {
+      "category": "app_registration",
+      "statement": "OAuth apps can be created under personal accounts or organizations with administrative access, limited to 100 apps per user/organization.",
+      "evidence": [
+        {
+          "source_id": "S2",
+          "quote": "A user or organization can own up to 100 OAuth apps."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence explicitly states that a user or organization can own up to 100 OAuth apps, matching the claim."
+    },
+    {
+      "category": "app_registration",
+      "statement": "OAuth app registration requires Application name, Homepage URL, and Authorization callback URL, with warnings against using sensitive data.",
+      "evidence": [
+        {
+          "source_id": "S3",
+          "quote": "In \"Application name\", type the name of your app. Warning Only use information in your OAuth app that you consider public. Avoid using sensitive data, such as internal URLs, when creating an OAuth app. In \"Homepage URL\", type the full URL to your app's website."
+        }
+      ],
+      "status": "PARTIALLY_SUPPORTED",
+      "reason": "The evidence confirms Application name and Homepage URL are required fields and warns against sensitive data, but Authorization callback URL is only mentioned as optional in the source context."
+    },
+    {
+      "category": "oauth_flow",
+      "statement": "The OAuth authorization code flow requires requesting device and user verification codes via POST https://github.com/login/device/code, then polling POST https://github.com/login/oauth/access_token with the device_code.",
+      "evidence": [
+        {
+          "source_id": "S1",
+          "quote": "Step 1: App requests the device and user verification codes from GitHub POST https://github.com/login/device/code Your app must request a user verification code and verification URL that the app will use to prompt the user to authenticate in the next step."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "The evidence only describes Step 1 of the device flow (requesting codes from POST https://github.com/login/device/code) but does not describe polling POST https://github.com/login/oauth/access_token with the device_code as required for the full flow."
+    },
+    {
+      "category": "oauth_flow",
+      "statement": "The device flow polls POST https://github.com/login/oauth/access_token until user authorization completes or device_code and user_code expire after 900 seconds (15 minutes).",
+      "evidence": [
+        {
+          "source_id": "S8",
+          "quote": "expires_in integer The number of seconds before the device_code and user_code expire. The default is 900 seconds or 15 minutes."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence from S8 explicitly states that device_code and user_code expire after 900 seconds (15 minutes), and the flow involves polling POST https://github.com/login/oauth/access_token."
+    },
+    {
+      "category": "permissions",
+      "statement": "OAuth scopes limit access for tokens and do not grant permissions beyond what the user already has; requested scopes are displayed on the authorization form.",
+      "evidence": [
+        {
+          "source_id": "S6",
+          "quote": "Scopes let you specify exactly what type of access you need. Scopes limit access for OAuth tokens. They do not grant any additional permission beyond that which the user already has."
+        }
+      ],
+      "status": "PARTIALLY_SUPPORTED",
+      "reason": "The evidence from S6 confirms that scopes limit access for OAuth tokens and do not grant additional permissions beyond what the user already has. However, the claim's statement about requested scopes being displayed on the authorization form is not explicitly confirmed in the provided quote, though it is contextually supported by the source title and surrounding documentation."
+    },
+    {
+      "category": "approval",
+      "statement": "OAuth app approval occurs when the user authorizes the app on the GitHub OAuth authorization page, granting requested scopes.",
+      "evidence": [
+        {
+          "source_id": "S4",
+          "quote": "scope string Context dependent A space-delimited list of scopes. If not provided, scope defaults to an empty list for users that have not authorized any scopes for the application."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "The evidence from S4 provides information about the 'scope' parameter defaulting to an empty list, but it does not explicitly describe the OAuth app approval process as occurring on an authorization page or describe the granting of requested scopes as the mechanism for approval. The connection between the quoted text and the claim is not sufficiently established."
+    },
+    {
+      "category": "limitations",
+      "statement": "OAuth apps can only act on behalf of a user, unlike GitHub Apps which can act independently of a user, and newly registered apps starting January 5, 2027 will only support expiring user access tokens.",
+      "evidence": [
+        {
+          "source_id": "S2",
+          "quote": "Both OAuth apps and GitHub Apps use OAuth 2.0. OAuth apps can only act on behalf of a user while GitHub Apps can either act on behalf of a user or independently of a user."
+        }
+      ],
+      "status": "PARTIALLY_SUPPORTED",
+      "reason": "The claim about OAuth apps only acting on behalf of a user and GitHub Apps acting independently is supported by the evidence, but the statement about newly registered apps starting January 5, 2027 only supporting expiring user access tokens is not included in this specific claim."
+    },
+    {
+      "category": "limitations",
+      "statement": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens; existing non-expiring tokens are not affected.",
+      "evidence": [
+        {
+          "source_id": "S3",
+          "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens. For these apps, you can't disable token expiration during registration."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence explicitly states that starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens, and existing non-expiring tokens are not affected."
+    },
+    {
+      "category": "setup_effort",
+      "statement": "Creating an OAuth app requires navigating to Developer Settings > OAuth Apps > New OAuth App and configuring application name, homepage URL, and authorization callback URL.",
+      "evidence": [
+        {
+          "source_id": "S3",
+          "quote": "In the upper-right corner of any page on GitHub, click your profile picture, then click Settings. In the left sidebar, click Developer settings. In the left sidebar, click OAuth apps. Click New OAuth App."
+        }
+      ],
+      "status": "PARTIALLY_SUPPORTED",
+      "reason": "The evidence describes the navigation steps to create an OAuth app, but the claim requires configuring application name, homepage URL, and authorization callback URL. The provided quote only mentions clicking New OAuth App, not the full configuration process."
+    },
+    {
+      "category": "setup_effort",
+      "statement": "The device flow requires the app to poll POST https://github.com/login/oauth/access_token at the minimum interval retrieved from the device code response to avoid rate limit errors.",
+      "evidence": [
+        {
+          "source_id": "S9",
+          "quote": "The app must use the minimum polling interval retrieved in step 1 to avoid rate limit errors."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The claim accurately reflects the evidence: the app must use the minimum polling interval from the device code response to avoid rate limit errors."
+    },
+    {
+      "category": "approval_timeline",
+      "statement": "The access token expires after eight hours, and the refresh token expires after six months without use, for apps configured with expiring tokens.",
+      "evidence": [
+        {
+          "source_id": "S11",
+          "quote": "The access token expires after eight hours, and the refresh token expires after six months without use."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The claim accurately reflects the evidence: access tokens expire after eight hours and refresh tokens expire after six months without use for apps configured with expiring tokens."
+    },
+    {
+      "category": "human_intervention",
+      "statement": "If a user clicks cancel during authorization, the app receives an access_denied error and the user cannot use the verification code again.",
+      "evidence": [
+        {
+          "source_id": "S12",
+          "quote": "access_denied When a user clicks cancel during the authorization process, you'll receive a access_denied error and the user won't be able to use the verification code again."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The claim accurately reflects the evidence: if a user clicks cancel during authorization, the app receives an access_denied error and the user cannot use the verification code again."
+    }
+  ],
+  "sources": [
+    {
+      "id": 61,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "about enabling the device flow in your app, see Modifying a GitHub App registration for GitHub Apps and Modifying an OAuth app for OAuth apps. Overview of the device flow Your app requests device and user verification codes and gets the authorization URL where the user will enter the user verification code. The app prompts the user to enter a user verification code at https://github.com/login/device . The app polls for the user authentication status. Once the user has authorized the device, the app will be able to make API calls with a new access token. Step 1: App requests the device and user verification codes from GitHub POST https://github.com/login/device/code Your app must request a user verification code and verification URL that the app will use to prompt the user to authenticate in the next step. This request also returns a device verification code that the app must use to receive an access token and check the status of user authentication.",
+      "retrieved_at": "2026-12-07T12:46:38.769145+00:00",
+      "score": 0.5717,
+      "source_id": "S1"
+    },
+    {
+      "id": 46,
+      "provider": "github",
+      "title": "Creating an OAuth app - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "content": "Creating an OAuth app You can create and register an OAuth app under your personal account or under any organization you have administrative access to. While creating your OAuth app, remember to protect your privacy by only using information you consider public. Copy markdown Note Consider building a GitHub App instead of an OAuth app. Both OAuth apps and GitHub Apps use OAuth 2.0. OAuth apps can only act on behalf of a user while GitHub Apps can either act on behalf of a user or independently of a user. GitHub Apps use fine-grained permissions, give the user more control over which repositories the app can access, and use short-lived installation access tokens. For more information, see Differences between GitHub Apps and OAuth apps and About creating GitHub Apps . Note A user or organization can own up to 100 OAuth apps. Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user",
+      "retrieved_at": "2026-12-07T12:46:36.361849+00:00",
+      "score": 0.4407,
+      "source_id": "S2"
+    },
+    {
+      "id": 47,
+      "provider": "github",
+      "title": "Creating an OAuth app - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "content": "Note A user or organization can own up to 100 OAuth apps. Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens. For these apps, you can't disable token expiration during registration. In the upper-right corner of any page on GitHub, click your profile picture, then click Settings . In the left sidebar, click Developer settings . In the left sidebar, click OAuth apps . Click New OAuth App . Note If you haven't created an app before, this button will say, Register a new application . In \"Application name\", type the name of your app. Warning Only use information in your OAuth app that you consider public. Avoid using sensitive data, such as internal URLs, when creating an OAuth app. In \"Homepage URL\", type the full URL to your app's website. Optionally, in \"Application description\", type a description of your app that users will see. In \"Authorization callback URL\",",
+      "retrieved_at": "2026-12-07T12:46:36.362849+00:00",
+      "score": 0.5601,
+      "source_id": "S3"
+    },
+    {
+      "id": 54,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "registered . redirect_uri string Strongly recommended The URL in your application where users will be sent after authorization. See details below about redirect urls . login string Optional Suggests a specific account to use for signing in and authorizing the app. scope string Context dependent A space-delimited list of scopes . If not provided, scope defaults to an empty list for users that have not authorized any scopes for the application. For users who have authorized scopes for the application, the user won't be shown the OAuth authorization page with the list of scopes. Instead, this step of the flow will automatically complete with the set of scopes the user has authorized for the application. For example, if a user has already performed the web flow twice and has authorized one token with user scope and another token with repo scope, a third web flow that does not provide a scope will receive a token with user and repo scope.",
+      "retrieved_at": "2026-12-07T12:46:38.766145+00:00",
+      "score": 0.5013,
+      "source_id": "S4"
+    },
+    {
+      "id": 58,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "in your application where users are sent after authorization. We can use this to match against the URI originally provided when the code was issued, to prevent attacks against your service. code_verifier string Strongly recommended Used to secure the authentication flow with PKCE (Proof Key for Code Exchange). Required if code_challenge was sent during the user authorization. Must be the original value used to generate the code_challenge in the authorization request. This can be stored in a cookie alongside the state parameter or in a session variable during authentication, depending on your application architecture. By default, the response takes the following form: access_token=gho_16C7e42F292c6912E7710c838347Ae178B4a &scope=repo%2Cgist &token_type=bearer You can also receive the response in different formats if you provide the format in the Accept header. For example, Accept: application/json or Accept: application/xml : Accept : application/json { \"access_token\" : \"gho_16C7e42F292c6912E7710c838347Ae178B4a\" , \"scope\" : \"repo,gist\" , \"token_type\" : \"bearer\" } Accept: application/xml < OAuth > < token_type > bearer </ token_type > <",
+      "retrieved_at": "2026-12-07T12:46:38.768145+00:00",
+      "score": 0.4887,
+      "source_id": "S5"
+    },
+    {
+      "id": 80,
+      "provider": "github",
+      "title": "Scopes for OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "content": "In this article Scopes for OAuth apps Scopes let you specify exactly what type of access you need. Scopes limit access for OAuth tokens. They do not grant any additional permission beyond that which the user already has. Copy markdown In this article Note Consider building a GitHub App instead of an OAuth app. GitHub Apps use fine-grained permissions instead of scopes, which give you more control over what your app can do. For more information, see Differences between GitHub Apps and OAuth apps and About creating GitHub Apps . When setting up an OAuth app on GitHub, requested scopes are displayed to the user on the authorization form. Note If you're building a GitHub App, you don’t provide scopes in your authorization request. For more on this, see Authenticating with a GitHub App on behalf of a user . Check headers to see what OAuth scopes you have, and what the API action accepts: $ curl -H \"Authorization: Bearer",
+      "retrieved_at": "2026-12-07T12:46:40.187181+00:00",
+      "score": 0.7386,
+      "source_id": "S6"
+    },
+    {
+      "id": 87,
+      "provider": "github",
+      "title": "Scopes for OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "content": "expiring tokens. Use this scope to test and gradually roll out support for expiring tokens. For more information, see Authorizing OAuth apps . Note Your OAuth app can request the scopes in the initial authorization request. You can specify multiple scopes by separating them with a space using %20 : https://github.com/login/oauth/authorize? client_id=...& scope=user%20repo_deployment Requested scopes and granted scopes The scope attribute lists scopes attached to the token that were granted by the user. Normally, these scopes will be identical to what you requested. However, users can edit their scopes, effectively granting your application less access than you originally requested. Also, users can edit token scopes after the OAuth flow is completed. You should be aware of this possibility and adjust your application's behavior accordingly. It's important to handle error cases where a user chooses to grant you less access than you originally requested. For example, applications can warn or otherwise communicate with their users that they will see reduced functionality",
+      "retrieved_at": "2026-12-07T12:46:40.190181+00:00",
+      "score": 0.6666,
+      "source_id": "S7"
+    },
+    {
+      "id": 63,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "browser. This code is 8 characters with a hyphen in the middle. verification_uri string The verification URL where users need to enter the user_code : https:/ / github.com/ login/ device . expires_in integer The number of seconds before the device_code and user_code expire. The default is 900 seconds or 15 minutes. interval integer The minimum number of seconds that must pass before you can make a new access token request ( POST https:/ / github.com/ login/ oauth/ access_token ) to complete the device authorization. For example, if the interval is 5, then you cannot make a new request until 5 seconds pass. If you make more than one request over 5 seconds, then you will hit the rate limit and receive a slow_down error. You can also receive the response in different formats if you provide the format in the Accept header. For example, Accept: application/json or Accept: application/xml : Accept : application/json { \"device_code\" : \"3584d83530557fdd1f46af8289938c8ef79f9dc5\" , \"user_code\" :",
+      "retrieved_at": "2026-12-07T12:46:38.769145+00:00",
+      "score": 0.4116,
+      "source_id": "S8"
+    },
+    {
+      "id": 65,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "the device POST https://github.com/login/oauth/access_token Your app will make device authorization requests that poll POST https://github.com/login/oauth/access_token , until the device and user codes expire or the user has successfully authorized the app with a valid user code. The app must use the minimum polling interval retrieved in step 1 to avoid rate limit errors. For more information, see Rate limits for the device flow . The user must enter a valid code within 15 minutes (or 900 seconds). After 15 minutes, you will need to request a new device authorization code with POST https://github.com/login/device/code . Once the user has authorized, the app will receive an access token that can be used to make requests to the API on behalf of a user. The endpoint takes the following input parameters. Parameter name Type Description client_id string Required. The client ID you received from GitHub for your OAuth app. device_code string Required. The device_code you received from the POST https:/ / github.com/ login/",
+      "retrieved_at": "2026-12-07T12:46:38.770144+00:00",
+      "score": 0.4001,
+      "source_id": "S9"
+    },
+    {
+      "id": 52,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "token and a refresh token even if your app is not configured to use expiring tokens. If your app supports both GitHub Enterprise Server and GitHub.com, you should be prepared for the offline_access scope to have no effect, because the GitHub Enterprise Server instance may not yet support expiring tokens. In this case, you will receive a non-expiring token and no refresh token, so your app should not assume that a refresh token is always returned. Requiring expiring tokens for your app If your app is configured to use non-expiring access tokens, update your app to use refresh tokens and then enable token expiration. Newly issued access tokens will expire and be accompanied by refresh tokens. This change does not affect existing tokens. To replace a non-expiring token, have the user sign in again. To configure this setting for your app, see Activating optional features for OAuth apps . Web application flow Note If you are building a GitHub App,",
+      "retrieved_at": "2026-12-07T12:46:38.765147+00:00",
+      "score": 0.6881,
+      "source_id": "S10"
+    },
+    {
+      "id": 51,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "the device flow support expiring tokens. Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens. The access token expires after eight hours, and the refresh token expires after six months without use. You can use the refresh token to generate a new access token and a new refresh token. For more information, see Refreshing an access token with a refresh token . Opting in to expiring tokens at runtime To test and gradually roll out support for expiring tokens, you can opt in to receive an expiring token and a refresh token for an individual sign-in by requesting the offline_access scope in addition to your other scopes. When you request the offline_access scope, you will receive an expiring access token and a refresh token even if your app is not configured to use expiring tokens. If your app supports both GitHub Enterprise Server and GitHub.com, you should be prepared",
+      "retrieved_at": "2026-12-07T12:46:38.765147+00:00",
+      "score": 0.6712,
+      "source_id": "S11"
+    },
+    {
+      "id": 69,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "access token. The error response includes the new interval that you must use. expired_token If the device code expired, then you will see the token_expired error. You must make a new request for a device code. unsupported_grant_ type The grant type must be urn:ietf:params:oauth:grant-type:device_ code and included as an input parameter when you poll the OAuth token request POST https:/ / github.com/ login/ oauth/ access_token . incorrect_client_ credentials For the device flow, you must pass your app's client ID, which you can find on your app settings page. The client_secret is not needed for the device flow. incorrect_device_ code The device_code provided is not valid. access_denied When a user clicks cancel during the authorization process, you'll receive a access_denied error and the user won't be able to use the verification code again. device_flow_disabled Device flow has not been enabled in the app's settings. For more information, see Device flow . For more information, see the OAuth 2.0 Device Authorization Grant",
+      "retrieved_at": "2026-12-07T12:46:38.772144+00:00",
+      "score": 0.4132,
+      "source_id": "S12"
+    },
+    {
+      "id": 79,
+      "provider": "github",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "content": "can access for a user, see Discovering resources for a user . Troubleshooting Troubleshooting authorization request errors Troubleshooting OAuth app access token request errors Device flow errors Token expiration and revocation Further reading About authentication to GitHub",
+      "retrieved_at": "2026-12-07T12:46:38.775145+00:00",
+      "score": 0.4126,
+      "source_id": "S13"
+    },
+    {
+      "id": 82,
+      "provider": "github",
+      "title": "Scopes for OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "content": "grants the ability to manage projects owned by users. repo:status Grants read/write access to commit statuses in public and private repositories. This scope is only necessary to grant other users or services access to private repository commit statuses without granting access to the code. repo_deployment Grants access to deployment statuses for public and private repositories. This scope is only necessary to grant other users or services access to deployment statuses, without granting access to the code. public_repo Limits access to public repositories. That includes read/write access to code, commit statuses, repository projects, collaborators, and deployment statuses for public repositories and organizations. Also required for starring public repositories. repo:invite Grants accept/decline abilities for invitations to collaborate on a repository. This scope is only necessary to grant other users or services access to invites without granting access to the code. security_events Grants: read and write access to security events in the code scanning API This scope is only necessary to grant other",
+      "retrieved_at": "2026-12-07T12:46:40.188181+00:00",
+      "score": 0.1889,
+      "source_id": "S14"
+    },
+    {
+      "id": 85,
+      "provider": "github",
+      "title": "Scopes for OAuth apps - GitHub Docs",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "content": "that this scope includes user:email and user:follow . read:user Grants access to read a user's profile data. user:email Grants read access to a user's email addresses. user:follow Grants access to follow or unfollow other users. project Grants read/write access to user and organization projects. read:project Grants read only access to user and organization projects. delete_repo Grants access to delete adminable repositories. write:packages Grants access to upload or publish a package in GitHub Packages. For more information, see Publishing a package . read:packages Grants access to download or install packages from GitHub Packages. For more information, see Installing a package . delete:packages Grants access to delete packages from GitHub Packages. For more information, see Deleting and restoring a package . admin:gpg_key Fully manage GPG keys. write:gpg_key Create, list, and view details for GPG keys. read:gpg_key List and view details for GPG keys. codespace Grants the ability to create and manage codespaces. Codespaces can expose a GITHUB_TOKEN which may have a different",
+      "retrieved_at": "2026-12-07T12:46:40.189181+00:00",
+      "score": 0.1772,
+      "source_id": "S15"
+    }
+  ],
+  "unconfirmed_candidates": [],
+  "unanswered_questions": [
+    "Exact approval timeline for workspace administrator approval of OAuth apps",
+    "Specific setup effort duration for full OAuth integration",
+    "Marketplace publication review timeline for GitHub OAuth apps",
+    "Approval requirements need further confirmation.",
+    "Required permissions and scopes need further confirmation.",
+    "Security requirements need further confirmation.",
+    "Agent capabilities need further confirmation."
+  ],
+  "errors": [],
+  "verification_summary": {
+    "total_claims": 18,
+    "supported": 6,
+    "partially_supported": 4,
+    "unverified": 8,
+    "contradicted": 0,
+    "support_rate": 33.3
+  },
+  "workflow_trace": [
+    "Found 43 indexed chunks for github",
+    "Retrieved 15 evidence chunks in full_guide mode",
+    "Generated 18 claims",
+    "Evaluated 18 claims",
+    "Structured report assembled in full_guide mode"
+  ],
+  "generated_at": "2026-12-07T15:32:12.147208+00:00",
+  "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+}

@@ -1,0 +1,1273 @@
+{
+  "metadata": {
+    "provider": "slack",
+    "display_name": "Slack",
+    "category": "Communication",
+    "origin": "prebuilt",
+    "schema_version": "1.0",
+    "review_status": "machine_checked",
+    "generated_at": "2026-12-08T14:59:55.842295+00:00",
+    "last_reviewed_at": null,
+    "reviewed_by": null,
+    "source_count": 4,
+    "model": null,
+    "testing_status": "Checked against current official documentation. Credentialed setup, real OAuth installation, and provider approval remain untested."
+  },
+  "report": {
+    "provider": "slack",
+    "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
+    "status": "completed",
+    "guide_scope": "Slack OAuth v2 for a workspace app with a bot token and a one-workspace pilot.",
+    "implementation_steps": [
+      {
+        "title": "Create a workspace app",
+        "detail": "Open Slack App Management and create a Slack app in a development workspace. Set its OAuth callback under OAuth & Permissions and copy its client ID and secret.",
+        "url": "https://docs.slack.dev/app-management/distribution/"
+      },
+      {
+        "title": "Configure bot scopes",
+        "detail": "Choose only the bot scopes required for your test, such as chat:write to post an authorized message. Add user scopes only when an action must run as the member.",
+        "url": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      {
+        "title": "Install through OAuth v2",
+        "detail": "Send the installer to https://slack.com/oauth/v2/authorize. Validate state on callback and exchange the code using oauth.v2.access, passing the same redirect_uri when used in the first step.",
+        "url": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      {
+        "title": "Verify and store the workspace token",
+        "detail": "Store the bot access token per workspace. Test an authorized call in the dev workspace. If token rotation is enabled, store the refreshed credentials when rotating.",
+        "url": "https://docs.slack.dev/authentication/using-token-rotation/"
+      },
+      {
+        "title": "Plan installation and review",
+        "detail": "Pilot in an approved workspace and ask a workspace owner or administrator if policy blocks installation. Before commercial launch, review Marketplace prerequisites, including the active-workspace install requirement and review stages.",
+        "url": "https://docs.slack.dev/app-management/distribution/"
+      }
+    ],
+    "approval_estimate": "A pilot depends on workspace install policy. Commercial distribution goes through Slack Marketplace. Slack lists up to 10 business days for initial feedback and up to 10 weeks for functional review of a new submission.",
+    "claims": [
+      {
+        "category": "app_registration",
+        "statement": "Open Slack App Management and create a Slack app in a development workspace. Set its OAuth callback under OAuth & Permissions and copy its client ID and secret.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S1",
+            "quote": "create a Slack app"
+          },
+          {
+            "source_id": "S2",
+            "quote": "redirect URL will"
+          }
+        ]
+      },
+      {
+        "category": "permissions",
+        "statement": "Choose only the bot scopes required for your test, such as chat:write to post an authorized message. Add user scopes only when an action must run as the member.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S3",
+            "quote": "Bot scopes should"
+          },
+          {
+            "source_id": "S4",
+            "quote": "user_scope=<user_scope>."
+          }
+        ]
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "Send the installer to https://slack.com/oauth/v2/authorize. Validate state on callback and exchange the code using oauth.v2.access, passing the same redirect_uri when used in the first step.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S5",
+            "quote": "https://slack.com/oauth/v2/authorize"
+          },
+          {
+            "source_id": "S6",
+            "quote": "oauth.v2.access API"
+          }
+        ]
+      },
+      {
+        "category": "security",
+        "statement": "Store the bot access token per workspace. Test an authorized call in the dev workspace. If token rotation is enabled, store the refreshed credentials when rotating.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S7",
+            "quote": "refresh token and"
+          }
+        ]
+      },
+      {
+        "category": "approval",
+        "statement": "Pilot in an approved workspace and ask a workspace owner or administrator if policy blocks installation. Before commercial launch, review Marketplace prerequisites, including the active-workspace install requirement and review stages.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S8",
+            "quote": "unlisted fashion."
+          },
+          {
+            "source_id": "S9",
+            "quote": "10 or more active workspaces"
+          },
+          {
+            "source_id": "S10",
+            "quote": "10 business days"
+          },
+          {
+            "source_id": "S11",
+            "quote": "10 weeks for new"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "source_id": "S1",
+        "title": "Slack app distribution",
+        "original_source_url": "https://docs.slack.dev/app-management/distribution/",
+        "source_url": "https://docs.slack.dev/app-management/distribution/",
+        "content": "create a Slack app",
+        "retrieved_at": "2026-12-08T14:52:04.430830+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S2",
+        "title": "Slack OAuth v2",
+        "original_source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "content": "redirect URL will",
+        "retrieved_at": "2026-12-08T14:52:03.731234+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S3",
+        "title": "Slack OAuth v2",
+        "original_source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "content": "Bot scopes should",
+        "retrieved_at": "2026-12-08T14:52:03.731234+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S4",
+        "title": "Slack OAuth v2",
+        "original_source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "content": "user_scope=<user_scope>.",
+        "retrieved_at": "2026-12-08T14:52:03.731234+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S5",
+        "title": "Slack OAuth v2",
+        "original_source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "content": "https://slack.com/oauth/v2/authorize",
+        "retrieved_at": "2026-12-08T14:52:03.731234+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S6",
+        "title": "Slack OAuth v2",
+        "original_source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "content": "oauth.v2.access API",
+        "retrieved_at": "2026-12-08T14:52:03.731234+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S7",
+        "title": "Slack token rotation",
+        "original_source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+        "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+        "content": "refresh token and",
+        "retrieved_at": "2026-12-08T14:52:04.403220+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S8",
+        "title": "Slack app distribution",
+        "original_source_url": "https://docs.slack.dev/app-management/distribution/",
+        "source_url": "https://docs.slack.dev/app-management/distribution/",
+        "content": "unlisted fashion.",
+        "retrieved_at": "2026-12-08T14:52:04.430830+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S9",
+        "title": "Slack Marketplace review",
+        "original_source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+        "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+        "content": "10 or more active workspaces",
+        "retrieved_at": "2026-12-08T14:52:04.034657+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S10",
+        "title": "Slack Marketplace review",
+        "original_source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+        "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+        "content": "10 business days",
+        "retrieved_at": "2026-12-08T14:52:04.034657+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S11",
+        "title": "Slack Marketplace review",
+        "original_source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+        "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+        "content": "10 weeks for new",
+        "retrieved_at": "2026-12-08T14:52:04.034657+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      }
+    ],
+    "testing_status": "Checked against current official documentation. Credentialed setup, real OAuth installation, and provider approval remain untested.",
+    "verification_summary": {
+      "total_claims": 5,
+      "supported": 5,
+      "support_rate": 100
+    },
+    "visibility": "shared",
+    "publication_safe": true,
+    "publication_eligible": true,
+    "contains_session_evidence": false,
+    "unconfirmed_candidates": [],
+    "unanswered_questions": [],
+    "generated_at": "2026-12-08T14:59:55.842295+00:00",
+    "difficulty": "Moderate",
+    "difficulty_method": "curated_rubric",
+    "setup_estimate": "3–7.5 hours of engineering time (heuristic)"
+  },
+  "assessment": {
+    "provider": "slack",
+    "difficulty": {
+      "level": "Moderate",
+      "score": 9,
+      "maximum_score": 18,
+      "coverage": 100.0,
+      "confidence": "Low",
+      "rubric_version": "1.0",
+      "factors": [
+        {
+          "name": "Application registration",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Registration and callback prerequisites. Open Slack App Management and create a Slack app in a development workspace. Set its OAuth callback under OAuth & Permissions and copy its client ID and secret.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.slack.dev/app-management/distribution/",
+              "quote": "create a Slack app"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "redirect URL will"
+            }
+          ]
+        },
+        {
+          "name": "OAuth implementation",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Authorization and API routing. Send the installer to https://slack.com/oauth/v2/authorize. Validate state on callback and exchange the code using oauth.v2.access, passing the same redirect_uri when used in the first step.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "https://slack.com/oauth/v2/authorize"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "oauth.v2.access API"
+            }
+          ]
+        },
+        {
+          "name": "Permission complexity",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "Scope and permission selection. Choose only the bot scopes required for your test, such as chat:write to post an authorized message. Add user scopes only when an action must run as the member.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "Bot scopes should"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "user_scope=<user_scope>."
+            }
+          ]
+        },
+        {
+          "name": "Approval requirements",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "Consent and release requirements for this scope. Pilot in an approved workspace and ask a workspace owner or administrator if policy blocks installation. Before commercial launch, review Marketplace prerequisites, including the active-workspace install requirement and review stages.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://docs.slack.dev/app-management/distribution/",
+              "quote": "unlisted fashion."
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+              "quote": "10 or more active workspaces"
+            },
+            {
+              "source_id": "S10",
+              "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+              "quote": "10 business days"
+            },
+            {
+              "source_id": "S11",
+              "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+              "quote": "10 weeks for new"
+            }
+          ]
+        },
+        {
+          "name": "Token lifecycle and security",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "State, credentials and token lifecycle. Store the bot access token per workspace. Test an authorized call in the dev workspace. If token rotation is enabled, store the refreshed credentials when rotating.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+              "quote": "refresh token and"
+            }
+          ]
+        },
+        {
+          "name": "Human intervention",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Actions that require an operator or user. Pilot in an approved workspace and ask a workspace owner or administrator if policy blocks installation. Before commercial launch, review Marketplace prerequisites, including the active-workspace install requirement and review stages.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://docs.slack.dev/app-management/distribution/",
+              "quote": "unlisted fashion."
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+              "quote": "10 or more active workspaces"
+            },
+            {
+              "source_id": "S10",
+              "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+              "quote": "10 business days"
+            },
+            {
+              "source_id": "S11",
+              "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+              "quote": "10 weeks for new"
+            }
+          ]
+        }
+      ],
+      "explanation": "9/18 on the six-factor rubric for this guide's stated scope. Scores are documentation-based engineering judgments."
+    },
+    "engineering_effort": {
+      "total_estimate": {
+        "minimum": 3.0,
+        "maximum": 7.5,
+        "unit": "hours",
+        "basis": "engineering_estimate",
+        "confidence": "Low",
+        "description": "Approximately 3–7.5 developer-hours for a reference OAuth integration. Excludes external approval waiting time.",
+        "assumptions": [
+          "One developer familiar with OAuth 2.0.",
+          "An existing backend application is available.",
+          "A provider account and test environment are available.",
+          "The target integration uses a supported OAuth flow.",
+          "The developer has permission to configure the application."
+        ],
+        "exclusions": [
+          "Provider application verification waiting time.",
+          "Marketplace review waiting time.",
+          "Administrator approval waiting time.",
+          "Legal and compliance reviews.",
+          "Production infrastructure provisioning.",
+          "Provider-specific API business logic.",
+          "Unexpected debugging or account restrictions."
+        ],
+        "evidence": [
+          {
+            "source_id": "S1",
+            "source_url": "https://docs.slack.dev/app-management/distribution/",
+            "quote": "create a Slack app"
+          },
+          {
+            "source_id": "S2",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "quote": "redirect URL will"
+          },
+          {
+            "source_id": "S5",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "quote": "https://slack.com/oauth/v2/authorize"
+          },
+          {
+            "source_id": "S6",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "quote": "oauth.v2.access API"
+          },
+          {
+            "source_id": "S3",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "quote": "Bot scopes should"
+          },
+          {
+            "source_id": "S4",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "quote": "user_scope=<user_scope>."
+          },
+          {
+            "source_id": "S7",
+            "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+            "quote": "refresh token and"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "name": "Application registration",
+          "description": "Create or configure the application and obtain its client configuration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.slack.dev/app-management/distribution/",
+                "quote": "create a Slack app"
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "redirect URL will"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.slack.dev/app-management/distribution/",
+              "quote": "create a Slack app"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "redirect URL will"
+            }
+          ]
+        },
+        {
+          "name": "Redirect URI configuration",
+          "description": "Configure and validate the callback URL for the selected OAuth flow.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S5",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "https://slack.com/oauth/v2/authorize"
+              },
+              {
+                "source_id": "S6",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "oauth.v2.access API"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "https://slack.com/oauth/v2/authorize"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "oauth.v2.access API"
+            }
+          ]
+        },
+        {
+          "name": "Scope and permission configuration",
+          "description": "Identify and configure the minimum permissions required by the integration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S3",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "Bot scopes should"
+              },
+              {
+                "source_id": "S4",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "user_scope=<user_scope>."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "Bot scopes should"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "user_scope=<user_scope>."
+            }
+          ]
+        },
+        {
+          "name": "OAuth authorization implementation",
+          "description": "Implement the authorization request, callback handling and token exchange for the selected flow.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.75,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S5",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "https://slack.com/oauth/v2/authorize"
+              },
+              {
+                "source_id": "S6",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "oauth.v2.access API"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "https://slack.com/oauth/v2/authorize"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "oauth.v2.access API"
+            }
+          ]
+        },
+        {
+          "name": "Token storage and security",
+          "description": "Implement appropriate token storage and applicable security controls.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.0,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S5",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "https://slack.com/oauth/v2/authorize"
+              },
+              {
+                "source_id": "S6",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "oauth.v2.access API"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+                "quote": "refresh token and"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "https://slack.com/oauth/v2/authorize"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "oauth.v2.access API"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+              "quote": "refresh token and"
+            }
+          ]
+        },
+        {
+          "name": "Integration testing",
+          "description": "Test authorization, token handling, permission failures and an authorized API request using a test account.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S5",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "https://slack.com/oauth/v2/authorize"
+              },
+              {
+                "source_id": "S6",
+                "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+                "quote": "oauth.v2.access API"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "https://slack.com/oauth/v2/authorize"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "oauth.v2.access API"
+            }
+          ]
+        },
+        {
+          "name": "Token lifecycle handling",
+          "description": "Implement refresh or rotation handling if enabled or required for the selected integration.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S7",
+                "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+                "quote": "refresh token and"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+              "quote": "refresh token and"
+            }
+          ]
+        }
+      ],
+      "prerequisites": [
+        "Authorized provider account.",
+        "Existing backend application.",
+        "Access to application configuration.",
+        "A suitable test environment."
+      ],
+      "assumptions": [
+        "One developer familiar with OAuth 2.0.",
+        "An existing backend application is available.",
+        "A provider account and test environment are available.",
+        "The target integration uses a supported OAuth flow.",
+        "The developer has permission to configure the application."
+      ],
+      "exclusions": [
+        "Provider application verification waiting time.",
+        "Marketplace review waiting time.",
+        "Administrator approval waiting time.",
+        "Legal and compliance reviews.",
+        "Production infrastructure provisioning.",
+        "Provider-specific API business logic.",
+        "Unexpected debugging or account restrictions."
+      ],
+      "explanation": "The total is the sum of illustrative task-level engineering estimates. Documentation supports the existence of relevant integration mechanisms, not the numerical duration estimates. These estimates have not been calibrated against measured implementation times."
+    },
+    "approval": {
+      "user_consent": {
+        "name": "OAuth user consent",
+        "authority": "end_user",
+        "status": "unknown",
+        "description": "Authorization granted by the appropriate user or resource owner. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "workspace_admin_approval": {
+        "name": "Workspace administrator approval",
+        "authority": "workspace_admin",
+        "status": "conditional",
+        "description": "Pilot in an approved workspace and ask a workspace owner or administrator if policy blocks installation. Before commercial launch, review Marketplace prerequisites, including the active-workspace install requirement and review stages.",
+        "applies_when": "Pilot in an approved workspace and ask a workspace owner or administrator if policy blocks installation. Before commercial launch, review Marketplace prerequisites, including the active-workspace install requirement and review stages.",
+        "required_actions": [
+          "Identify applicable workspace policies.",
+          "Prepare an installation or approval request.",
+          "Obtain authorization from the appropriate workspace administrator if required."
+        ],
+        "required_materials": [],
+        "human_action_required": true,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [
+          {
+            "source_id": "S8",
+            "source_url": "https://docs.slack.dev/app-management/distribution/",
+            "quote": "unlisted fashion."
+          },
+          {
+            "source_id": "S9",
+            "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+            "quote": "10 or more active workspaces"
+          },
+          {
+            "source_id": "S10",
+            "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+            "quote": "10 business days"
+          },
+          {
+            "source_id": "S11",
+            "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+            "quote": "10 weeks for new"
+          }
+        ],
+        "uncertainties": [
+          "No dependable approval duration has been established.",
+          "Confirm that the documented condition applies to the intended integration.",
+          "Requirement classification is based on deterministic text rules and requires scenario-specific review."
+        ]
+      },
+      "organization_admin_approval": {
+        "name": "Organization administrator approval",
+        "authority": "organization_admin",
+        "status": "unknown",
+        "description": "Approval controlled by an organization, enterprise or tenant administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "provider_review": {
+        "name": "Provider application verification",
+        "authority": "provider",
+        "status": "unknown",
+        "description": "Application verification, security review or other approval performed by the provider. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "marketplace_review": {
+        "name": "Marketplace review",
+        "authority": "marketplace",
+        "status": "unknown",
+        "description": "Review associated with listing or distributing an application through a provider marketplace. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "overall_timeline": {
+        "minimum": null,
+        "maximum": null,
+        "unit": null,
+        "basis": "unknown",
+        "confidence": "Unknown",
+        "description": "Unknown — no dependable overall approval duration was established.",
+        "assumptions": [],
+        "exclusions": [],
+        "evidence": []
+      },
+      "summary": "Conditional approval paths: Workspace administrator approval. Requirements needing confirmation: OAuth user consent, Organization administrator approval, Provider application verification, Marketplace review.",
+      "uncertainties": [
+        "Approval requirements depend on the intended scopes, application type, account policies and distribution model.",
+        "User consent is not equivalent to provider application verification.",
+        "Marketplace listing review is not automatically required for every OAuth integration.",
+        "A documented processing duration does not guarantee approval.",
+        "Suggested actions are engineering guidance, not independently verified provider submission instructions.",
+        "No real application submission or approval process has been tested."
+      ]
+    },
+    "agent_access": {
+      "capabilities": [
+        {
+          "action": "Prepare application registration",
+          "automation": "partially_automatable",
+          "description": "An agent can potentially prepare registration instructions and configuration values. Actual app creation requires authorized access and a supported interface.",
+          "prerequisites": [
+            "Provider documentation.",
+            "Authorized developer account."
+          ],
+          "restrictions": [
+            "Do not assume an app registration API exists.",
+            "Do not bypass account verification or provider access restrictions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.slack.dev/app-management/distribution/",
+              "quote": "create a Slack app"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "redirect URL will"
+            }
+          ]
+        },
+        {
+          "action": "Recommend OAuth scopes",
+          "automation": "automatable",
+          "description": "An agent can map documented permissions to intended application features and recommend least-privilege scope configurations.",
+          "prerequisites": [
+            "Documented provider permissions.",
+            "A defined integration use case."
+          ],
+          "restrictions": [
+            "Recommendations require review.",
+            "The agent cannot grant itself additional permissions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "Bot scopes should"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "user_scope=<user_scope>."
+            }
+          ]
+        },
+        {
+          "action": "Prepare OAuth authorization request",
+          "automation": "unknown",
+          "description": "An agent can potentially construct an authorization request using documented endpoints and parameters.",
+          "prerequisites": [
+            "Valid client configuration.",
+            "Documented authorization endpoint.",
+            "Correct redirect URI.",
+            "Required security parameters."
+          ],
+          "restrictions": [
+            "The authorization request must respect the selected OAuth flow.",
+            "Constructing a request does not grant authorization."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Grant interactive OAuth consent",
+          "automation": "unknown",
+          "description": "Where interactive consent applies, authorization must come from the appropriate user or authorized party.",
+          "prerequisites": [
+            "Authorized user.",
+            "Valid authorization request."
+          ],
+          "restrictions": [
+            "An agent must not approve consent on behalf of an unauthorized user.",
+            "Existing grants and non-interactive flows may behave differently."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Exchange authorization code",
+          "automation": "automatable",
+          "description": "An authorized backend can automate the token exchange when the provider documents an applicable code flow.",
+          "prerequisites": [
+            "Valid authorization code.",
+            "Required client authentication.",
+            "Applicable OAuth security parameters."
+          ],
+          "restrictions": [
+            "Never expose client secrets in frontend code or agent prompts.",
+            "Use the documented token endpoint."
+          ],
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "https://slack.com/oauth/v2/authorize"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+              "quote": "oauth.v2.access API"
+            }
+          ]
+        },
+        {
+          "action": "Manage token refresh or rotation",
+          "automation": "automatable",
+          "description": "An authorized backend can implement documented refresh or rotation mechanisms where supported and enabled.",
+          "prerequisites": [
+            "Applicable token lifecycle mechanism.",
+            "Valid credentials.",
+            "Secure token storage."
+          ],
+          "restrictions": [
+            "Refresh behavior is provider-specific.",
+            "Do not assume tokens expire by default.",
+            "Do not assume refresh tokens are issued."
+          ],
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+              "quote": "refresh token and"
+            }
+          ]
+        },
+        {
+          "action": "Obtain administrator approval",
+          "automation": "unknown",
+          "description": "An agent may prepare an approval request, but cannot independently grant administrator authorization.",
+          "prerequisites": [
+            "Applicable approval requirement.",
+            "Authorized administrator."
+          ],
+          "restrictions": [
+            "Administrator approval must not be bypassed.",
+            "Approval may depend on workspace or organization policy."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Prepare provider review submission",
+          "automation": "unknown",
+          "description": "An agent may assist with technical documentation and review preparation. Submission and approval depend on the applicable provider process.",
+          "prerequisites": [
+            "Documented review requirements.",
+            "Authorized application owner.",
+            "Applicable review materials."
+          ],
+          "restrictions": [
+            "Do not fabricate compliance claims.",
+            "Do not guarantee provider approval.",
+            "Do not treat marketplace listing as universally mandatory."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Execute authorized API operations",
+          "automation": "unknown",
+          "description": "An agent may execute documented API operations through an authorized integration runtime.",
+          "prerequisites": [
+            "Valid access token.",
+            "Required permissions.",
+            "Documented API operation.",
+            "An implemented execution tool."
+          ],
+          "restrictions": [
+            "Only perform authorized operations.",
+            "Respect rate limits and provider policy.",
+            "OAuth access does not imply access to every provider API.",
+            "APM research tools do not themselves execute provider business operations."
+          ],
+          "evidence": []
+        }
+      ],
+      "human_actions": [
+        "Ensure an authorized account owner can create or configure the application."
+      ],
+      "limitations": [
+        "Automation classifications describe potential engineering capabilities, not tools already implemented by APM.",
+        "An AI agent must not bypass OAuth consent or administrator approval.",
+        "Credentials and tokens must be handled through an authorized secure runtime.",
+        "Provider access is limited by granted permissions and applicable policies.",
+        "No real OAuth installation or provider approval has been tested."
+      ],
+      "summary": "4 of 9 capability areas have relevant supporting documentation. Automation classifications are engineering judgments and have not been validated through real provider execution."
+    },
+    "limitations": [
+      "Difficulty scoring uses an evidence-based heuristic.",
+      "Engineering estimates are planning assumptions.",
+      "External approval waiting time is excluded from engineering effort.",
+      "Unknown requirements must not be interpreted as unnecessary.",
+      "Documentation research does not prove successful OAuth installation.",
+      "Machine verification is not independent human verification."
+    ],
+    "generated_at": "2026-12-08T14:59:56.487578+00:00"
+  }
+}

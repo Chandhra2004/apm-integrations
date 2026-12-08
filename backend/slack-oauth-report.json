@@ -1,0 +1,372 @@
+{
+  "provider": "slack",
+  "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
+  "status": "partial",
+  "difficulty": "Moderate",
+  "setup_estimate": "Setting up Slack OAuth integration involves configuring redirect URLs, specifying scopes (including optional scopes), and implementing the authorization code exchange endpoint.",
+  "approval_estimate": "For org-level installations, upgrading from workspace-level to org-wide installation may require Org Owner or Org Admin approval depending on app distribution method.",
+  "claims": [
+    {
+      "category": "security",
+      "statement": "PKCE (Proof Key for Code Exchange) is configured through the app manifest and causes refresh tokens to expire in 30 days instead of lasting indefinitely.",
+      "evidence": [
+        {
+          "source_id": "S3",
+          "quote": "Note that if PKCE is enabled, all refresh tokens issued to your app will expire in 30 days instead of lasting indefinitely."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S3."
+    },
+    {
+      "category": "limitations",
+      "statement": "Non-Enterprise scopes are not org-compatible and may cause installation restrictions for enterprise workspaces.",
+      "evidence": [
+        {
+          "source_id": "S6",
+          "quote": "The following is a list of scopes that are not org-compatible: bot"
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S6."
+    },
+    {
+      "category": "limitations",
+      "statement": "Desktop redirects are not allowed to request bot scopes, and custom URI schemes are always treated as desktop redirects requiring PKCE parameters.",
+      "evidence": [
+        {
+          "source_id": "S6",
+          "quote": "Desktop redirects are not allowed to request bot scopes. Refreshes for those tokens do not require a client_secret because they are intended to be used on a public client. Custom URI schemes (e.g. myApp://auth) are always treated as desktop redirects."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S6."
+    },
+    {
+      "category": "setup_effort",
+      "statement": "App manifest configuration requires specifying oauth_config with redirect_urls, scopes, and optional PKCE or token rotation settings.",
+      "evidence": [
+        {
+          "source_id": "S3",
+          "quote": "Here's what a sample app manifest looks like with PKCE enabled: JSON YAML { \"display_information\" : { \"name\" : \"My PKCE App\" } , \"features\" : { \"bot_user\" : { \"display_name\" : \"PKCE_App\" , \"always_online\" : false } } , \"oauth_config\" : { \"redirect_urls\" : [ \"myapp://oauth\" ] , \"scopes\" : { \"user\" : [ \"chat:write\" ] } , \"pkce_enabled\" : true } }"
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "Quote does not match source S3."
+    },
+    {
+      "category": "app_registration",
+      "statement": "Slack app registration requires configuring OAuth settings in the app settings or app manifest before initiating the authorization code flow.",
+      "evidence": [
+        {
+          "source_id": "S1",
+          "quote": "Optional scopes allow you to mark certain permissions as optional during app configuration, giving users more control over what data your app can access while reducing installation abandonment. You can designate scopes as optional in two ways: via the app settings or the app manifest."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The claim correctly states that Slack app registration requires configuring OAuth settings in the app settings or app manifest before initiating the authorization code flow. The evidence from S1 explicitly describes how to designate scopes as optional via the app settings or app manifest, confirming the requirement for OAuth configuration during app registration."
+    },
+    {
+      "category": "oauth_flow",
+      "statement": "The Slack OAuth v2 authorization code flow requires three steps: requesting scopes, waiting for user approval, and exchanging the temporary authorization code for an access token.",
+      "evidence": [
+        {
+          "source_id": "S2",
+          "quote": "Implementing an OAuth flow can feel hard because there are a lot of steps, but your app really only has to worry about three steps to make OAuth work: requesting scopes, waiting for a user to give their approval, and exchanging a temporary authorization code for an access token."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The claim accurately describes the three steps of the Slack OAuth v2 authorization code flow: requesting scopes, waiting for user approval, and exchanging the temporary authorization code for an access token. This is directly supported by the S2 evidence quote."
+    },
+    {
+      "category": "oauth_flow",
+      "statement": "The OAuth flow begins by redirecting users to Slack's authorization endpoint with specified scopes using the format: https://slack.com/oauth/v2/authorize?scope=<bot_scope>&client_id=<app_client_id>",
+      "evidence": [
+        {
+          "source_id": "S2",
+          "quote": "Replace the client_id with your app's client ID, and add the scopes you'd like. Bot scopes should be added as scope=<bot_scope>, and user scopes should be added as user_scope=<user_scope>."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The claim correctly states that the OAuth flow begins by redirecting users to Slack's authorization endpoint with specified scopes using the format https://slack.com/oauth/v2/authorize?scope=<bot_scope>&client_id=<app_client_id>. The S2 evidence provides the exact URL format and confirms that bot scopes are added as scope=<bot_scope> and client_id is required."
+    },
+    {
+      "category": "redirect_uri",
+      "statement": "The redirect_uri parameter must match or be a subdirectory of a Redirect URL configured under App Management, and cannot contain an anchor ( # ).",
+      "evidence": [
+        {
+          "source_id": "S5",
+          "quote": "Your redirect_uri must match or be a subdirectory of a Redirect URL configured under App Management. A Redirect URL can not contain an anchor ( # )."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The claim about redirect_uri matching or being a subdirectory of a configured Redirect URL and not containing an anchor is explicitly supported by the Slack Developer Docs quote in evidence S5."
+    },
+    {
+      "category": "permissions",
+      "statement": "Slack scopes determine which API endpoints an app can access, with bot scopes enabling server-side operations and user scopes enabling user-level actions.",
+      "evidence": [
+        {
+          "source_id": "S2",
+          "quote": "Those scopes determine exactly which doors your app can open."
+        }
+      ],
+      "status": "UNVERIFIED",
+      "reason": "The evidence S2 only quotes 'Those scopes determine exactly which doors your app can open' which does not explicitly state that bot scopes enable server-side operations and user scopes enable user-level actions; the claim's specific categorization is not established by this evidence."
+    },
+    {
+      "category": "permissions",
+      "statement": "Optional scopes can be designated via app settings (unchecking checkboxes) or app manifest (bot_optional or user_optional fields), allowing users more control and reducing installation abandonment.",
+      "evidence": [
+        {
+          "source_id": "S1",
+          "quote": "Optional scopes allow you to mark certain permissions as optional during app configuration, giving users more control over what data your app can access while reducing installation abandonment."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The claim about optional scopes being designated via app settings or manifest is directly supported by the quote from S1 and the detailed explanation in source_context S1."
+    },
+    {
+      "category": "security",
+      "statement": "Token rotation must be enabled via OAuth & Permissions section of app settings for unpublished apps, or via Published App Settings for Marketplace-published apps.",
+      "evidence": [
+        {
+          "source_id": "S9",
+          "quote": "If your app is not published in the Slack Marketplace, token rotation is enabled via the OAuth & Permissions section of your app settings."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence explicitly states that token rotation is enabled via the OAuth & Permissions section for unpublished apps, matching the claim exactly."
+    },
+    {
+      "category": "setup_effort",
+      "statement": "Setting up Slack OAuth integration involves configuring redirect URLs, specifying scopes (including optional scopes), and implementing the authorization code exchange endpoint.",
+      "evidence": [
+        {
+          "source_id": "S5",
+          "quote": "Your redirect_uri must match or be a subdirectory of a Redirect URL configured under App Management."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence describes configuring redirect URLs and specifying scopes as part of the OAuth setup process, supporting the claim's setup requirements."
+    },
+    {
+      "category": "approval",
+      "statement": "During the OAuth flow, users must approve the requested scopes before the authorization code can be exchanged for an access token.",
+      "evidence": [
+        {
+          "source_id": "S2",
+          "quote": "your app really only has to worry about three steps to make OAuth work: requesting scopes, waiting for a user to give their approval, and exchanging a temporary authorization code for an access token."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence explicitly mentions users giving approval as one of the three essential steps in the OAuth flow, directly supporting the claim."
+    },
+    {
+      "category": "approval_timeline",
+      "statement": "For org-level installations, upgrading from workspace-level to org-wide installation may require Org Owner or Org Admin approval depending on app distribution method.",
+      "evidence": [
+        {
+          "source_id": "S12",
+          "quote": "When the app is already installed on individual workspaces in that org, upgrading to an org-level installation may require an Org Owner or Org Admin: other members are either directed to a workspace where they can install the app, or shown an error asking them to contact an admin."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence from S12 explicitly states that upgrading from workspace-level to org-level installation may require Org Owner or Org Admin approval, and non-admin members are directed to install in their workspace or shown an error asking to contact an admin."
+    },
+    {
+      "category": "agent_capabilities",
+      "statement": "After OAuth completion, the app receives an access token that allows it to make Web API requests on behalf of the workspace or user, with scope permissions determining API access level.",
+      "evidence": [
+        {
+          "source_id": "S4",
+          "quote": "At the end of the OAuth flow, your app gains an access token. Your app's access token allows your app to open doors to the Slack platform."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence from S4 explicitly states that at the end of the OAuth flow, the app gains an access token, and during the OAuth flow, scopes are specified which determine exactly which doors the app can open (i.e., API access level)."
+    },
+    {
+      "category": "human_intervention",
+      "statement": "Org-level installations may require admin intervention when upgrading from workspace-level to org-wide installation, with non-admin members being directed to install in their workspace or shown an error.",
+      "evidence": [
+        {
+          "source_id": "S12",
+          "quote": "When the app is already installed on individual workspaces in that org, upgrading to an org-level installation may require an Org Owner or Org Admin: other members are either directed to a workspace where they can install the app, or shown an error asking them to contact an admin."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence from S12 explicitly states that when upgrading from workspace-level to org-level installation, non-admin members are either directed to install in their workspace or shown an error asking them to contact an admin, confirming admin intervention may be required."
+    },
+    {
+      "category": "limitations",
+      "statement": "Refresh tokens issued with PKCE enabled expire after 30 days, requiring re-authentication or token refresh before that period elapses.",
+      "evidence": [
+        {
+          "source_id": "S6",
+          "quote": "Note that if PKCE is enabled, all refresh tokens issued to your app will expire in 30 days instead of lasting indefinitely."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence explicitly states that if PKCE is enabled, all refresh tokens issued will expire in 30 days instead of lasting indefinitely."
+    },
+    {
+      "category": "security",
+      "statement": "Access tokens and refresh tokens should be stored securely in a database or secure datastore, not in code, and refresh tokens are designed to be used only once.",
+      "evidence": [
+        {
+          "source_id": "S10",
+          "quote": "Persist the refresh_token from every response. The previous token stops working as soon as it is redeemed, so an app that keeps reusing its original refresh token will fail on the second refresh. Use the new refresh_token when you need to refresh the tokens."
+        }
+      ],
+      "status": "SUPPORTED",
+      "reason": "The evidence explicitly states that refresh tokens should be persisted in a database or secure datastore (not in code) and that refresh tokens are designed to be used only once."
+    }
+  ],
+  "sources": [
+    {
+      "id": 12,
+      "provider": "slack",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "content": "For org-level installations, use the enterprise.id and is_enterprise_install fields. Optional scopes ​ Optional scopes allow you to mark certain permissions as optional during app configuration, giving users more control over what data your app can access while reducing installation abandonment. You can designate scopes as optional in two ways: via the app settings or the app manifest. App settings : In the app settings, uncheck the checkbox next to any scope you want to mark as optional. App manifest : Add optional scopes to the bot_optional or user_optional fields within the oauth_config.scopes object. Optional scopes must also be listed in the corresponding bot or user fields. JSON YAML \"oauth_config\" : { \"scopes\" : { \"bot\" : [ \"commands\" , \"chat:write\" , \"chat:write.public\" , \"metadata.message:read\" , \"links:read\" , \"assistant:write\" , \"im:history\" , \"reactions:write\" ] , \"bot_optional\" : [ \"chat:write\" ] , \"user\" : [ \"channels:history\" , \"reactions:read\" , \"reactions:write\" ] , \"user_optional\" : [ \"reactions:write\" ] } , \"redirect_urls\" : [",
+      "retrieved_at": "2026-12-07T12:45:37.741396+00:00",
+      "score": 0.2254,
+      "source_id": "S1"
+    },
+    {
+      "id": 2,
+      "provider": "slack",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "content": "your app needs. Those scopes determine exactly which doors your app can open. Implementing an OAuth flow can feel hard because there are a lot of steps, but your app really only has to worry about three steps to make OAuth work: requesting scopes, waiting for a user to give their approval, and exchanging a temporary authorization code for an access token. Redirecting a user to Slack can be done with a single link. For example: [Add to Slack](https://slack.com/oauth/v2/authorize?scope=incoming-webhook&client_id=33336676.569200954261) Replace the client_id with your app's client ID, and add the scopes you'd like. Bot scopes should be added as scope=<bot_scope> , and user scopes should be added as user_scope=<user_scope> . For example, if your app only has one bot scope and it is incoming-webhook , the redirect would look like that shown above. If your app has a user scope, it might look like this instead: https://slack.com/oauth/v2/authorize?user_scope=search%3Aread&client_id=33336676.569200954261 If your app has both a bot and a user scope, it might",
+      "retrieved_at": "2026-12-07T12:45:37.738399+00:00",
+      "score": 0.4338,
+      "source_id": "S2"
+    },
+    {
+      "id": 29,
+      "provider": "slack",
+      "title": "Using PKCE | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/using-pkce/",
+      "content": "configured through the app manifest API. Here's what a sample app manifest looks like with PKCE enabled: JSON YAML { \"display_information\" : { \"name\" : \"My PKCE App\" } , \"features\" : { \"bot_user\" : { \"display_name\" : \"PKCE_App\" , \"always_online\" : false } } , \"oauth_config\" : { \"redirect_urls\" : [ \"myapp://oauth\" ] , \"scopes\" : { \"user\" : [ \"chat:write\" ] } , \"pkce_enabled\" : true } , \"settings\" : { \"org_deploy_enabled\" : false , \"socket_mode_enabled\" : false , \"token_rotation_enabled\" : true } } display_information : name : My PKCE App features : bot_user : display_name : PKCE_App always_online : false oauth_config : redirect_urls : - myapp : //oauth scopes : user : - chat : write pkce_enabled : true settings : org_deploy_enabled : false socket_mode_enabled : false token_rotation_enabled : true PKCE flow ​ Full details of the PKCE flow can be found in the RFC , but the high level flow is: Before initiating the OAuth flow,",
+      "retrieved_at": "2026-12-07T12:45:39.890872+00:00",
+      "score": 0.4704,
+      "source_id": "S3"
+    },
+    {
+      "id": 1,
+      "provider": "slack",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "content": "Copy as markdown On this page Slack apps are installed with a v2 OAuth 2.0 flow. Your app can act with its own identity instead of acting on behalf of users, without requesting excessive permissions that could cause installations to be rejected. OAuth 2.0 refers to the 2.0 version of the OAuth spec , and this is our second version of OAuth 2.0. For the rest of this guide, we'll just refer to it as \"OAuth\". How it works: a high-level overview ​ OAuth allows a user in any Slack workspace to install your app. At the end of the OAuth flow, your app gains an access token. Your app's access token allows your app to open doors to the Slack platform. During the OAuth flow, you specify which scopes your app needs. Those scopes determine exactly which doors your app can open. Implementing an OAuth flow can feel hard because there are a lot of steps, but your app",
+      "retrieved_at": "2026-12-07T12:45:37.737399+00:00",
+      "score": 0.4612,
+      "source_id": "S4"
+    },
+    {
+      "id": 7,
+      "provider": "slack",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "content": "to what was specified as the redirect_uri in the previous step, and adds a verification code to that URL. Access : Your server retrieves the verification code from the previous step and sends it to the oauth.v2.access API endpoint to exchange that code for an access token. If you sent a redirect_uri field in the first step, you must send that same field with the same value in this step. If there are multiple Redirect URL values configured, but no redirect_uri parameter is sent, the OAuth flow will use the first Redirect URL listed on the App Management page. You can use the redirect_uri parameter in your oauth/v2/authorize redirect as mentioned above and configure a Redirect URL in the App Management page. Your redirect_uri must match or be a subdirectory of a Redirect URL configured under App Management . A Redirect URL can not contain an anchor ( # ). REDIRECT_URL: https://example.com/path GOOD redirect_uri: https://example.com/path GOOD: https://example.com/path/subdir/other BAD: http://example.com/bar BAD:",
+      "retrieved_at": "2026-12-07T12:45:37.740396+00:00",
+      "score": 0.2925,
+      "source_id": "S5"
+    },
+    {
+      "id": 27,
+      "provider": "slack",
+      "title": "Using PKCE | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/using-pkce/",
+      "content": "well. Note that if PKCE is enabled, all refresh tokens issued to your app will expire in 30 days instead of lasting indefinitely. Though it is not required, if you wish to support token rotation on the server side, then you may enable token rotation. See the Using token rotation docs for more details. Once the PKCE setting is enabled, your app may use the PKCE arguments (e.g. code_challenge , code_challenge_method and code_verifier ) for any OAuth request. However, your app must use the PKCE arguments if you are redirecting to a custom URI scheme. Desktop redirects are not allowed to request bot scopes. Refreshes for those tokens do not require a client_secret because they are intended to be used on a public client. The following qualifies as a desktop redirect: Custom URI schemes (e.g. myApp://auth ) are always treated as desktop redirects. We will reject any custom URI schemes if PKCE parameters are not used. Redirects to localhost (e.g.",
+      "retrieved_at": "2026-12-07T12:45:39.889872+00:00",
+      "score": 0.5689,
+      "source_id": "S6"
+    },
+    {
+      "id": 25,
+      "provider": "slack",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "content": "submitted for review by the app developer. Non-Enterprise scopes ​ The following is a list of scopes that are not org-compatible: bot Copy as markdown How it works: a high-level overview Obtaining access tokens with OAuth 1. Request scopes 2. Wait for a user to approve your requested scopes 3. Exchange a temporary authorization code for an access token The user-centric flow: the oauth.v2.user.access method Exchanging the code with oauth.v2.user.access Comparing oauth.v2.access and oauth.v2.user.access endpoints Appending scopes Securing OAuth connections for enterprise customers More about tokens Using tokens Revoking tokens Storing tokens securely Errors Non-Enterprise scopes",
+      "retrieved_at": "2026-12-07T12:45:37.746397+00:00",
+      "score": 0.4394,
+      "source_id": "S7"
+    },
+    {
+      "id": 20,
+      "provider": "slack",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "content": "requesting files:write , the resulting token will have the new scope added to the previous set: channels:read channels:write files:write identify . This process can be repeated any number of times, and each scope you request is additive to the scopes you've already been awarded. It is not possible to downgrade an access token's scopes. As you make Web API requests, a x-oauth-scopes HTTP header will be returned with every response indicating which scopes the calling token currently has: x-oauth-scopes: identity.basic,reactions:read Securing OAuth connections for enterprise customers ​ When your app completes the OAuth flow with a Slack workspace, we strongly recommend verifying that the connecting user's account matches the enterprise customer's expected domain. After exchanging the authorization code for an access token: Call the team.info and users.info API methods to retrieve the workspace's domain configuration. Compare the domain on your side against the workspace's domain to ensure the user is connecting with their corporate account rather than a personal one.",
+      "retrieved_at": "2026-12-07T12:45:37.744398+00:00",
+      "score": 0.5613,
+      "source_id": "S8"
+    },
+    {
+      "id": 36,
+      "provider": "slack",
+      "title": "Using token rotation | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+      "content": "newly issued or migrated tokens within 12 hours. Test your existing app in a development environment before enabling token rotation in production. Before you turn on token rotation, consider how you're going to test your implementation. You don't want all your access tokens to expire before you've successfully figured out how to refresh them. If your app is not published in the Slack Marketplace, token rotation is enabled via the OAuth & Permissions section of your app settings . If your app is published in the Slack Marketplace, now is a good time to follow the advice in our guide to testing Slack Marketplace apps . Apps published in the Slack Marketplace can have token rotation enabled via the Published App Settings section of your app settings . If you're using a Bolt app, you're all set! If not, keep reading. The next section is just for you. Exchange the long-lived access token ​ A Slack app implemented with OAuth",
+      "retrieved_at": "2026-12-07T12:45:42.052362+00:00",
+      "score": 0.2916,
+      "source_id": "S9"
+    },
+    {
+      "id": 42,
+      "provider": "slack",
+      "title": "Using token rotation | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+      "content": "\"app_id\" : \"A0123456789\" } Persist the refresh_token from every response. The previous token stops working as soon as it is redeemed, so an app that keeps reusing its original refresh token will fail on the second refresh. Use the new refresh_token when you need to refresh the tokens. Schedule a task to refresh your access token before the expires_in time. If you don't refresh your access token in time, you'll receive an error when you make an API call with the expired access token. Store the refresh token as you would an access token, in a database or secure datastore (not in code). Refresh tokens are designed to be used once. After calling the oauth.v2.access API method, the refresh token you used is revoked after a short grace period. Calling the oauth.v2.access API method will not immediately invalidate your existing access token. If you need to immediately revoke an access token, you can call the auth.revoke API method. 2 active",
+      "retrieved_at": "2026-12-07T12:45:42.055362+00:00",
+      "score": 0.6944,
+      "source_id": "S10"
+    },
+    {
+      "id": 43,
+      "provider": "slack",
+      "title": "Using token rotation | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/using-token-rotation/",
+      "content": "the oauth.v2.access API method will not immediately invalidate your existing access token. If you need to immediately revoke an access token, you can call the auth.revoke API method. 2 active token limit If you refresh your credentials repeatedly before expiration (e.g., by calling the oauth.v2.access API method multiple times for the same token within a 12 hour period), we will enforce a limit of 2 active tokens. If more than 2 tokens exist after the refresh, the oldest additional token will be revoked. Once you've successfully refreshed an access token, congratulations! You're now developing with a more secure app that makes use of token rotation. App manifests and token rotation ​ You may also create a new app that makes use of token rotation using app manifests . Add the following to your app manifest YAML to enable token rotation: JSON YAML { \"settings\" : { \"token_rotation_enabled\" : true } } settings : token_rotation_enabled : true Uninstalling apps ​ Slack",
+      "retrieved_at": "2026-12-07T12:45:42.055362+00:00",
+      "score": 0.625,
+      "source_id": "S11"
+    },
+    {
+      "id": 9,
+      "provider": "slack",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "content": "org-level installation rather than a single-workspace one. When the app is already installed on individual workspaces in that org, upgrading to an org-level installation may require an Org Owner or Org Admin: other members are either directed to a workspace where they can install the app, or shown an error asking them to contact an admin. How the team parameter is treated for an app not publicly distributed depends on whether it can be installed at the org-level: Situation Result Your app does not support org-wide installation. Your app can only be installed on the workspace that owns it. Slack asks the user to sign in to that workspace if they aren't already, so team can't send the installation anywhere else. Your app is created inside an Enterprise org that supports org-wide installation. Your app can be installed on any workspace in the same org, and team can select among them. See the immediate table below for more info, noting",
+      "retrieved_at": "2026-12-07T12:45:37.740396+00:00",
+      "score": 0.2444,
+      "source_id": "S12"
+    }
+  ],
+  "unconfirmed_candidates": [],
+  "unanswered_questions": [
+    "Exact approval timeline for Slack Marketplace publication review",
+    "Specific setup effort duration for typical AI agent builder implementation",
+    "Detailed comparison of org-wide vs workspace-level installation requirements"
+  ],
+  "errors": [],
+  "verification_summary": {
+    "total_claims": 18,
+    "supported": 13,
+    "partially_supported": 0,
+    "unverified": 5,
+    "contradicted": 0,
+    "support_rate": 72.2
+  },
+  "workflow_trace": [
+    "Found 45 indexed chunks for slack",
+    "Retrieved 12 evidence chunks in full_guide mode",
+    "Generated 18 claims",
+    "Evaluated 18 claims",
+    "Structured report assembled in full_guide mode"
+  ],
+  "generated_at": "2026-12-07T16:24:28.849591+00:00",
+  "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+}

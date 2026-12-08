@@ -1,5 +1,8 @@
 
 import { useEffect, useState, useRef } from "react";
+import Assessment from "./Assessment.jsx";
+import SourceConfirmation from "./SourceConfirmation.jsx";
+import { guideMarkdown, isPublicReport, providerFromInput, reportPlanning, safeUrl } from "./reportUtils.js";
 
 import {
   Workflow,
@@ -29,8 +32,7 @@ import "./App.css";
 // ==========================================
 
 const API = (
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:8000"
+  import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "")
 ).replace(/\/$/, "");
 
 const GUIDE =
@@ -44,6 +46,7 @@ const NAV = [
   ["MCP tools", Network],
   ["System status", Activity],
 ];
+
 
 const GROUPS = [
   [
@@ -79,20 +82,6 @@ const label = (value) =>
       character.toUpperCase()
     );
 
-function safeUrl(value) {
-  try {
-    const url = new URL(value);
-
-    return url.protocol === "https:" &&
-      !url.username &&
-      !url.password
-      ? url.href
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 async function request(path, options = {}) {
   const response = await fetch(
     API + path,
@@ -100,9 +89,11 @@ async function request(path, options = {}) {
   );
 
   if (!response.ok) {
-    throw new Error(
-      `Backend request failed (${response.status}).`
-    );
+    const body = await response.json().catch(() => null);
+    const error = new Error(typeof body?.detail === "string"
+      ? body.detail : `Backend request failed (${response.status}).`);
+    error.status = response.status;
+    throw error;
   }
 
   return response.json();
@@ -117,7 +108,7 @@ function readHistory() {
     return Array.isArray(history)
       ? history.filter(
           (report) =>
-            report &&
+            isPublicReport(report) &&
             Array.isArray(report.claims) &&
             typeof report.provider === "string"
         )
@@ -164,12 +155,13 @@ function Badge({ status }) {
 // STRUCTURED RESEARCH REPORT
 // ==========================================
 
-function Report({ report: r }) {
+function Report({ report: r, onEndSession, onResearch, busy }) {
   const [tab, setTab] = useState("All");
 
   const sources = r.sources || [];
   const claims = r.claims || [];
   const v = r.verification_summary || {};
+  const planning = reportPlanning(r);
 
   const visible =
     tab === "All"
@@ -180,15 +172,11 @@ function Report({ report: r }) {
           )?.[1].includes(claim.category)
         );
 
-  function exportReport() {
-    const url = URL.createObjectURL(
-      new Blob(
-        [JSON.stringify(r, null, 2)],
-        {
-          type: "application/json",
-        }
-      )
-    );
+  function exportReport(markdown = false) {
+    const url = URL.createObjectURL(new Blob(
+      [markdown ? guideMarkdown(r) : JSON.stringify(r, null, 2)],
+      { type: markdown ? "text/markdown" : "application/json" },
+    ));
 
     const anchor = document.createElement("a");
 
@@ -197,7 +185,7 @@ function Report({ report: r }) {
     anchor.download = `${r.provider.replace(
       /[^a-z0-9-]/gi,
       "-"
-    )}-oauth-report.json`;
+    )}-oauth-report.${markdown ? "md" : "json"}`;
 
     anchor.click();
 
@@ -212,21 +200,26 @@ function Report({ report: r }) {
       <div className="section-head">
         <div>
           <div className="eyebrow">
-            RESEARCH REPORT
+            {r.cache_hit ? "PREBUILT GUIDE" : "LIVE RESEARCH"}
           </div>
 
-          <h2>{label(r.provider)}</h2>
+          <h2>{r.guide_metadata?.display_name || label(r.provider)}</h2>
 
-          <p>{r.question}</p>
+          <p>{r.guide_scope || r.question}</p>
         </div>
 
-        <button
-          className="secondary"
-          onClick={exportReport}
-        >
-          <Download size={16} />
-          Export JSON
-        </button>
+        {isPublicReport(r) ? (
+          <div className="inline">
+            {r.cache_hit && (
+              <a className="secondary" href={`?guide=${encodeURIComponent(r.guideSlug)}`}>Shareable guide link</a>
+            )}
+            {r.cache_hit && <button className="secondary" disabled={busy} onClick={onResearch}>Research current docs</button>}
+            <button className="secondary" onClick={() => exportReport(true)}><Download size={16} /> Export Markdown</button>
+            <button className="secondary" onClick={() => exportReport()}><Download size={16} /> Export JSON</button>
+          </div>
+        ) : (
+          <button className="secondary" onClick={onEndSession}>End private session</button>
+        )}
       </div>
 
       <div className="inline">
@@ -240,13 +233,14 @@ function Report({ report: r }) {
             : ""}
         </span>
       </div>
-
+        {r.privateSession && <p className="notice">Private report · Available in this tab until the session ends.</p>}
+      {r.status === "partial" && <p className="notice">Partial guide. The steps below use verified findings. Check open requirements before relying on the guide for launch.</p>}
       {/* REPORT METRICS */}
 
       <div className="metrics">
         <div className="panel">
           <small>Difficulty · heuristic</small>
-          <h3>{r.difficulty || "Unknown"}</h3>
+          <h3>{planning.difficulty}</h3>
         </div>
 
         <div className="panel">
@@ -266,7 +260,7 @@ function Report({ report: r }) {
           <small>Supported claims</small>
 
           <h3>
-            {v.supported ?? 0}/
+            {v.supported ?? v.supported_claims ?? 0}/
             {v.total_claims ?? claims.length}
           </h3>
         </div>
@@ -282,7 +276,7 @@ function Report({ report: r }) {
       <div className="two">
         <div className="panel">
           <h3>Setup estimate</h3>
-          <p>{r.setup_estimate || "Unknown"}</p>
+          <p>{planning.setup}</p>
         </div>
 
         <div className="panel">
@@ -290,6 +284,29 @@ function Report({ report: r }) {
           <p>{r.approval_estimate || "Unknown"}</p>
         </div>
       </div>
+
+      {!!r.implementation_steps?.length && (
+        <section className="panel">
+          <h3>Implementation steps</h3>
+          <ol className="assessment-list">
+            {r.implementation_steps.map((step) => (
+              <li key={step.title}>
+                <strong>{step.title}</strong>
+                <p>{step.detail} <Link url={step.url}>Documentation</Link></p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {!!r.next_checks?.length && (
+        <section className="panel">
+          <h3>What to verify next</h3>
+          <ul className="assessment-list">
+            {r.next_checks.map((check) => <li key={check}>{check}</li>)}
+          </ul>
+        </section>
+      )}
 
       <p className="notice">
         <ShieldCheck size={18} />
@@ -299,6 +316,13 @@ function Report({ report: r }) {
 
         {" Unsupported claims are not implementation instructions."}
       </p>
+
+      {r.assessment && (
+        <details className="panel">
+          <summary>View integration assessment</summary>
+          <Assessment assessment={r.assessment} origin={r.origin} freshness={r.freshness} />
+        </details>
+      )}
 
       {/* UNANSWERED QUESTIONS */}
 
@@ -322,32 +346,6 @@ function Report({ report: r }) {
         <div className="notice">
           Some research steps failed. Results may
           be incomplete. Consult local backend logs.
-        </div>
-      )}
-
-      {/* UNCONFIRMED SOURCES */}
-
-      {!!r.unconfirmed_candidates?.length && (
-        <div className="panel">
-          <h3>Unconfirmed sources</h3>
-
-          <p>
-            These candidates have not been accepted
-            as official evidence.
-          </p>
-
-          {r.unconfirmed_candidates.map(
-            (source, index) => (
-              <p key={index}>
-                <Link url={source.url || source.href}>
-                  {source.title ||
-                    source.url ||
-                    source.href ||
-                    "Candidate"}
-                </Link>
-              </p>
-            )
-          )}
         </div>
       )}
 
@@ -421,6 +419,8 @@ function Report({ report: r }) {
           </ol>
         </div>
       ) : (
+
+        
         /* CLAIMS AND VERIFICATION */
 
         <div className="stack">
@@ -516,14 +516,44 @@ function Report({ report: r }) {
 // MAIN APPLICATION
 // ==========================================
 
+function enrichReport(payload, privateSession = false, researchRequest = null) {
+  return {
+    ...payload.report,
+    assessment: payload.assessment,
+    origin: payload.origin,
+    freshness: payload.freshness,
+    cache_hit: payload.cache_hit,
+    guide_metadata: payload.metadata,
+    guideSlug: payload.metadata?.slug || payload.provider || payload.report?.provider,
+    sourceConfirmation: payload.source_confirmation,
+    privateSession,
+    researchRequest,
+  };
+}
+
+async function loadDashboard() {
+  const [health, providers, llm, status] = await Promise.allSettled([
+    request("/api/health"), request("/api/providers"),
+    request("/api/llm-status"), request("/api/system/status"),
+  ]);
+  return {
+    health: health.status === "fulfilled" ? "Online" : "Offline",
+    providers: Array.isArray(providers.value) ? providers.value : null,
+    llm: llm.value || null,
+    privateResearchEnabled: status.value?.security?.session_source_research_enabled === true,
+  };
+}
+
 export default function App() {
-  const [page, setPage] = useState("Overview");
+  const [sharedGuide] = useState(() => new URLSearchParams(window.location.search).get("guide"));
+  const [page, setPage] = useState(sharedGuide ? "Live research" : "Overview");
+  const [showResearchForm, setShowResearchForm] = useState(!sharedGuide);
+  const session = useRef(null);
 
-  const [providers, setProviders] = useState([]);
+  const [dashboard, setDashboard] = useState({ health: "Checking" });
+  const { providers = [], health, llm, privateResearchEnabled } = dashboard;
 
-  const [health, setHealth] = useState("Checking");
-
-  const [llm, setLlm] = useState(null);
+  const [guideLibrary, setGuideLibrary] = useState([]);
 
   const [query, setQuery] = useState("");
 
@@ -535,11 +565,12 @@ export default function App() {
 
   const [refresh, setRefresh] = useState(false);
 
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(Boolean(sharedGuide));
 
   const [error, setError] = useState("");
 
   const [report, setReport] = useState(null);
+  
 
   const [history, setHistory] = useState(
     readHistory
@@ -549,46 +580,64 @@ export default function App() {
 
   const controller = useRef(null);
 
-  const running = useRef(false);
+  const running = useRef(Boolean(sharedGuide));
 
   // ========================================
   // LOAD BACKEND SERVICES
   // ========================================
 
-  async function load() {
-    setHealth("Checking");
-
-    const results = await Promise.allSettled([
-      request("/api/health"),
-      request("/api/providers"),
-      request("/api/llm-status"),
-    ]);
-
-    setHealth(
-      results[0].status === "fulfilled"
-        ? "Online"
-        : "Offline"
-    );
-
-    if (
-      results[1].status === "fulfilled" &&
-      Array.isArray(results[1].value)
-    ) {
-      setProviders(results[1].value);
-    }
-
-    setLlm(
-      results[2].status === "fulfilled"
-        ? results[2].value
-        : null
-    );
-  }
-
   useEffect(() => {
-    load();
+    const sharedRequest = new AbortController();
+    loadDashboard().then((next) => {
+      if (!sharedRequest.signal.aborted) setDashboard({ ...next, providers: next.providers || [] });
+    });
+    if (sharedGuide) {
+      controller.current = sharedRequest;
+      request(`/api/guides/${encodeURIComponent(sharedGuide)}`, { signal: sharedRequest.signal })
+        .then((payload) => {
+          if (sharedRequest.signal.aborted) return;
+          setProvider(payload.metadata?.display_name || sharedGuide);
+          setReport(enrichReport(payload));
+        })
+        .catch((error) => { if (error.name !== "AbortError") setError(error.message); })
+        .finally(() => {
+          if (controller.current === sharedRequest) {
+            controller.current = null;
+            running.current = false;
+            setBusy(false);
+          }
+        });
+    }
+    return () => {
+      sharedRequest.abort();
+      controller.current?.abort();
+    };
+  }, [sharedGuide]);
 
-    return () => controller.current?.abort();
-  }, []);
+
+  
+useEffect(() => {
+  let active = true;
+
+  fetch(`${API}/api/guides`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Library unavailable");
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (active && Array.isArray(data)) {
+        setGuideLibrary(data);
+      }
+    })
+    .catch(() => {});
+
+  return () => {
+    active = false;
+  };
+}, []);
+
 
   // ========================================
   // NAVIGATION
@@ -600,6 +649,7 @@ export default function App() {
   }
 
   function start(name) {
+    setShowResearchForm(true);
     setProvider(name);
     setReport(null);
     setError("");
@@ -612,92 +662,160 @@ export default function App() {
   // EXECUTE RESEARCH WORKFLOW
   // ========================================
 
-  async function run(event) {
-    event.preventDefault();
+      
+    async function endSession() {
+      if (running.current || !session.current) return;
+      const token = session.current.token;
+      running.current = true;
+      setBusy(true);
+      setError("");
+      try {
+        await request("/api/sessions/me", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+        session.current = null;
+        setReport(null);
+      } catch (error) {
+        if (error.status === 401) {
+          session.current = null;
+          setReport(null);
+        } else setError(error.message);
+      } finally {
+        running.current = false;
+        setBusy(false);
+      }
+    }
 
-    if (running.current) return;
+    async function run(event, approvedUrls = [], freshProvider = null) {
+      event?.preventDefault();
+      if (running.current) return;
 
-    const name = provider.trim();
-
-    const researchQuestion =
-      mode === "guide"
-        ? GUIDE
-        : question.trim();
-
-    if (!name || !researchQuestion) return;
-
-    running.current = true;
-
-    setBusy(true);
-    setError("");
-    setReport(null);
-
-    const abortController = new AbortController();
-
-    controller.current = abortController;
-
-    try {
-      const result = await request(
-        "/api/research",
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-          },
-
-          body: JSON.stringify({
-            provider: name,
-            question: researchQuestion,
-            force_refresh: refresh,
-          }),
-
-          signal: abortController.signal,
-        }
-      );
-
-      if (
-        !Array.isArray(result.claims) ||
-        typeof result.provider !== "string"
-      ) {
-        throw new Error(
-          "Unexpected report format."
-        );
+      let name;
+      try {
+        name = approvedUrls.length ? report.provider : providerFromInput(freshProvider ?? provider);
+      } catch (error) {
+        setError(error.message);
+        return;
       }
 
-      setReport(result);
+      const researchQuestion = approvedUrls.length
+        ? report.researchRequest?.question || report.question
+        : freshProvider || mode === "guide"
+          ? GUIDE
+          : question.trim();
+      const forceRefresh = approvedUrls.length ? Boolean(report.researchRequest?.forceRefresh) : Boolean(freshProvider || refresh);
 
-      setHistory((oldHistory) => {
-        const nextHistory = [
-          result,
-          ...oldHistory,
-        ].slice(0, 20);
+      if (!name || !researchQuestion) return;
 
-        try {
-          localStorage.setItem(
-            "apm-reports-v1",
-            JSON.stringify(nextHistory)
-          );
-        } catch {
-          // Research remains available in memory.
+      running.current = true;
+
+      setBusy(true);
+      setError("");
+      const previousReport = report;
+      if (!approvedUrls.length) setReport(null);
+
+      const abortController = new AbortController();
+
+      controller.current = abortController;
+
+      try {
+        let token;
+        if (approvedUrls.length) {
+          if (!session.current || session.current.provider !== name) {
+            const issued = await request("/api/sessions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: "{}",
+              signal: abortController.signal,
+            });
+            session.current = { token: issued.session_id, provider: name };
+          }
+          token = session.current.token;
+          const confirmed = await request("/api/sources/confirm", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ provider: name, urls: approvedUrls, acknowledge_external_processing: true }),
+            signal: abortController.signal,
+          });
+          if (!confirmed.result?.confirmed_count) {
+            throw new Error(confirmed.result?.failed_sources?.[0]?.error || "No selected sources could be approved.");
+          }
         }
 
-        return nextHistory;
-      });
-    } catch (err) {
-      setError(
-        err.name === "AbortError"
-          ? "Request cancelled in browser. Backend processing may continue."
-          : err.message || "Research failed."
-      );
-    } finally {
-      running.current = false;
+        let payload;
+        if (!token && mode === "guide" && !forceRefresh) {
+          try {
+            payload = await request(`/api/guides/${encodeURIComponent(name)}`, { signal: abortController.signal });
+          } catch (error) {
+            if (error.status !== 404) throw error;
+          }
+        }
+        if (!payload) {
+          payload = await request("/api/integrations/research", {
+            method: "POST",
 
-      setBusy(false);
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
 
-      controller.current = null;
+            body: JSON.stringify({
+              provider: name,
+              question: researchQuestion,
+              force_refresh: forceRefresh,
+              prefer_cache: !token,
+              acknowledge_external_processing: Boolean(token),
+            }),
+
+            signal: abortController.signal,
+          });
+        }
+
+        const enrichedReport = enrichReport(payload, Boolean(token), { question: researchQuestion, forceRefresh });
+
+        if (
+          !Array.isArray(enrichedReport.claims) ||
+          typeof enrichedReport.provider !== "string"
+        ) {
+          throw new Error("Invalid research response.");
+        }
+
+        setReport(enrichedReport);
+
+        if (!isPublicReport(enrichedReport)) return;
+
+        setHistory((oldHistory) => {
+          const nextHistory = [
+            enrichedReport,
+            ...oldHistory,
+          ].slice(0, 20);
+
+          try {
+            localStorage.setItem(
+              "apm-reports-v1",
+              JSON.stringify(nextHistory)
+            );
+          } catch {
+            // Research remains available in memory.
+          }
+
+          return nextHistory;
+        });
+
+      } catch (err) {
+        if (err.status === 401) session.current = null;
+        if (approvedUrls.length) setReport(previousReport);
+        setError(
+          err.name === "AbortError"
+            ? "Request cancelled in browser. Backend processing may continue."
+            : err.message || "Research failed."
+        );
+
+      } finally {
+        running.current = false;
+        setBusy(false);
+        controller.current = null;
+      }
     }
-  }
+
 
   // ========================================
   // PROVIDER SEARCH
@@ -712,6 +830,20 @@ export default function App() {
       .join(" ")
       .toLowerCase()
       .includes(query.toLowerCase())
+  );
+
+  const sourceReview = report && (
+    report.sourceConfirmation?.available ||
+    ["source_confirmation_required", "insufficient_evidence"].includes(report.status) ||
+    (report.status === "partial" && report.next_checks?.length > 0)
+  ) && (
+    <SourceConfirmation
+      key={`sources-${report.provider}-${report.generated_at}`}
+      candidates={report.sourceConfirmation?.candidates || []}
+      enabled={privateResearchEnabled}
+      busy={busy}
+      onConfirm={(urls) => run(null, urls)}
+    />
   );
 
   // ========================================
@@ -823,9 +955,7 @@ export default function App() {
                 </h1>
 
                 <p>
-                  Understand OAuth setup, permissions
-                  and approval requirements before
-                  building your AI agent integration.
+                  Find out what it takes to register an OAuth app, request permissions, and launch your integration.
                 </p>
 
                 <button
@@ -838,6 +968,12 @@ export default function App() {
                   <ArrowRight size={17} />
                 </button>
               </div>
+
+              {page === "Overview" && <p className="muted">
+                With your own OAuth app, you register the client once and each user authorizes their own account.
+                A managed OAuth app can handle registration and credentials for supported providers.{" "}
+                <Link url="https://docs.composio.dev/toolkits/managed-auth">Check managed OAuth availability</Link>
+              </p>}
 
               {/* DASHBOARD METRICS */}
 
@@ -908,7 +1044,9 @@ export default function App() {
               </label>
 
               <div className="library">
-                {filtered.map((item) => (
+                {filtered.map((item) => {
+                  const guide = guideLibrary.find((entry) => entry.display_name === item.name && entry.available);
+                  return (
                   <article
                     className="panel provider"
                     key={item.id || item.name}
@@ -917,11 +1055,19 @@ export default function App() {
                       <BookOpen size={23} />
                     </div>
 
-                    <small>{item.category}</small>
+                    
+                        <small>{item.category}</small>
 
-                    <h3>{item.name}</h3>
+                        <h3>{item.name}</h3>
 
-                    <p>{item.description}</p>
+                        {guide && (
+                          <span className="assessment-origin">
+                            Prebuilt guide available
+                          </span>
+                        )}
+
+                        <p>{item.description}</p>
+
 
                     <Link
                       url={item.documentation_url}
@@ -929,17 +1075,18 @@ export default function App() {
                       Documentation
                     </Link>
 
-                    <button
-                      className="secondary"
-                      disabled={busy}
-                      onClick={() => start(item.name)}
-                    >
-                      Generate guide
-
-                      <ArrowRight size={16} />
-                    </button>
+                    {guide ? (
+                        <a className="secondary" href={`?guide=${encodeURIComponent(guide.slug)}`}>
+                          Open guide <ArrowRight size={16} />
+                        </a>
+                      ) : (
+                        <button className="secondary" disabled={busy} onClick={() => start(item.name)}>
+                          Research app <ArrowRight size={16} />
+                        </button>
+                      )}
                   </article>
-                ))}
+                  );
+                })}
               </div>
 
               {!filtered.length && (
@@ -968,28 +1115,22 @@ export default function App() {
 
           {page === "Live research" && (
             <>
-              <h1>Live research</h1>
-
-              <p className="muted">
-                Generate an evidence-grounded OAuth
-                report.
-              </p>
-
-              <form
-                className="panel research-form"
-                onSubmit={run}
-              >
+              {showResearchForm ? (
+              <>
+                <h1>Live research</h1>
+                <p className="muted">Generate an evidence-grounded OAuth report.</p>
+                <form className="panel research-form" onSubmit={run}>
                 <label>
-                  Application
+                  Application name or website
 
                   <input
                     required
-                    maxLength={100}
+                    maxLength={2048}
                     value={provider}
                     onChange={(event) =>
                       setProvider(event.target.value)
                     }
-                    placeholder="e.g. Slack, Asana"
+                    placeholder="e.g. Slack or asana.com"
                     disabled={busy}
                   />
                 </label>
@@ -1095,7 +1236,11 @@ export default function App() {
                     </button>
                   )}
                 </div>
-              </form>
+                </form>
+              </>
+              ) : (
+                <button className="secondary" disabled={busy} onClick={() => start("")}>Research an application</button>
+              )}
 
               {/* LOADING STATE */}
 
@@ -1106,10 +1251,9 @@ export default function App() {
                 >
                   <LoaderCircle className="spin" />
 
-                  Research is running. Discovery,
-                  generation and verification may take
-                  several minutes. No live stage
-                  progress is available.
+                  {showResearchForm
+                    ? "Research is running. Discovery, generation and verification may take several minutes."
+                    : "Loading guide…"}
                 </div>
               )}
 
@@ -1128,12 +1272,22 @@ export default function App() {
 
               {/* GENERATED REPORT */}
 
+              {!report?.implementation_steps?.length && sourceReview}
               {report && (
                 <Report
-                  key={`${report.provider}-${report.generated_at}`}
+                  key={`report-${report.provider}-${report.generated_at}`}
                   report={report}
+                  onEndSession={endSession}
+                  busy={busy}
+                  onResearch={() => {
+                    setShowResearchForm(true);
+                    setProvider(report.provider);
+                    setMode("guide");
+                    run(null, [], report.provider);
+                  }}
                 />
               )}
+              {!!report?.implementation_steps?.length && sourceReview}
             </>
           )}
 
@@ -1296,7 +1450,9 @@ export default function App() {
 
                 <button
                   className="secondary"
-                  onClick={load}
+                  onClick={() => loadDashboard().then((next) => setDashboard((previous) => ({
+                    ...next, providers: next.providers || previous.providers || [],
+                  })))}
                 >
                   Refresh
                 </button>

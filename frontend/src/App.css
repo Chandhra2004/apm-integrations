@@ -1709,3 +1709,143 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+.assessment-panel {
+  margin: 24px 0;
+}
+
+.assessment-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.assessment-heading h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.assessment-heading p {
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.assessment-origin {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  color: #93c5fd;
+  font-size: 12px;
+}
+
+.assessment-warning {
+  background: rgba(245, 158, 11, 0.06);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border-radius: 9px;
+  padding: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.assessment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.assessment-card {
+  background: #111827;
+  border: 1px solid #253044;
+  border-radius: 12px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+
+.assessment-card h3 {
+  font-size: 15px;
+  margin-bottom: 16px;
+  color: #e2e8f0;
+}
+
+.assessment-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.assessment-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.assessment-label {
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.assessment-list {
+  padding-left: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.assessment-card:last-child {
+  grid-column: 1 / -1;
+}
+
+.source-confirmation {
+  display: grid;
+  gap: 14px;
+  margin-block: 20px;
+}
+
+.source-confirmation p,
+.source-confirmation h2 {
+  margin: 0;
+}
+
+.source-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border, #334155);
+  border-radius: 8px;
+}
+
+.source-option div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.source-option small {
+  display: block;
+  margin-top: 4px;
+}
+
+.source-confirmation button {
+  justify-self: start;
+}
+
+.source-url-input {
+  display: grid;
+  gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .assessment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assessment-heading {
+    flex-direction: column;
+  }
+}

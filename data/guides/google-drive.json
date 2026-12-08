@@ -1,0 +1,1299 @@
+{
+  "metadata": {
+    "provider": "google-drive",
+    "display_name": "Google Drive",
+    "category": "Productivity",
+    "origin": "prebuilt",
+    "schema_version": "1.0",
+    "review_status": "machine_checked",
+    "generated_at": "2026-12-08T14:59:55.842295+00:00",
+    "last_reviewed_at": null,
+    "reviewed_by": null,
+    "source_count": 5,
+    "model": null,
+    "testing_status": "Checked against current official documentation. Credentialed setup, real OAuth installation, and provider approval remain untested."
+  },
+  "report": {
+    "provider": "google-drive",
+    "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
+    "status": "completed",
+    "guide_scope": "Google Drive web-server OAuth for files the user opens or shares with the app, using drive.file.",
+    "implementation_steps": [
+      {
+        "title": "Create a Cloud OAuth client",
+        "detail": "Enable the Drive API in a Google Cloud project, configure Google Auth Platform branding and audience, and create a Web application OAuth client with an authorized redirect URI.",
+        "url": "https://developers.google.com/workspace/guides/configure-oauth-consent"
+      },
+      {
+        "title": "Use the narrow Drive scope",
+        "detail": "Start with https://www.googleapis.com/auth/drive.file. Use Google Picker or an app-created file so the user can choose what to share. Request broader Drive scopes only when a specific operation requires them.",
+        "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+      },
+      {
+        "title": "Authorize and exchange the code",
+        "detail": "Send the browser to https://accounts.google.com/o/oauth2/v2/auth with the registered callback, state, response_type=code and drive.file. Verify state, then exchange the code at https://oauth2.googleapis.com/token.",
+        "url": "https://developers.google.com/identity/protocols/oauth2/web-server"
+      },
+      {
+        "title": "Test a file and offline use",
+        "detail": "Add a test user for an external app in testing. Pick or create a file and read it with the token. For offline jobs, request access_type=offline and securely store any returned refresh token.",
+        "url": "https://developers.google.com/workspace/guides/configure-oauth-consent"
+      },
+      {
+        "title": "Check launch and verification conditions",
+        "detail": "Before going live, confirm audience and scope classifications. Keep drive.file where feasible. If the app stores or transmits restricted Drive data from a server, review Google's security-assessment rules before launch.",
+        "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+      }
+    ],
+    "approval_estimate": "The scoped test uses a test user. Where verification applies, Google estimates 2–3 business days for brand verification, 10 business days for sensitive scopes, and six weeks for restricted scopes. A security assessment can be separate.",
+    "claims": [
+      {
+        "category": "app_registration",
+        "statement": "Enable the Drive API in a Google Cloud project, configure Google Auth Platform branding and audience, and create a Web application OAuth client with an authorized redirect URI.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S1",
+            "quote": "Google Auth platform"
+          },
+          {
+            "source_id": "S2",
+            "quote": "Create authorization credentials"
+          }
+        ]
+      },
+      {
+        "category": "permissions",
+        "statement": "Start with https://www.googleapis.com/auth/drive.file. Use Google Picker or an app-created file so the user can choose what to share. Request broader Drive scopes only when a specific operation requires them.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S3",
+            "quote": "https://www.googleapis.com/auth/drive.file"
+          },
+          {
+            "source_id": "S4",
+            "quote": "Google Picker API"
+          }
+        ]
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "Send the browser to https://accounts.google.com/o/oauth2/v2/auth with the registered callback, state, response_type=code and drive.file. Verify state, then exchange the code at https://oauth2.googleapis.com/token.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S5",
+            "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+          },
+          {
+            "source_id": "S6",
+            "quote": "https://oauth2.googleapis.com/token"
+          }
+        ]
+      },
+      {
+        "category": "security",
+        "statement": "Add a test user for an external app in testing. Pick or create a file and read it with the token. For offline jobs, request access_type=offline and securely store any returned refresh token.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S7",
+            "quote": "test users if applicable."
+          },
+          {
+            "source_id": "S8",
+            "quote": "access_type and include_granted_scopes"
+          }
+        ]
+      },
+      {
+        "category": "approval",
+        "statement": "Before going live, confirm audience and scope classifications. Keep drive.file where feasible. If the app stores or transmits restricted Drive data from a server, review Google's security-assessment rules before launch.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S9",
+            "quote": "security assessment"
+          },
+          {
+            "source_id": "S10",
+            "quote": "security assessment"
+          },
+          {
+            "source_id": "S11",
+            "quote": "10 Business days"
+          },
+          {
+            "source_id": "S12",
+            "quote": "6 weeks * Please"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "source_id": "S1",
+        "title": "Configure Google OAuth consent",
+        "original_source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+        "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+        "content": "Google Auth platform",
+        "retrieved_at": "2026-12-08T14:52:01.266815+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S2",
+        "title": "Google server-side OAuth",
+        "original_source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "content": "Create authorization credentials",
+        "retrieved_at": "2026-12-08T14:52:02.843553+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S3",
+        "title": "Drive scopes",
+        "original_source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+        "content": "https://www.googleapis.com/auth/drive.file",
+        "retrieved_at": "2026-12-08T14:52:02.902904+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S4",
+        "title": "Drive scopes",
+        "original_source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+        "content": "Google Picker API",
+        "retrieved_at": "2026-12-08T14:52:02.902904+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S5",
+        "title": "Google server-side OAuth",
+        "original_source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "content": "https://accounts.google.com/o/oauth2/v2/auth",
+        "retrieved_at": "2026-12-08T14:52:02.843553+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S6",
+        "title": "Google server-side OAuth",
+        "original_source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "content": "https://oauth2.googleapis.com/token",
+        "retrieved_at": "2026-12-08T14:52:02.843553+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S7",
+        "title": "Configure Google OAuth consent",
+        "original_source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+        "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+        "content": "test users if applicable.",
+        "retrieved_at": "2026-12-08T14:52:01.266815+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S8",
+        "title": "Google server-side OAuth",
+        "original_source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "content": "access_type and include_granted_scopes",
+        "retrieved_at": "2026-12-08T14:52:02.843553+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S9",
+        "title": "Drive scopes",
+        "original_source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+        "content": "security assessment",
+        "retrieved_at": "2026-12-08T14:52:02.902904+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S10",
+        "title": "Restricted scope verification",
+        "original_source_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+        "source_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+        "content": "security assessment",
+        "retrieved_at": "2026-12-08T14:52:01.598924+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S11",
+        "title": "Google OAuth verification timelines",
+        "original_source_url": "https://support.google.com/cloud/answer/13463817?hl=en",
+        "source_url": "https://support.google.com/cloud/answer/13463817?hl=en",
+        "content": "10 Business days",
+        "retrieved_at": "2026-12-08T14:53:30.828340+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S12",
+        "title": "Google OAuth verification timelines",
+        "original_source_url": "https://support.google.com/cloud/answer/13463817?hl=en",
+        "source_url": "https://support.google.com/cloud/answer/13463817?hl=en",
+        "content": "6 weeks * Please",
+        "retrieved_at": "2026-12-08T14:53:30.828340+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      }
+    ],
+    "testing_status": "Checked against current official documentation. Credentialed setup, real OAuth installation, and provider approval remain untested.",
+    "verification_summary": {
+      "total_claims": 5,
+      "supported": 5,
+      "support_rate": 100
+    },
+    "visibility": "shared",
+    "publication_safe": true,
+    "publication_eligible": true,
+    "contains_session_evidence": false,
+    "unconfirmed_candidates": [],
+    "unanswered_questions": [],
+    "generated_at": "2026-12-08T14:59:55.842295+00:00",
+    "difficulty": "Moderate",
+    "difficulty_method": "curated_rubric",
+    "setup_estimate": "3–7.5 hours of engineering time (heuristic)"
+  },
+  "assessment": {
+    "provider": "google-drive",
+    "difficulty": {
+      "level": "Moderate",
+      "score": 11,
+      "maximum_score": 18,
+      "coverage": 100.0,
+      "confidence": "Low",
+      "rubric_version": "1.0",
+      "factors": [
+        {
+          "name": "Application registration",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "Registration and callback prerequisites. Enable the Drive API in a Google Cloud project, configure Google Auth Platform branding and audience, and create a Web application OAuth client with an authorized redirect URI.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+              "quote": "Google Auth platform"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "Create authorization credentials"
+            }
+          ]
+        },
+        {
+          "name": "OAuth implementation",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Authorization and API routing. Send the browser to https://accounts.google.com/o/oauth2/v2/auth with the registered callback, state, response_type=code and drive.file. Verify state, then exchange the code at https://oauth2.googleapis.com/token.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://oauth2.googleapis.com/token"
+            }
+          ]
+        },
+        {
+          "name": "Permission complexity",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "Scope and permission selection. Start with https://www.googleapis.com/auth/drive.file. Use Google Picker or an app-created file so the user can choose what to share. Request broader Drive scopes only when a specific operation requires them.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+              "quote": "https://www.googleapis.com/auth/drive.file"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+              "quote": "Google Picker API"
+            }
+          ]
+        },
+        {
+          "name": "Approval requirements",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "Consent and release requirements for this scope. Before going live, confirm audience and scope classifications. Keep drive.file where feasible. If the app stores or transmits restricted Drive data from a server, review Google's security-assessment rules before launch.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S9",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+              "quote": "security assessment"
+            },
+            {
+              "source_id": "S10",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+              "quote": "security assessment"
+            },
+            {
+              "source_id": "S11",
+              "source_url": "https://support.google.com/cloud/answer/13463817?hl=en",
+              "quote": "10 Business days"
+            },
+            {
+              "source_id": "S12",
+              "source_url": "https://support.google.com/cloud/answer/13463817?hl=en",
+              "quote": "6 weeks * Please"
+            }
+          ]
+        },
+        {
+          "name": "Token lifecycle and security",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "State, credentials and token lifecycle. Add a test user for an external app in testing. Pick or create a file and read it with the token. For offline jobs, request access_type=offline and securely store any returned refresh token.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+              "quote": "test users if applicable."
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "access_type and include_granted_scopes"
+            }
+          ]
+        },
+        {
+          "name": "Human intervention",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "Actions that require an operator or user. Before going live, confirm audience and scope classifications. Keep drive.file where feasible. If the app stores or transmits restricted Drive data from a server, review Google's security-assessment rules before launch.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S9",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+              "quote": "security assessment"
+            },
+            {
+              "source_id": "S10",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+              "quote": "security assessment"
+            },
+            {
+              "source_id": "S11",
+              "source_url": "https://support.google.com/cloud/answer/13463817?hl=en",
+              "quote": "10 Business days"
+            },
+            {
+              "source_id": "S12",
+              "source_url": "https://support.google.com/cloud/answer/13463817?hl=en",
+              "quote": "6 weeks * Please"
+            }
+          ]
+        }
+      ],
+      "explanation": "11/18 on the six-factor rubric for this guide's stated scope. Scores are documentation-based engineering judgments."
+    },
+    "engineering_effort": {
+      "total_estimate": {
+        "minimum": 3.0,
+        "maximum": 7.5,
+        "unit": "hours",
+        "basis": "engineering_estimate",
+        "confidence": "Low",
+        "description": "Approximately 3–7.5 developer-hours for a reference OAuth integration. Excludes external approval waiting time.",
+        "assumptions": [
+          "One developer familiar with OAuth 2.0.",
+          "An existing backend application is available.",
+          "A provider account and test environment are available.",
+          "The target integration uses a supported OAuth flow.",
+          "The developer has permission to configure the application."
+        ],
+        "exclusions": [
+          "Provider application verification waiting time.",
+          "Marketplace review waiting time.",
+          "Administrator approval waiting time.",
+          "Legal and compliance reviews.",
+          "Production infrastructure provisioning.",
+          "Provider-specific API business logic.",
+          "Unexpected debugging or account restrictions."
+        ],
+        "evidence": [
+          {
+            "source_id": "S1",
+            "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+            "quote": "Google Auth platform"
+          },
+          {
+            "source_id": "S2",
+            "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+            "quote": "Create authorization credentials"
+          },
+          {
+            "source_id": "S5",
+            "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+            "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+          },
+          {
+            "source_id": "S6",
+            "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+            "quote": "https://oauth2.googleapis.com/token"
+          },
+          {
+            "source_id": "S3",
+            "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+            "quote": "https://www.googleapis.com/auth/drive.file"
+          },
+          {
+            "source_id": "S4",
+            "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+            "quote": "Google Picker API"
+          },
+          {
+            "source_id": "S7",
+            "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+            "quote": "test users if applicable."
+          },
+          {
+            "source_id": "S8",
+            "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+            "quote": "access_type and include_granted_scopes"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "name": "Application registration",
+          "description": "Create or configure the application and obtain its client configuration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S1",
+                "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+                "quote": "Google Auth platform"
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "Create authorization credentials"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+              "quote": "Google Auth platform"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "Create authorization credentials"
+            }
+          ]
+        },
+        {
+          "name": "Redirect URI configuration",
+          "description": "Configure and validate the callback URL for the selected OAuth flow.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S5",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+              },
+              {
+                "source_id": "S6",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "https://oauth2.googleapis.com/token"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://oauth2.googleapis.com/token"
+            }
+          ]
+        },
+        {
+          "name": "Scope and permission configuration",
+          "description": "Identify and configure the minimum permissions required by the integration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S3",
+                "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+                "quote": "https://www.googleapis.com/auth/drive.file"
+              },
+              {
+                "source_id": "S4",
+                "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+                "quote": "Google Picker API"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+              "quote": "https://www.googleapis.com/auth/drive.file"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+              "quote": "Google Picker API"
+            }
+          ]
+        },
+        {
+          "name": "OAuth authorization implementation",
+          "description": "Implement the authorization request, callback handling and token exchange for the selected flow.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.75,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S5",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+              },
+              {
+                "source_id": "S6",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "https://oauth2.googleapis.com/token"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://oauth2.googleapis.com/token"
+            }
+          ]
+        },
+        {
+          "name": "Token storage and security",
+          "description": "Implement appropriate token storage and applicable security controls.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.0,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S5",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+              },
+              {
+                "source_id": "S6",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "https://oauth2.googleapis.com/token"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+                "quote": "test users if applicable."
+              },
+              {
+                "source_id": "S8",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "access_type and include_granted_scopes"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://oauth2.googleapis.com/token"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+              "quote": "test users if applicable."
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "access_type and include_granted_scopes"
+            }
+          ]
+        },
+        {
+          "name": "Integration testing",
+          "description": "Test authorization, token handling, permission failures and an authorized API request using a test account.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S5",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+              },
+              {
+                "source_id": "S6",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "https://oauth2.googleapis.com/token"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://oauth2.googleapis.com/token"
+            }
+          ]
+        },
+        {
+          "name": "Token lifecycle handling",
+          "description": "Implement refresh or rotation handling if enabled or required for the selected integration.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S7",
+                "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+                "quote": "test users if applicable."
+              },
+              {
+                "source_id": "S8",
+                "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "quote": "access_type and include_granted_scopes"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+              "quote": "test users if applicable."
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "access_type and include_granted_scopes"
+            }
+          ]
+        }
+      ],
+      "prerequisites": [
+        "Authorized provider account.",
+        "Existing backend application.",
+        "Access to application configuration.",
+        "A suitable test environment."
+      ],
+      "assumptions": [
+        "One developer familiar with OAuth 2.0.",
+        "An existing backend application is available.",
+        "A provider account and test environment are available.",
+        "The target integration uses a supported OAuth flow.",
+        "The developer has permission to configure the application."
+      ],
+      "exclusions": [
+        "Provider application verification waiting time.",
+        "Marketplace review waiting time.",
+        "Administrator approval waiting time.",
+        "Legal and compliance reviews.",
+        "Production infrastructure provisioning.",
+        "Provider-specific API business logic.",
+        "Unexpected debugging or account restrictions."
+      ],
+      "explanation": "The total is the sum of illustrative task-level engineering estimates. Documentation supports the existence of relevant integration mechanisms, not the numerical duration estimates. These estimates have not been calibrated against measured implementation times."
+    },
+    "approval": {
+      "user_consent": {
+        "name": "OAuth user consent",
+        "authority": "end_user",
+        "status": "unknown",
+        "description": "Authorization granted by the appropriate user or resource owner. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "workspace_admin_approval": {
+        "name": "Workspace administrator approval",
+        "authority": "workspace_admin",
+        "status": "unknown",
+        "description": "Approval controlled by the workspace or team administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "organization_admin_approval": {
+        "name": "Organization administrator approval",
+        "authority": "organization_admin",
+        "status": "unknown",
+        "description": "Approval controlled by an organization, enterprise or tenant administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "provider_review": {
+        "name": "Provider application verification",
+        "authority": "provider",
+        "status": "unknown",
+        "description": "Application verification, security review or other approval performed by the provider. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "marketplace_review": {
+        "name": "Marketplace review",
+        "authority": "marketplace",
+        "status": "unknown",
+        "description": "Review associated with listing or distributing an application through a provider marketplace. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "overall_timeline": {
+        "minimum": null,
+        "maximum": null,
+        "unit": null,
+        "basis": "unknown",
+        "confidence": "Unknown",
+        "description": "Unknown — no dependable overall approval duration was established.",
+        "assumptions": [],
+        "exclusions": [],
+        "evidence": []
+      },
+      "summary": "Requirements needing confirmation: OAuth user consent, Workspace administrator approval, Organization administrator approval, Provider application verification, Marketplace review.",
+      "uncertainties": [
+        "Approval requirements depend on the intended scopes, application type, account policies and distribution model.",
+        "User consent is not equivalent to provider application verification.",
+        "Marketplace listing review is not automatically required for every OAuth integration.",
+        "A documented processing duration does not guarantee approval.",
+        "Suggested actions are engineering guidance, not independently verified provider submission instructions.",
+        "No real application submission or approval process has been tested.",
+        "Approval authority needs manual classification: Before going live, confirm audience and scope classifications. Keep drive.file where feasible. If the app stores or transmits restricted Drive data from a server, review Google's security-assessment rules before launch."
+      ]
+    },
+    "agent_access": {
+      "capabilities": [
+        {
+          "action": "Prepare application registration",
+          "automation": "partially_automatable",
+          "description": "An agent can potentially prepare registration instructions and configuration values. Actual app creation requires authorized access and a supported interface.",
+          "prerequisites": [
+            "Provider documentation.",
+            "Authorized developer account."
+          ],
+          "restrictions": [
+            "Do not assume an app registration API exists.",
+            "Do not bypass account verification or provider access restrictions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+              "quote": "Google Auth platform"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "Create authorization credentials"
+            }
+          ]
+        },
+        {
+          "action": "Recommend OAuth scopes",
+          "automation": "automatable",
+          "description": "An agent can map documented permissions to intended application features and recommend least-privilege scope configurations.",
+          "prerequisites": [
+            "Documented provider permissions.",
+            "A defined integration use case."
+          ],
+          "restrictions": [
+            "Recommendations require review.",
+            "The agent cannot grant itself additional permissions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+              "quote": "https://www.googleapis.com/auth/drive.file"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+              "quote": "Google Picker API"
+            }
+          ]
+        },
+        {
+          "action": "Prepare OAuth authorization request",
+          "automation": "unknown",
+          "description": "An agent can potentially construct an authorization request using documented endpoints and parameters.",
+          "prerequisites": [
+            "Valid client configuration.",
+            "Documented authorization endpoint.",
+            "Correct redirect URI.",
+            "Required security parameters."
+          ],
+          "restrictions": [
+            "The authorization request must respect the selected OAuth flow.",
+            "Constructing a request does not grant authorization."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Grant interactive OAuth consent",
+          "automation": "unknown",
+          "description": "Where interactive consent applies, authorization must come from the appropriate user or authorized party.",
+          "prerequisites": [
+            "Authorized user.",
+            "Valid authorization request."
+          ],
+          "restrictions": [
+            "An agent must not approve consent on behalf of an unauthorized user.",
+            "Existing grants and non-interactive flows may behave differently."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Exchange authorization code",
+          "automation": "automatable",
+          "description": "An authorized backend can automate the token exchange when the provider documents an applicable code flow.",
+          "prerequisites": [
+            "Valid authorization code.",
+            "Required client authentication.",
+            "Applicable OAuth security parameters."
+          ],
+          "restrictions": [
+            "Never expose client secrets in frontend code or agent prompts.",
+            "Use the documented token endpoint."
+          ],
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://accounts.google.com/o/oauth2/v2/auth"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "https://oauth2.googleapis.com/token"
+            }
+          ]
+        },
+        {
+          "action": "Manage token refresh or rotation",
+          "automation": "automatable",
+          "description": "An authorized backend can implement documented refresh or rotation mechanisms where supported and enabled.",
+          "prerequisites": [
+            "Applicable token lifecycle mechanism.",
+            "Valid credentials.",
+            "Secure token storage."
+          ],
+          "restrictions": [
+            "Refresh behavior is provider-specific.",
+            "Do not assume tokens expire by default.",
+            "Do not assume refresh tokens are issued."
+          ],
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+              "quote": "test users if applicable."
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+              "quote": "access_type and include_granted_scopes"
+            }
+          ]
+        },
+        {
+          "action": "Obtain administrator approval",
+          "automation": "unknown",
+          "description": "An agent may prepare an approval request, but cannot independently grant administrator authorization.",
+          "prerequisites": [
+            "Applicable approval requirement.",
+            "Authorized administrator."
+          ],
+          "restrictions": [
+            "Administrator approval must not be bypassed.",
+            "Approval may depend on workspace or organization policy."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Prepare provider review submission",
+          "automation": "unknown",
+          "description": "An agent may assist with technical documentation and review preparation. Submission and approval depend on the applicable provider process.",
+          "prerequisites": [
+            "Documented review requirements.",
+            "Authorized application owner.",
+            "Applicable review materials."
+          ],
+          "restrictions": [
+            "Do not fabricate compliance claims.",
+            "Do not guarantee provider approval.",
+            "Do not treat marketplace listing as universally mandatory."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Execute authorized API operations",
+          "automation": "unknown",
+          "description": "An agent may execute documented API operations through an authorized integration runtime.",
+          "prerequisites": [
+            "Valid access token.",
+            "Required permissions.",
+            "Documented API operation.",
+            "An implemented execution tool."
+          ],
+          "restrictions": [
+            "Only perform authorized operations.",
+            "Respect rate limits and provider policy.",
+            "OAuth access does not imply access to every provider API.",
+            "APM research tools do not themselves execute provider business operations."
+          ],
+          "evidence": []
+        }
+      ],
+      "human_actions": [
+        "Ensure an authorized account owner can create or configure the application."
+      ],
+      "limitations": [
+        "Automation classifications describe potential engineering capabilities, not tools already implemented by APM.",
+        "An AI agent must not bypass OAuth consent or administrator approval.",
+        "Credentials and tokens must be handled through an authorized secure runtime.",
+        "Provider access is limited by granted permissions and applicable policies.",
+        "No real OAuth installation or provider approval has been tested."
+      ],
+      "summary": "4 of 9 capability areas have relevant supporting documentation. Automation classifications are engineering judgments and have not been validated through real provider execution."
+    },
+    "limitations": [
+      "Difficulty scoring uses an evidence-based heuristic.",
+      "Engineering estimates are planning assumptions.",
+      "External approval waiting time is excluded from engineering effort.",
+      "Unknown requirements must not be interpreted as unnecessary.",
+      "Documentation research does not prove successful OAuth installation.",
+      "Machine verification is not independent human verification."
+    ],
+    "generated_at": "2026-12-08T14:59:56.267697+00:00"
+  }
+}

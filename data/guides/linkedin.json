@@ -1,0 +1,1762 @@
+{
+  "metadata": {
+    "provider": "linkedin",
+    "display_name": "LinkedIn",
+    "category": "Professional Networking",
+    "origin": "prebuilt",
+    "schema_version": "1.0",
+    "review_status": "machine_checked",
+    "generated_at": "2026-12-08T14:45:06.827685+00:00",
+    "last_reviewed_at": null,
+    "reviewed_by": null,
+    "source_count": 6,
+    "model": null,
+    "testing_status": "Official documentation excerpts checked against live pages. App registration, member login, posting, and provider approval were not tested."
+  },
+  "report": {
+    "provider": "linkedin",
+    "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
+    "status": "completed",
+    "guide_scope": "Server-side LinkedIn member sign-in with OpenID Connect and optional member posting.",
+    "implementation_steps": [
+      {
+        "title": "Register the OAuth app",
+        "detail": "Create or select your app in the LinkedIn Developer Portal. For a new app, have your LinkedIn Page, privacy policy URL, and logo ready. Copy the client ID and store the secret on your server.",
+        "url": "https://www.linkedin.com/help/linkedin/answer/a1667239"
+      },
+      {
+        "title": "Enable the product and callback",
+        "detail": "In Products, request Sign In with LinkedIn using OpenID Connect. Add Share on LinkedIn only if you need to post. In Auth, register the exact HTTPS callback, for example https://app.example.com/auth/linkedin/callback.",
+        "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access"
+      },
+      {
+        "title": "Start member authorization",
+        "detail": "Send the browser to LinkedIn with response_type=code, your client ID, the registered callback, a unique state value bound to the session, and openid. Add profile or email only as needed.",
+        "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"
+      },
+      {
+        "title": "Handle the callback and validate the token",
+        "detail": "Handle a declined request, reject mismatched state, and exchange the code server-side using the original redirect URI. Validate the ID token with the OpenID Connect metadata. Call /v2/userinfo with the access token and confirm the member identity via the sub field.",
+        "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2"
+      },
+      {
+        "title": "Test the launch path",
+        "detail": "Connect a test member, then try a declined-consent flow and a mismatched callback. If a scope is missing, inspect Products and Auth. If Page association verification is requested, generate the link under Settings and send it to a Page super admin. If you added member posting, get the member's permission before testing a post.",
+        "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin"
+      }
+    ],
+    "approval_estimate": "Self-service for member sign-in and sharing. Page verification, if required, depends on a Page super admin. Restricted products have a separate approval path with no review timeline established.",
+    "testing_status": "Official documentation excerpts checked against live pages. App registration, member login, posting, and provider approval were not tested.",
+    "claims": [
+      {
+        "category": "app_registration",
+        "statement": "Create an application or select an existing one in the LinkedIn Developer Portal. For a new app, have the LinkedIn Page, privacy policy URL, and logo ready. Find the client ID and secret in Auth.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S1",
+            "quote": "view your application credentials"
+          },
+          {
+            "source_id": "S2",
+            "quote": "LinkedIn products can be enabled after creating a new application."
+          },
+          {
+            "source_id": "S3",
+            "quote": "enter your company page name or URL"
+          },
+          {
+            "source_id": "S4",
+            "quote": "enter your privacy policy URL"
+          },
+          {
+            "source_id": "S5",
+            "quote": "Click the Upload a logo button"
+          }
+        ]
+      },
+      {
+        "category": "redirect_uri",
+        "statement": "Register the absolute HTTPS callback URL in Auth and send the matching redirect_uri during authorization and token exchange.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S6",
+            "quote": "redirect (callback) URL via HTTPS"
+          },
+          {
+            "source_id": "S7",
+            "quote": "must match one of the Redirect URLs"
+          }
+        ]
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "Use the three-legged authorization code flow. Send the member to https://www.linkedin.com/oauth/v2/authorization with response_type=code, client_id, redirect_uri, state and scopes. Exchange the returned code from your server at https://www.linkedin.com/oauth/v2/accessToken with grant_type=authorization_code.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S8",
+            "quote": "https://www.linkedin.com/oauth/v2/authorization"
+          },
+          {
+            "source_id": "S9",
+            "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+          }
+        ]
+      },
+      {
+        "category": "security",
+        "statement": "Keep the client secret on the server and verify returned state before sending the authorization code for exchange. Use the published OpenID Connect metadata to validate the ID token.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S10",
+            "quote": "share your Client Secret"
+          },
+          {
+            "source_id": "S11",
+            "quote": "matches the state"
+          },
+          {
+            "source_id": "S12",
+            "quote": "ID Tokens can be validated using the metadata"
+          }
+        ]
+      },
+      {
+        "category": "permissions",
+        "statement": "Request the openid scope for authentication and add profile or email only for the member details you need. Request w_member_social only when the user enables member posting and the Share on LinkedIn product is active.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S13",
+            "quote": "use the OpenID scope openid to get the ID Token"
+          },
+          {
+            "source_id": "S14",
+            "quote": "new scopes profile and email"
+          },
+          {
+            "source_id": "S15",
+            "quote": "add the Share on LinkedIn product"
+          }
+        ]
+      },
+      {
+        "category": "approval",
+        "statement": "Basic member sign-in and Share on LinkedIn are self-service in the Products tab. User consent is required before accessing the member’s account. Advertising API access is a separate approval path.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S16",
+            "quote": "may be added via self-service"
+          },
+          {
+            "source_id": "S17",
+            "quote": "Advertising API permissions must be approved"
+          },
+          {
+            "source_id": "S18",
+            "quote": "authorization consent window"
+          }
+        ]
+      },
+      {
+        "category": "agent_capabilities",
+        "statement": "Once the member authorizes the app, use the access token to fetch that member's profile at https://api.linkedin.com/v2/userinfo. Posting on behalf of the same member requires w_member_social.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S19",
+            "quote": "https://api.linkedin.com/v2/userinfo"
+          },
+          {
+            "source_id": "S20",
+            "quote": "Required to create a LinkedIn post"
+          }
+        ]
+      },
+      {
+        "category": "human_intervention",
+        "statement": "The developer configures the app and enables its products. If LinkedIn requests Page association verification for your use case, generate the verification link under Settings and send it to a Page super admin. Each user must authorize requested scopes.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S21",
+            "quote": "under the Products tab on your application page"
+          },
+          {
+            "source_id": "S18",
+            "quote": "authorization consent window"
+          },
+          {
+            "source_id": "S22",
+            "quote": "Generate URL button"
+          },
+          {
+            "source_id": "S23",
+            "quote": "send it to the Page super admin"
+          }
+        ]
+      },
+      {
+        "category": "limitations",
+        "statement": "Sign-in does not verify identity. Advertising and partner access have separate approval paths. Sharing permissions cover posting on behalf of the authenticated member.",
+        "status": "SUPPORTED",
+        "reason": "Checked against official LinkedIn documentation.",
+        "evidence": [
+          {
+            "source_id": "S24",
+            "quote": "does not verify user identities"
+          },
+          {
+            "source_id": "S17",
+            "quote": "Advertising API permissions must be approved"
+          },
+          {
+            "source_id": "S25",
+            "quote": "on behalf of the authenticated member"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "source_id": "S1",
+        "title": "LinkedIn 3-legged OAuth flow",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "content": "view your application credentials",
+        "retrieved_at": "2026-12-08T14:45:05.691353+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S2",
+        "title": "Getting access to LinkedIn APIs",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+        "content": "LinkedIn products can be enabled after creating a new application.",
+        "retrieved_at": "2026-12-08T14:45:05.517607+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S3",
+        "title": "Create an app for a LinkedIn Page",
+        "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+        "original_source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+        "content": "enter your company page name or URL",
+        "retrieved_at": "2026-12-08T14:45:06.614861+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S4",
+        "title": "Create an app for a LinkedIn Page",
+        "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+        "original_source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+        "content": "enter your privacy policy URL",
+        "retrieved_at": "2026-12-08T14:45:06.614861+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S5",
+        "title": "Create an app for a LinkedIn Page",
+        "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+        "original_source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+        "content": "Click the Upload a logo button",
+        "retrieved_at": "2026-12-08T14:45:06.614861+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S6",
+        "title": "LinkedIn 3-legged OAuth flow",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "content": "redirect (callback) URL via HTTPS",
+        "retrieved_at": "2026-12-08T14:45:05.691353+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S7",
+        "title": "LinkedIn 3-legged OAuth flow",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "content": "must match one of the Redirect URLs",
+        "retrieved_at": "2026-12-08T14:45:05.691353+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S8",
+        "title": "LinkedIn 3-legged OAuth flow",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "content": "https://www.linkedin.com/oauth/v2/authorization",
+        "retrieved_at": "2026-12-08T14:45:05.691353+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S9",
+        "title": "Sign In with LinkedIn using OpenID Connect",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "content": "https://www.linkedin.com/oauth/v2/accessToken",
+        "retrieved_at": "2026-12-08T14:45:05.814200+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S10",
+        "title": "LinkedIn 3-legged OAuth flow",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "content": "share your Client Secret",
+        "retrieved_at": "2026-12-08T14:45:05.691353+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S11",
+        "title": "LinkedIn 3-legged OAuth flow",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "content": "matches the state",
+        "retrieved_at": "2026-12-08T14:45:05.691353+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S12",
+        "title": "Sign In with LinkedIn using OpenID Connect",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "content": "ID Tokens can be validated using the metadata",
+        "retrieved_at": "2026-12-08T14:45:05.814200+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S13",
+        "title": "Sign In with LinkedIn using OpenID Connect",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "content": "use the OpenID scope openid to get the ID Token",
+        "retrieved_at": "2026-12-08T14:45:05.814200+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S14",
+        "title": "Sign In with LinkedIn using OpenID Connect",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "content": "new scopes profile and email",
+        "retrieved_at": "2026-12-08T14:45:05.814200+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S15",
+        "title": "Share on LinkedIn",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+        "content": "add the Share on LinkedIn product",
+        "retrieved_at": "2026-12-08T14:45:05.877394+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S16",
+        "title": "Getting access to LinkedIn APIs",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+        "content": "may be added via self-service",
+        "retrieved_at": "2026-12-08T14:45:05.517607+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S17",
+        "title": "Getting access to LinkedIn APIs",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+        "content": "Advertising API permissions must be approved",
+        "retrieved_at": "2026-12-08T14:45:05.517607+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S18",
+        "title": "LinkedIn 3-legged OAuth flow",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "content": "authorization consent window",
+        "retrieved_at": "2026-12-08T14:45:05.691353+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S19",
+        "title": "Sign In with LinkedIn using OpenID Connect",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "content": "https://api.linkedin.com/v2/userinfo",
+        "retrieved_at": "2026-12-08T14:45:05.814200+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S20",
+        "title": "Share on LinkedIn",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+        "content": "Required to create a LinkedIn post",
+        "retrieved_at": "2026-12-08T14:45:05.877394+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S21",
+        "title": "Getting access to LinkedIn APIs",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+        "content": "under the Products tab on your application page",
+        "retrieved_at": "2026-12-08T14:45:05.517607+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S22",
+        "title": "Verify an app’s LinkedIn Page association",
+        "source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+        "original_source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+        "content": "Generate URL button",
+        "retrieved_at": "2026-12-08T14:45:06.827685+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S23",
+        "title": "Verify an app’s LinkedIn Page association",
+        "source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+        "original_source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+        "content": "send it to the Page super admin",
+        "retrieved_at": "2026-12-08T14:45:06.827685+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S24",
+        "title": "Sign In with LinkedIn using OpenID Connect",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+        "content": "does not verify user identities",
+        "retrieved_at": "2026-12-08T14:45:05.814200+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S25",
+        "title": "Share on LinkedIn",
+        "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+        "original_source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+        "content": "on behalf of the authenticated member",
+        "retrieved_at": "2026-12-08T14:45:05.877394+00:00",
+        "storage_scope": "shared",
+        "trust_status": "official",
+        "official": true,
+        "publication_eligible": true
+      }
+    ],
+    "verification_summary": {
+      "total_claims": 9,
+      "supported": 9,
+      "support_rate": 100
+    },
+    "visibility": "shared",
+    "publication_safe": true,
+    "publication_eligible": true,
+    "contains_session_evidence": false,
+    "unconfirmed_candidates": [],
+    "unanswered_questions": [],
+    "generated_at": "2026-12-08T14:45:06.827685+00:00",
+    "difficulty": "Easy",
+    "setup_estimate": "2.5–6 hours of engineering time (heuristic)"
+  },
+  "assessment": {
+    "provider": "linkedin",
+    "difficulty": {
+      "level": "Easy",
+      "score": 6,
+      "maximum_score": 18,
+      "coverage": 100.0,
+      "confidence": "Low",
+      "rubric_version": "1.0",
+      "factors": [
+        {
+          "name": "Application registration",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Standard application registration is documented. Additional prerequisites may still exist.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "view your application credentials"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "LinkedIn products can be enabled after creating a new application."
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "enter your company page name or URL"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "enter your privacy policy URL"
+            },
+            {
+              "source_id": "S5",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "Click the Upload a logo button"
+            }
+          ]
+        },
+        {
+          "name": "OAuth implementation",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Standard OAuth authorization or token exchange is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "https://www.linkedin.com/oauth/v2/authorization"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+            }
+          ]
+        },
+        {
+          "name": "Permission complexity",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Scope-based or permission-based access is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S13",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "use the OpenID scope openid to get the ID Token"
+            },
+            {
+              "source_id": "S14",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "new scopes profile and email"
+            },
+            {
+              "source_id": "S15",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+              "quote": "add the Share on LinkedIn product"
+            }
+          ]
+        },
+        {
+          "name": "Approval requirements",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "User authorization is documented. Other approval requirements may apply.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S16",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "may be added via self-service"
+            },
+            {
+              "source_id": "S17",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "Advertising API permissions must be approved"
+            },
+            {
+              "source_id": "S18",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "authorization consent window"
+            }
+          ]
+        },
+        {
+          "name": "Token lifecycle and security",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Standard OAuth security mechanisms are documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "https://www.linkedin.com/oauth/v2/authorization"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+            },
+            {
+              "source_id": "S10",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "share your Client Secret"
+            },
+            {
+              "source_id": "S11",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "matches the state"
+            },
+            {
+              "source_id": "S12",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "ID Tokens can be validated using the metadata"
+            }
+          ]
+        },
+        {
+          "name": "Human intervention",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Interactive setup or authorization is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S16",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "may be added via self-service"
+            },
+            {
+              "source_id": "S17",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "Advertising API permissions must be approved"
+            },
+            {
+              "source_id": "S18",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "authorization consent window"
+            },
+            {
+              "source_id": "S21",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "under the Products tab on your application page"
+            },
+            {
+              "source_id": "S22",
+              "source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+              "quote": "Generate URL button"
+            },
+            {
+              "source_id": "S23",
+              "source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+              "quote": "send it to the Page super admin"
+            }
+          ]
+        }
+      ],
+      "explanation": "Scored 6 out of 18 using the internal difficulty rubric. This is a documentation-based heuristic, not an official provider rating or a measured implementation result. Conditional features may affect the score."
+    },
+    "engineering_effort": {
+      "total_estimate": {
+        "minimum": 2.5,
+        "maximum": 6.0,
+        "unit": "hours",
+        "basis": "engineering_estimate",
+        "confidence": "Low",
+        "description": "Approximately 2.5–6 developer-hours for a reference OAuth integration. Excludes external approval waiting time.",
+        "assumptions": [
+          "One developer familiar with OAuth 2.0.",
+          "An existing backend application is available.",
+          "A provider account and test environment are available.",
+          "The target integration uses a supported OAuth flow.",
+          "The developer has permission to configure the application.",
+          "An existing LinkedIn Page and a test member are available. Page administration and time waiting for approvals are excluded."
+        ],
+        "exclusions": [
+          "Provider application verification waiting time.",
+          "Marketplace review waiting time.",
+          "Administrator approval waiting time.",
+          "Legal and compliance reviews.",
+          "Production infrastructure provisioning.",
+          "Provider-specific API business logic.",
+          "Unexpected debugging or account restrictions."
+        ],
+        "evidence": [
+          {
+            "source_id": "S1",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+            "quote": "view your application credentials"
+          },
+          {
+            "source_id": "S2",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+            "quote": "LinkedIn products can be enabled after creating a new application."
+          },
+          {
+            "source_id": "S3",
+            "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+            "quote": "enter your company page name or URL"
+          },
+          {
+            "source_id": "S4",
+            "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+            "quote": "enter your privacy policy URL"
+          },
+          {
+            "source_id": "S5",
+            "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+            "quote": "Click the Upload a logo button"
+          },
+          {
+            "source_id": "S6",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+            "quote": "redirect (callback) URL via HTTPS"
+          },
+          {
+            "source_id": "S7",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+            "quote": "must match one of the Redirect URLs"
+          },
+          {
+            "source_id": "S8",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+            "quote": "https://www.linkedin.com/oauth/v2/authorization"
+          },
+          {
+            "source_id": "S9",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+            "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+          },
+          {
+            "source_id": "S13",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+            "quote": "use the OpenID scope openid to get the ID Token"
+          },
+          {
+            "source_id": "S14",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+            "quote": "new scopes profile and email"
+          },
+          {
+            "source_id": "S15",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+            "quote": "add the Share on LinkedIn product"
+          },
+          {
+            "source_id": "S10",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+            "quote": "share your Client Secret"
+          },
+          {
+            "source_id": "S11",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+            "quote": "matches the state"
+          },
+          {
+            "source_id": "S12",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+            "quote": "ID Tokens can be validated using the metadata"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "name": "Application registration",
+          "description": "Create or configure the application and obtain its client configuration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S1",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "view your application credentials"
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+                "quote": "LinkedIn products can be enabled after creating a new application."
+              },
+              {
+                "source_id": "S3",
+                "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+                "quote": "enter your company page name or URL"
+              },
+              {
+                "source_id": "S4",
+                "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+                "quote": "enter your privacy policy URL"
+              },
+              {
+                "source_id": "S5",
+                "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+                "quote": "Click the Upload a logo button"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "view your application credentials"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "LinkedIn products can be enabled after creating a new application."
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "enter your company page name or URL"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "enter your privacy policy URL"
+            },
+            {
+              "source_id": "S5",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "Click the Upload a logo button"
+            }
+          ]
+        },
+        {
+          "name": "Redirect URI configuration",
+          "description": "Configure and validate the callback URL for the selected OAuth flow.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S6",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "redirect (callback) URL via HTTPS"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "must match one of the Redirect URLs"
+              },
+              {
+                "source_id": "S8",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "https://www.linkedin.com/oauth/v2/authorization"
+              },
+              {
+                "source_id": "S9",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+                "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S6",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "redirect (callback) URL via HTTPS"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "must match one of the Redirect URLs"
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "https://www.linkedin.com/oauth/v2/authorization"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+            }
+          ]
+        },
+        {
+          "name": "Scope and permission configuration",
+          "description": "Identify and configure the minimum permissions required by the integration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S13",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+                "quote": "use the OpenID scope openid to get the ID Token"
+              },
+              {
+                "source_id": "S14",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+                "quote": "new scopes profile and email"
+              },
+              {
+                "source_id": "S15",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+                "quote": "add the Share on LinkedIn product"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S13",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "use the OpenID scope openid to get the ID Token"
+            },
+            {
+              "source_id": "S14",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "new scopes profile and email"
+            },
+            {
+              "source_id": "S15",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+              "quote": "add the Share on LinkedIn product"
+            }
+          ]
+        },
+        {
+          "name": "OAuth authorization implementation",
+          "description": "Implement the authorization request, callback handling and token exchange for the selected flow.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.75,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S6",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "redirect (callback) URL via HTTPS"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "must match one of the Redirect URLs"
+              },
+              {
+                "source_id": "S8",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "https://www.linkedin.com/oauth/v2/authorization"
+              },
+              {
+                "source_id": "S9",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+                "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S6",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "redirect (callback) URL via HTTPS"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "must match one of the Redirect URLs"
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "https://www.linkedin.com/oauth/v2/authorization"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+            }
+          ]
+        },
+        {
+          "name": "Token storage and security",
+          "description": "Implement appropriate token storage and applicable security controls.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.0,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S8",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "https://www.linkedin.com/oauth/v2/authorization"
+              },
+              {
+                "source_id": "S9",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+                "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+              },
+              {
+                "source_id": "S10",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "share your Client Secret"
+              },
+              {
+                "source_id": "S11",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "matches the state"
+              },
+              {
+                "source_id": "S12",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+                "quote": "ID Tokens can be validated using the metadata"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "https://www.linkedin.com/oauth/v2/authorization"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+            },
+            {
+              "source_id": "S10",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "share your Client Secret"
+            },
+            {
+              "source_id": "S11",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "matches the state"
+            },
+            {
+              "source_id": "S12",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "ID Tokens can be validated using the metadata"
+            }
+          ]
+        },
+        {
+          "name": "Integration testing",
+          "description": "Test authorization, token handling, permission failures and an authorized API request using a test account.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S6",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "redirect (callback) URL via HTTPS"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "must match one of the Redirect URLs"
+              },
+              {
+                "source_id": "S8",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "quote": "https://www.linkedin.com/oauth/v2/authorization"
+              },
+              {
+                "source_id": "S9",
+                "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+                "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S6",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "redirect (callback) URL via HTTPS"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "must match one of the Redirect URLs"
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "https://www.linkedin.com/oauth/v2/authorization"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+            }
+          ]
+        }
+      ],
+      "prerequisites": [
+        "Authorized provider account.",
+        "Existing backend application.",
+        "Access to application configuration.",
+        "A suitable test environment."
+      ],
+      "assumptions": [
+        "One developer familiar with OAuth 2.0.",
+        "An existing backend application is available.",
+        "A provider account and test environment are available.",
+        "The target integration uses a supported OAuth flow.",
+        "The developer has permission to configure the application.",
+        "An existing LinkedIn Page and a test member are available. Page administration and time waiting for approvals are excluded."
+      ],
+      "exclusions": [
+        "Provider application verification waiting time.",
+        "Marketplace review waiting time.",
+        "Administrator approval waiting time.",
+        "Legal and compliance reviews.",
+        "Production infrastructure provisioning.",
+        "Provider-specific API business logic.",
+        "Unexpected debugging or account restrictions."
+      ],
+      "explanation": "The total is the sum of illustrative task-level engineering estimates. Documentation supports the existence of relevant integration mechanisms, not the numerical duration estimates. These estimates have not been calibrated against measured implementation times."
+    },
+    "approval": {
+      "user_consent": {
+        "name": "OAuth user consent",
+        "authority": "end_user",
+        "status": "unknown",
+        "description": "Basic member sign-in and Share on LinkedIn are self-service in the Products tab. User consent is required before accessing the member’s account. Advertising API access is a separate approval path. The developer configures the app and enables its products. If LinkedIn requests Page association verification for your use case, generate the verification link under Settings and send it to a Page super admin. Each user must authorize requested scopes.",
+        "applies_when": "The developer configures the app and enables its products. If LinkedIn requests Page association verification for your use case, generate the verification link under Settings and send it to a Page super admin. Each user must authorize requested scopes.",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [
+          {
+            "source_id": "S16",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+            "quote": "may be added via self-service"
+          },
+          {
+            "source_id": "S17",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+            "quote": "Advertising API permissions must be approved"
+          },
+          {
+            "source_id": "S18",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+            "quote": "authorization consent window"
+          },
+          {
+            "source_id": "S21",
+            "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+            "quote": "under the Products tab on your application page"
+          },
+          {
+            "source_id": "S22",
+            "source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+            "quote": "Generate URL button"
+          },
+          {
+            "source_id": "S23",
+            "source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+            "quote": "send it to the Page super admin"
+          }
+        ],
+        "uncertainties": [
+          "Retrieved claims describe different or potentially conflicting approval requirements.",
+          "Confirm the intended scopes, account type and distribution scenario before classifying the requirement.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "workspace_admin_approval": {
+        "name": "Workspace administrator approval",
+        "authority": "workspace_admin",
+        "status": "unknown",
+        "description": "Approval controlled by the workspace or team administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "organization_admin_approval": {
+        "name": "Organization administrator approval",
+        "authority": "organization_admin",
+        "status": "unknown",
+        "description": "Approval controlled by an organization, enterprise or tenant administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "provider_review": {
+        "name": "Provider application verification",
+        "authority": "provider",
+        "status": "unknown",
+        "description": "Application verification, security review or other approval performed by the provider. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "marketplace_review": {
+        "name": "Marketplace review",
+        "authority": "marketplace",
+        "status": "unknown",
+        "description": "Review associated with listing or distributing an application through a provider marketplace. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "overall_timeline": {
+        "minimum": null,
+        "maximum": null,
+        "unit": null,
+        "basis": "unknown",
+        "confidence": "Unknown",
+        "description": "Unknown — no dependable overall approval duration was established.",
+        "assumptions": [],
+        "exclusions": [],
+        "evidence": []
+      },
+      "summary": "Requirements needing confirmation: OAuth user consent, Workspace administrator approval, Organization administrator approval, Provider application verification, Marketplace review.",
+      "uncertainties": [
+        "Approval requirements depend on the intended scopes, application type, account policies and distribution model.",
+        "User consent is not equivalent to provider application verification.",
+        "Marketplace listing review is not automatically required for every OAuth integration.",
+        "A documented processing duration does not guarantee approval.",
+        "Suggested actions are engineering guidance, not independently verified provider submission instructions.",
+        "No real application submission or approval process has been tested."
+      ]
+    },
+    "agent_access": {
+      "capabilities": [
+        {
+          "action": "Prepare application registration",
+          "automation": "partially_automatable",
+          "description": "An agent can potentially prepare registration instructions and configuration values. Actual app creation requires authorized access and a supported interface.",
+          "prerequisites": [
+            "Provider documentation.",
+            "Authorized developer account."
+          ],
+          "restrictions": [
+            "Do not assume an app registration API exists.",
+            "Do not bypass account verification or provider access restrictions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "view your application credentials"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "LinkedIn products can be enabled after creating a new application."
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "enter your company page name or URL"
+            },
+            {
+              "source_id": "S4",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "enter your privacy policy URL"
+            },
+            {
+              "source_id": "S5",
+              "source_url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+              "quote": "Click the Upload a logo button"
+            }
+          ]
+        },
+        {
+          "action": "Recommend OAuth scopes",
+          "automation": "automatable",
+          "description": "An agent can map documented permissions to intended application features and recommend least-privilege scope configurations.",
+          "prerequisites": [
+            "Documented provider permissions.",
+            "A defined integration use case."
+          ],
+          "restrictions": [
+            "Recommendations require review.",
+            "The agent cannot grant itself additional permissions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S13",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "use the OpenID scope openid to get the ID Token"
+            },
+            {
+              "source_id": "S14",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "new scopes profile and email"
+            },
+            {
+              "source_id": "S15",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+              "quote": "add the Share on LinkedIn product"
+            }
+          ]
+        },
+        {
+          "action": "Prepare OAuth authorization request",
+          "automation": "automatable",
+          "description": "An agent can potentially construct an authorization request using documented endpoints and parameters.",
+          "prerequisites": [
+            "Valid client configuration.",
+            "Documented authorization endpoint.",
+            "Correct redirect URI.",
+            "Required security parameters."
+          ],
+          "restrictions": [
+            "The authorization request must respect the selected OAuth flow.",
+            "Constructing a request does not grant authorization."
+          ],
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "https://www.linkedin.com/oauth/v2/authorization"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "https://www.linkedin.com/oauth/v2/accessToken"
+            }
+          ]
+        },
+        {
+          "action": "Grant interactive OAuth consent",
+          "automation": "human_required",
+          "description": "Where interactive consent applies, authorization must come from the appropriate user or authorized party.",
+          "prerequisites": [
+            "Authorized user.",
+            "Valid authorization request."
+          ],
+          "restrictions": [
+            "An agent must not approve consent on behalf of an unauthorized user.",
+            "Existing grants and non-interactive flows may behave differently."
+          ],
+          "evidence": [
+            {
+              "source_id": "S16",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "may be added via self-service"
+            },
+            {
+              "source_id": "S17",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "Advertising API permissions must be approved"
+            },
+            {
+              "source_id": "S18",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+              "quote": "authorization consent window"
+            },
+            {
+              "source_id": "S21",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+              "quote": "under the Products tab on your application page"
+            },
+            {
+              "source_id": "S22",
+              "source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+              "quote": "Generate URL button"
+            },
+            {
+              "source_id": "S23",
+              "source_url": "https://www.linkedin.com/help/billing/answer/a1665329",
+              "quote": "send it to the Page super admin"
+            }
+          ]
+        },
+        {
+          "action": "Exchange authorization code",
+          "automation": "unknown",
+          "description": "An authorized backend can automate the token exchange when the provider documents an applicable code flow.",
+          "prerequisites": [
+            "Valid authorization code.",
+            "Required client authentication.",
+            "Applicable OAuth security parameters."
+          ],
+          "restrictions": [
+            "Never expose client secrets in frontend code or agent prompts.",
+            "Use the documented token endpoint."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Manage token refresh or rotation",
+          "automation": "unknown",
+          "description": "An authorized backend can implement documented refresh or rotation mechanisms where supported and enabled.",
+          "prerequisites": [
+            "Applicable token lifecycle mechanism.",
+            "Valid credentials.",
+            "Secure token storage."
+          ],
+          "restrictions": [
+            "Refresh behavior is provider-specific.",
+            "Do not assume tokens expire by default.",
+            "Do not assume refresh tokens are issued."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Obtain administrator approval",
+          "automation": "unknown",
+          "description": "An agent may prepare an approval request, but cannot independently grant administrator authorization.",
+          "prerequisites": [
+            "Applicable approval requirement.",
+            "Authorized administrator."
+          ],
+          "restrictions": [
+            "Administrator approval must not be bypassed.",
+            "Approval may depend on workspace or organization policy."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Prepare provider review submission",
+          "automation": "unknown",
+          "description": "An agent may assist with technical documentation and review preparation. Submission and approval depend on the applicable provider process.",
+          "prerequisites": [
+            "Documented review requirements.",
+            "Authorized application owner.",
+            "Applicable review materials."
+          ],
+          "restrictions": [
+            "Do not fabricate compliance claims.",
+            "Do not guarantee provider approval.",
+            "Do not treat marketplace listing as universally mandatory."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Execute authorized API operations",
+          "automation": "automatable",
+          "description": "An agent may execute documented API operations through an authorized integration runtime.",
+          "prerequisites": [
+            "Valid access token.",
+            "Required permissions.",
+            "Documented API operation.",
+            "An implemented execution tool."
+          ],
+          "restrictions": [
+            "Only perform authorized operations.",
+            "Respect rate limits and provider policy.",
+            "OAuth access does not imply access to every provider API.",
+            "APM research tools do not themselves execute provider business operations."
+          ],
+          "evidence": [
+            {
+              "source_id": "S19",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+              "quote": "https://api.linkedin.com/v2/userinfo"
+            },
+            {
+              "source_id": "S20",
+              "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+              "quote": "Required to create a LinkedIn post"
+            }
+          ]
+        }
+      ],
+      "human_actions": [
+        "Ensure an authorized account owner can create or configure the application.",
+        "Complete interactive OAuth consent when required by the selected flow."
+      ],
+      "limitations": [
+        "Automation classifications describe potential engineering capabilities, not tools already implemented by APM.",
+        "An AI agent must not bypass OAuth consent or administrator approval.",
+        "Credentials and tokens must be handled through an authorized secure runtime.",
+        "Provider access is limited by granted permissions and applicable policies.",
+        "No real OAuth installation or provider approval has been tested."
+      ],
+      "summary": "5 of 9 capability areas have relevant supporting documentation. Automation classifications are engineering judgments and have not been validated through real provider execution."
+    },
+    "limitations": [
+      "Difficulty scoring uses an evidence-based heuristic.",
+      "Engineering estimates are planning assumptions.",
+      "External approval waiting time is excluded from engineering effort.",
+      "Unknown requirements must not be interpreted as unnecessary.",
+      "Documentation research does not prove successful OAuth installation.",
+      "Machine verification is not independent human verification."
+    ],
+    "generated_at": "2026-12-08T14:45:06.887384+00:00"
+  }
+}
