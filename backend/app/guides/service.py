@@ -27,6 +27,7 @@ import logging
 from copy import deepcopy
 from datetime import datetime, timezone
 
+from app.agents.evidence import quote_matches
 from app.guides.registry import (
     resolve_provider_slug,
     get_provider_config,
@@ -37,10 +38,12 @@ from app.guides.repository import (
     try_load_guide,
     get_cache_freshness,
 )
+from app.guides.walkthrough import add_live_walkthrough
 
 from app.quality.approval import (
     build_integration_assessment,
 )
+from app.quality.assessment import MAX_DIFFICULTY_SCORE, difficulty_rating
 
 from app.rag.domain_registry import (
     normalize_provider_name,
@@ -286,6 +289,42 @@ def determine_cache_eligibility(
 # Cache policy validation
 # ============================================================
 
+def validate_curated_difficulty(report, assessment):
+    """Verify editorial factor scores against the guide's public evidence."""
+    difficulty = assessment.get("difficulty", {})
+    factors = difficulty.get("factors", [])
+    sources = {source["source_id"]: source for source in report["sources"]}
+    if (
+        len(factors) != 6
+        or len({factor["name"] for factor in factors}) != 6
+        or any(
+            factor.get("score") not in (1, 2, 3) or not factor.get("evidence")
+            for factor in factors
+        )
+    ):
+        raise GuideCachePolicyError("Curated rating needs six evidence-backed factors")
+
+    score = sum(factor["score"] for factor in factors)
+    if (
+        difficulty.get("maximum_score") != MAX_DIFFICULTY_SCORE
+        or difficulty.get("coverage") != 100
+        or difficulty.get("score") != score
+        or difficulty.get("level") != difficulty_rating(score)
+        or report.get("difficulty") != difficulty["level"]
+    ):
+        raise GuideCachePolicyError("Curated rating disagrees with its rubric")
+
+    for factor in factors:
+        for citation in factor["evidence"]:
+            source = sources.get(citation["source_id"])
+            if (
+                not source
+                or citation["source_url"] != source["source_url"]
+                or not quote_matches(citation["quote"], source)
+            ):
+                raise GuideCachePolicyError("Curated rating cites missing or inconsistent evidence")
+
+
 def validate_cached_guide(
     guide,
     identity,
@@ -366,14 +405,16 @@ def validate_cached_guide(
             "Cached guide is missing required categories"
         )
 
+    assessment = payload.get("assessment")
+    if report.get("difficulty_method") == "curated_rubric":
+        validate_curated_difficulty(report, as_dict(assessment))
+
     return {
         "metadata": metadata,
 
         "report": report,
 
-        "assessment": payload.get(
-            "assessment"
-        ),
+        "assessment": assessment,
     }
 
 
@@ -1125,12 +1166,14 @@ def build_cached_response(
         cached["report"]
     )
 
-    # Recalculate assessment from the validated
-    # report instead of trusting old derived fields.
+    # Recalculate derived fields from validated claims. Curated guides can
+    # supply separately validated scores for their stated integration scope.
 
     assessment, assessment_status = (
         try_build_assessment(report)
     )
+    if assessment is not None and report.get("difficulty_method") == "curated_rubric":
+        assessment["difficulty"] = deepcopy(cached["assessment"]["difficulty"])
 
     trust = build_evidence_trust_summary(
         report
@@ -1214,7 +1257,7 @@ def build_live_response(
     cache_diagnostics=None,
 ):
 
-    report = execution["report"]
+    report = deepcopy(execution["report"])
 
     internal_state = execution[
         "internal_state"
@@ -1233,6 +1276,8 @@ def build_live_response(
     assessment, assessment_status = (
         try_build_assessment(report)
     )
+    if report.get("research_mode") == "full_guide" and report.get("status") in SUCCESS_STATUSES:
+        add_live_walkthrough(report, assessment)
 
     trust = build_evidence_trust_summary(
         report

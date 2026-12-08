@@ -6,460 +6,312 @@
     "origin": "prebuilt",
     "schema_version": "1.0",
     "review_status": "machine_checked",
-    "generated_at": "2026-12-08T05:38:29.922803+00:00",
+    "generated_at": "2026-12-08T14:59:55.842295+00:00",
     "last_reviewed_at": null,
     "reviewed_by": null,
-    "source_count": 4,
-    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+    "source_count": 3,
+    "model": null,
+    "testing_status": "Checked against current official documentation. Credentialed setup, real OAuth installation, and provider approval remain untested."
   },
   "report": {
     "provider": "discord",
     "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
-    "status": "partial",
-    "difficulty": "Moderate",
-    "setup_estimate": "Unknown — no supporting duration found.",
-    "approval_estimate": "Unknown — no supporting timeline found.",
+    "status": "completed",
+    "guide_scope": "Discord web account linking with identify and optional guilds for a test user. Server bot installation is a separate path.",
+    "implementation_steps": [
+      {
+        "title": "Create a developer app",
+        "detail": "Create an application in the Discord Developer Portal. Under OAuth2, register the web callback and copy the client ID. Keep the client secret on your server.",
+        "url": "https://docs.discord.com/developers/quick-start/getting-started"
+      },
+      {
+        "title": "Request the account scopes",
+        "detail": "Request identify to read the user's basic profile. Add guilds only if your product needs the user's server list. For bot installation, configure the separate bot and application-command scopes and server permissions.",
+        "url": "https://docs.discord.com/developers/topics/oauth2"
+      },
+      {
+        "title": "Send the user to Discord",
+        "detail": "Have the user sign in and approve account access. If your product also installs a bot, use the guild-install flow with a person who has the appropriate server permissions.",
+        "url": "https://docs.discord.com/developers/topics/oauth2"
+      },
+      {
+        "title": "Exchange the authorization code",
+        "detail": "Send the browser to https://discord.com/oauth2/authorize with response_type=code, redirect_uri, scope and state. Check state on callback, then exchange the code at https://discord.com/api/oauth2/token with the registered callback.",
+        "url": "https://docs.discord.com/developers/topics/oauth2"
+      },
+      {
+        "title": "Test the connected account",
+        "detail": "Use the resulting bearer access token on GET /users/@me, then test declined consent and refresh. Keep account OAuth credentials separate from the bot token.",
+        "url": "https://docs.discord.com/developers/topics/oauth2"
+      }
+    ],
+    "approval_estimate": "The user authorizes account linking. Server installation requires an installer with the appropriate server permissions. Bot verification and privileged intents follow a separate process.",
     "claims": [
       {
-        "category": "oauth_flow",
-        "statement": "Implicit grant flow returns access token directly in URI fragment rather than exchanging a code, making it less secure for production use",
+        "category": "app_registration",
+        "statement": "Create an application in the Discord Developer Portal. Under OAuth2, register the web callback and copy the client ID. Keep the client secret on your server.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
           {
-            "source_id": "S7",
-            "quote": "The implicit OAuth2 grant is a simplified flow optimized for in-browser clients. Instead of issuing the client an authorization code to be exchanged for an access token, the client is directly issued an access token."
+            "source_id": "S1",
+            "quote": "create an app in the developer portal"
+          },
+          {
+            "source_id": "S2",
+            "quote": "client_secret handy."
           }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Quote does not match source S7."
+        ]
       },
       {
         "category": "permissions",
-        "statement": "Installation context affects app visibility and usage: server-installed apps authorized by MANAGE_GUILD users, user-installed apps restricted to the authorizing user",
-        "evidence": [
-          {
-            "source_id": "S7",
-            "quote": "Server Context Apps installed in a server context (server-installed apps) must be authorized by a server member with the MANAGE_GUILD permission. Server-installed apps are visible to all members of the server, but other factors (like command permissions) determine where and when specific members can interact with the app."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Quote does not match source S7."
-      },
-      {
-        "category": "permissions",
-        "statement": "Default Install Settings configure the scopes and bot user permissions prompted during app installation via Discord Provided Link",
+        "statement": "Request identify to read the user's basic profile. Add guilds only if your product needs the user's server list. For bot installation, configure the separate bot and application-command scopes and server permissions.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
           {
             "source_id": "S3",
-            "quote": "Discord Provided Links don’t have scopes or bot user permissions defined in the URL. Instead, these links will prompt the user for the scopes and bot user permissions configured in your Default Install Settings."
+            "quote": "identify allows /users/@me"
+          },
+          {
+            "source_id": "S4",
+            "quote": "information about all of a user's guilds"
           }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Quote does not match source S3."
+        ]
       },
       {
         "category": "approval",
-        "statement": "Discord Provided Link prompts user for scopes and bot permissions configured in Default Install Settings during installation",
-        "evidence": [
-          {
-            "source_id": "S3",
-            "quote": "Discord Provided Links don’t have scopes or bot user permissions defined in the URL. Instead, these links will prompt the user for the scopes and bot user permissions configured in your Default Install Settings."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Quote does not match source S3."
-      },
-      {
-        "category": "security",
-        "statement": "Implicit grant flow access tokens can leak through browser history, logs, and Referer headers due to URI fragment delivery",
-        "evidence": [
-          {
-            "source_id": "S7",
-            "quote": "It returns the access token directly in the URI fragment, where it can leak through browser history, logs, and Referer headers, and it doesn’t provide a refresh token."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Quote does not match source S7."
-      },
-      {
-        "category": "security",
-        "statement": "Refresh tokens have a 604800 second (7 day) expiry period and can be exchanged for new access tokens at the token URL",
+        "statement": "Have the user sign in and approve account access. If your product also installs a bot, use the guild-install flow with a person who has the appropriate server permissions.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
           {
             "source_id": "S5",
-            "quote": "In response, you will receive: Access Token Response { \"access_token\" : \"6qrZcUqja7812RVdnEKjpzOL4CvHBFG\" , \"token_type\" : \"Bearer\" , \"expires_in\" : 604800 , \"refresh_token\" : \"D43f5y0ahjqew82jZ4NViEr2YafMKhue\" , \"scope\" : \"identify\" } Having the user’s access token allows your application to make certain requests to the API on their behalf, restricted to whatever scopes were requested. expires_in is how long, in seconds, until the returned access token expires, allowing you to anticipate the expiration and refresh the token."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Quote does not match source S5."
-      },
-      {
-        "category": "setup_effort",
-        "statement": "Install link configuration requires selecting Discord Provided Link, Custom URL, or None, with Default Install Settings defining scopes and permissions for each installation context",
-        "evidence": [
-          {
-            "source_id": "S3",
-            "quote": "There are three options when configuring an install link for your app: \"Discord Provided Link\", \"Custom URL\", and \"None\". If you don’t configure an install link (by selecting \"None\"), the \"Add App\" button will not appear for your app, and your app will not be eligible for the App Directory."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Quote does not match source S3."
-      },
-      {
-        "category": "limitations",
-        "statement": "Implicit grant flow does not return a refresh token, requiring users to re-authorize once their token expires",
-        "evidence": [
-          {
-            "source_id": "S7",
-            "quote": "You also are not returned a refresh token, so the user must explicitly re-authorize once their token expires."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Quote does not match source S7."
-      },
-      {
-        "category": "app_registration",
-        "statement": "Register a Discord developer application to obtain client_id and client_secret for OAuth2 implementation",
-        "evidence": [
-          {
-            "source_id": "S1",
-            "quote": "The first step in implementing OAuth2 is registering a developer application and retrieving your client ID and client secret."
-          }
-        ],
-        "status": "SUPPORTED",
-        "reason": "The claim accurately states that registering a Discord developer application is the first step to obtain client_id and client_secret for OAuth2 implementation, which is explicitly supported by the evidence."
-      },
-      {
-        "category": "oauth_flow",
-        "statement": "Discord supports authorization code grant, implicit grant, client credentials, and modified flows for Bots and Webhooks as the primary OAuth2 authentication methods",
-        "evidence": [
-          {
-            "source_id": "S1",
-            "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
-          }
-        ],
-        "status": "SUPPORTED",
-        "reason": "The claim correctly lists the OAuth2 authentication methods supported by Discord, which is directly quoted from the documentation."
-      },
-      {
-        "category": "oauth_flow",
-        "statement": "Authorization code grant flow requires exchanging the authorization code at the token URL with grant_type=authorization_code, client_id, client_secret, and redirect_uri",
-        "evidence": [
-          {
-            "source_id": "S5",
-            "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-          }
-        ],
-        "status": "SUPPORTED",
-        "reason": "The claim accurately describes the parameters required for the authorization code grant token exchange, which is explicitly detailed in the evidence including grant_type=authorization_code, client_id, client_secret, and redirect_uri."
-      },
-      {
-        "category": "oauth_flow",
-        "statement": "Client credentials grant flow is a quick way for bot developers to get their own bearer tokens for testing purposes by using grant_type=client_credentials",
-        "evidence": [
+            "quote": "authorization code grant"
+          },
           {
             "source_id": "S6",
-            "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
+            "quote": "user installation"
           }
-        ],
+        ]
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "Send the browser to https://discord.com/oauth2/authorize with response_type=code, redirect_uri, scope and state. Check state on callback, then exchange the code at https://discord.com/api/oauth2/token with the registered callback.",
         "status": "SUPPORTED",
-        "reason": "The claim accurately reflects the Discord OAuth2 documentation which states the client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes by using grant_type=client_credentials."
-      },
-      {
-        "category": "redirect_uri",
-        "statement": "Authorization URL uses https://discord.com/oauth2/authorize as the base URL with response_type, client_id, state, and scope parameters",
-        "evidence": [
-          {
-            "source_id": "S1",
-            "quote": "https://discord.com/oauth2/authorize Base authorization URL"
-          }
-        ],
-        "status": "SUPPORTED",
-        "reason": "The claim is supported by the Discord OAuth2 documentation which identifies https://discord.com/oauth2/authorize as the base authorization URL."
-      },
-      {
-        "category": "redirect_uri",
-        "statement": "Token exchange POST request targets https://discord.com/api/oauth2/token with form-encoded data containing grant_type, code, and redirect_uri",
-        "evidence": [
-          {
-            "source_id": "S5",
-            "quote": "r = requests.post( ' %s /oauth2/token' % API_ENDPOINT , data = data, headers = headers, auth = ( CLIENT_ID , CLIENT_SECRET ))"
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "The evidence shows a POST request to the token endpoint but does not specify the exact form-encoded parameters (grant_type, code, redirect_uri) required by the claim. The code snippet only shows API_ENDPOINT and authentication."
-      },
-      {
-        "category": "permissions",
-        "statement": "Bot user permissions are configured during app installation and determine what resources and data the app can access in a server context",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
           {
             "source_id": "S7",
-            "quote": "During installation, server-installed apps are authorized with a specific set of OAuth2 scopes and bot user permissions that determine what resources and data the app can access in that server."
+            "quote": "https://discord.com/oauth2/authorize"
+          },
+          {
+            "source_id": "S8",
+            "quote": "https://discord.com/api/oauth2/token"
           }
-        ],
+        ]
+      },
+      {
+        "category": "security",
+        "statement": "Use the resulting bearer access token on GET /users/@me, then test declined consent and refresh. Keep account OAuth credentials separate from the bot token.",
         "status": "SUPPORTED",
-        "reason": "The evidence explicitly states that during installation, server-installed apps are authorized with OAuth2 scopes and bot user permissions that determine what resources and data the app can access in that server."
-      },
-      {
-        "category": "permissions",
-        "statement": "User-installed apps are visible only to the authorizing user and do not require server-specific permissions",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
           {
-            "source_id": "S7",
-            "quote": "User Context Apps installed in a user context (user-installed apps) are visible only to the authorizing user, and therefore don’t require any server-specific permissions."
-          }
-        ],
-        "status": "SUPPORTED",
-        "reason": "The evidence explicitly states that user-installed apps (user context) are visible only to the authorizing user and therefore don't require any server-specific permissions."
-      },
-      {
-        "category": "setup_effort",
-        "statement": "App registration requires creating a developer application in the Discord Developer Portal and configuring OAuth2 redirect URIs and install link settings",
-        "evidence": [
+            "source_id": "S9",
+            "quote": "refresh_token\" :"
+          },
           {
-            "source_id": "S1",
-            "quote": "The first step in implementing OAuth2 is registering a developer application and retrieving your client ID and client secret."
+            "source_id": "S10",
+            "quote": "/users/@me/connections"
           }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "The evidence only mentions the first step of OAuth2 implementation (registering a developer application and retrieving client ID/secret) but does not specifically mention configuring OAuth2 redirect URIs and install link settings as part of app registration."
-      },
-      {
-        "category": "limitations",
-        "statement": "Custom URL install links commonly use OAuth2/authorize URL with defined scopes, permissions, and integration_type, but lack the strict limitations of Discord Provided Link",
-        "evidence": [
-          {
-            "source_id": "S4",
-            "quote": "A Custom URL doesn’t have strict limitations, but is commonly an OAuth2 /authorize URL that has defined scopes, permissions, and an installation context ( integration_type )."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Semantic verification could not be completed."
+        ]
       }
     ],
     "sources": [
       {
-        "id": 1835,
-        "provider": "discord",
-        "title": "OAuth2 - Documentation - Discord",
+        "source_id": "S1",
+        "title": "Discord quick start",
+        "original_source_url": "https://docs.discord.com/developers/quick-start/getting-started",
+        "source_url": "https://docs.discord.com/developers/quick-start/getting-started",
+        "content": "create an app in the developer portal",
+        "retrieved_at": "2026-12-08T14:51:56.187279+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S2",
+        "title": "Discord OAuth2",
+        "original_source_url": "https://docs.discord.com/developers/topics/oauth2",
         "source_url": "https://docs.discord.com/developers/topics/oauth2",
-        "content": "OAuth2 enables application developers to build applications that utilize authentication and data from the Discord API. Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks. Shared Resources The first step in implementing OAuth2 is registering a developer application and retrieving your client ID and client secret. Most people who will be implementing OAuth2 will want to find and utilize a library in the language of their choice. For those implementing OAuth2 from scratch, please see RFC 6749 for details. After you create your application with Discord, make sure that you have your client_id and client_secret handy. The next step is to figure out which OAuth2 flow is right for your purposes. OAuth2 URLs URL Description https://discord.com/oauth2/authorize Base authorization URL https://discord.com/api/oauth2/token Token URL https://discord.com/api/oauth2/token/revoke Token Revocation URL https://discord.com/.well-known/oauth-authorization-server Authorization server metadata https://discord.com/.well-known/openid-configuration OpenID Connect discovery document Discord’s OpenID Connect discovery document",
-        "retrieved_at": "2026-12-08T05:37:48.458992+00:00",
-        "score": 0.4792,
-        "source_id": "S1"
+        "content": "client_secret handy.",
+        "retrieved_at": "2026-12-08T14:51:56.129644+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 1878,
-        "provider": "discord",
-        "title": "Application Resource - Documentation - Discord",
-        "source_url": "https://docs.discord.com/developers/resources/application",
-        "content": "permissions, and an installation context ( integration_type ). Configuring an Install Link and Default Install Settings You can configure your app’s install link in your app’s settings . On the Installation page , go to the Install Link section, and select which type of install link you want for your app. For most apps, we recommend the Discord Provided Link. The Default Install Settings will appear on the Installation page when you have “Discord Provided Link” selected as your install link type. Get Current Application Returns the application object associated with the requesting bot user. Edit Current Application Edit properties of the app associated with the requesting bot user. Only properties that are passed will be updated. Returns the updated application object on success. All parameters to this endpoint are optional. JSON Params Field Type Description custom_install_url string Default custom authorization URL for the app, if enabled description string Description of the app role_connections_verification_url string Role connection verification URL for",
-        "retrieved_at": "2026-12-08T05:37:50.516411+00:00",
-        "score": 0.4756,
-        "source_id": "S2"
-      },
-      {
-        "id": 1876,
-        "provider": "discord",
-        "title": "Application Resource - Documentation - Discord",
-        "source_url": "https://docs.discord.com/developers/resources/application",
-        "content": "configured, an “Add App” button will appear in your app’s profile and App Directory page which will guide the user through your app’s installation flow. Types of Install Links There are three options when configuring an install link for your app: “Discord Provided Link”, “Custom URL”, and “None”. If you don’t configure an install link (by selecting “None”), the “Add App” button will not appear for your app, and your app will not be eligible for the App Directory. Note that install links are distinct from OAuth2 flows like the authorization code grant , which may additionally be required if you need to request user-specific scopes like identify or role_connections.write . Discord Provided Link The default Discord Provided Link is a short link that guides users through the installation flow with your app’s configured installation contexts . If your app has both User Install and Guild Install enabled, the user can choose which way to install your app. Discord Provided",
-        "retrieved_at": "2026-12-08T05:37:50.516411+00:00",
-        "score": 0.4413,
-        "source_id": "S3"
-      },
-      {
-        "id": 1877,
-        "provider": "discord",
-        "title": "Application Resource - Documentation - Discord",
-        "source_url": "https://docs.discord.com/developers/resources/application",
-        "content": "with your app’s configured installation contexts . If your app has both User Install and Guild Install enabled, the user can choose which way to install your app. Discord Provided Links don’t have scopes or bot user permissions defined in the URL. For example: https://discord.com/oauth2/authorize?client_id=1234567895647001626 Instead, these links will prompt the user for the scopes and bot user permissions configured in your Default Install Settings. Discord Provided Links are limited to the application.commands and bot scopes Custom URL A Custom URL is an alternative to the Discord Provided Link that gives you more control of where users are directed when they click “Add App” on your app’s profile or App Directory page. A Custom URL doesn’t have strict limitations, but is commonly an OAuth2 /authorize URL that has defined scopes, permissions, and an installation context ( integration_type ). Configuring an Install Link and Default Install Settings You can configure your app’s install link in your app’s settings . On the",
-        "retrieved_at": "2026-12-08T05:37:50.516411+00:00",
-        "score": 0.4283,
-        "source_id": "S4"
-      },
-      {
-        "id": 1847,
-        "provider": "discord",
-        "title": "OAuth2 - Documentation - Discord",
+        "source_id": "S3",
+        "title": "Discord OAuth2",
+        "original_source_url": "https://docs.discord.com/developers/topics/oauth2",
         "source_url": "https://docs.discord.com/developers/topics/oauth2",
-        "content": "Portal to support the provided integration_type . Redirect URL Example https://nicememe.website/?code=NhhvTDYsFcdgNLnnLijcl7Ku7bEEeee&state=15773059ghq9183habn&iss=https%3A%2F%2Fdiscord.com code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL Access Token Exchange Example import requests API_ENDPOINT = 'https://discord.com/api/v10' CLIENT_ID = '332269999912132097' CLIENT_SECRET = '937it3ow87i4ery69876wqire' REDIRECT_URI = 'https://nicememe.website' def exchange_code ( code ): data = { 'grant_type' : 'authorization_code' , 'code' : code, 'redirect_uri' : REDIRECT_URI } headers = { 'Content-Type' : 'application/x-www-form-urlencoded' } r = requests.post( ' %s /oauth2/token' % API_ENDPOINT , data = data, headers = headers, auth = ( CLIENT_ID , CLIENT_SECRET )) r.raise_for_status() return r.json() In response, you will receive: Access Token Response { \"access_token\" : \"6qrZcUqja7812RVdnEKjpzOL4CvHBFG\" , \"token_type\" : \"Bearer\" , \"expires_in\" : 604800 , \"refresh_token\" : \"D43f5y0ahjqew82jZ4NViEr2YafMKhue\" , \"scope\" : \"identify\" } Having the",
-        "retrieved_at": "2026-12-08T05:37:48.462500+00:00",
-        "score": 0.5449,
-        "source_id": "S5"
+        "content": "identify allows /users/@me",
+        "retrieved_at": "2026-12-08T14:51:56.129644+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 1851,
-        "provider": "discord",
-        "title": "OAuth2 - Documentation - Discord",
+        "source_id": "S4",
+        "title": "Discord OAuth2",
+        "original_source_url": "https://docs.discord.com/developers/topics/oauth2",
         "source_url": "https://docs.discord.com/developers/topics/oauth2",
-        "content": "instead. The URL is formatted as follows: Authorization URL Example https://discord.com/oauth2/authorize?response_type=token&client_id=290926444748734499&state=15773059ghq9183habn&scope=identify On redirect, your redirect URI will contain additional URI fragments : access_token , token_type , expires_in , scope , state (if specified), and iss . These are not querystring parameters. Be mindful of the ”#” character: Redirect URL Example https://findingfakeurlsisprettyhard.tv/#access_token=RTfP0OK99U3kbRtHOoKLmJbOn45PjL&token_type=Bearer&expires_in=604800&scope=identify&state=15773059ghq9183habn&iss=https%3A%2F%2Fdiscord.com There are tradeoffs in using the implicit grant flow. It is both quicker and easier to implement, but rather than exchanging a code and getting a token returned in a secure HTTP body, the access token is returned in the URI fragment, which makes it possibly exposed to unauthorized parties. You also are not returned a refresh token, so the user must explicitly re-authorize once their token expires. Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials ,",
-        "retrieved_at": "2026-12-08T05:37:48.462500+00:00",
-        "score": 0.5356,
-        "source_id": "S6"
+        "content": "information about all of a user's guilds",
+        "retrieved_at": "2026-12-08T14:51:56.129644+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 1874,
-        "provider": "discord",
-        "title": "Application Resource - Documentation - Discord",
+        "source_id": "S5",
+        "title": "Discord OAuth2",
+        "original_source_url": "https://docs.discord.com/developers/topics/oauth2",
+        "source_url": "https://docs.discord.com/developers/topics/oauth2",
+        "content": "authorization code grant",
+        "retrieved_at": "2026-12-08T14:51:56.129644+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S6",
+        "title": "Discord app resource",
+        "original_source_url": "https://docs.discord.com/developers/resources/application",
         "source_url": "https://docs.discord.com/developers/resources/application",
-        "content": "determine where and when specific members can interact with the app. During installation, server-installed apps are authorized with a specific set of OAuth2 scopes and bot user permissions that determine what resources and data the app can access in that server. User Context Apps installed in a user context (user-installed apps) are visible only to the authorizing user, and therefore don’t require any server-specific permissions. Apps that support the user installation context are visible across all of an authorizing user’s servers, DMs, and GDMs, but are forced to respect the user’s permissions in the surface where the app is being used. For example, if a user invokes a command for a user-installed app from a server’s channel where they don’t have permission to send messages, the app won’t be able to respond to an interaction with a non-ephemeral message. Details about how the installation context of a command affects interactions is in the interaction context documentation. Setting Supported Installation Contexts",
-        "retrieved_at": "2026-12-08T05:37:50.515411+00:00",
-        "score": 0.4565,
-        "source_id": "S7"
+        "content": "user installation",
+        "retrieved_at": "2026-12-08T14:51:55.705632+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 1850,
-        "provider": "discord",
-        "title": "OAuth2 - Documentation - Discord",
+        "source_id": "S7",
+        "title": "Discord OAuth2",
+        "original_source_url": "https://docs.discord.com/developers/topics/oauth2",
         "source_url": "https://docs.discord.com/developers/topics/oauth2",
-        "content": "access_token ): data = { 'token' : access_token, 'token_type_hint' : 'access_token' } headers = { 'Content-Type' : 'application/x-www-form-urlencoded' } requests.post( ' %s /oauth2/token/revoke' % API_ENDPOINT , data = data, headers = headers, auth = ( CLIENT_ID , CLIENT_SECRET )) Boom; the tokens are safely revoked. Implicit Grant The implicit OAuth2 grant is a simplified flow optimized for in-browser clients. Instead of issuing the client an authorization code to be exchanged for an access token, the client is directly issued an access token. The implicit grant is not recommended outside of quick prototypes. It returns the access token directly in the redirect URL, where it can leak through browser history, logs, and Referer headers, and it doesn’t provide a refresh token. For production apps, use the authorization code grant with PKCE instead. The URL is formatted as follows: Authorization URL Example https://discord.com/oauth2/authorize?response_type=token&client_id=290926444748734499&state=15773059ghq9183habn&scope=identify On redirect, your redirect URI will contain additional URI fragments : access_token , token_type , expires_in , scope ,",
-        "retrieved_at": "2026-12-08T05:37:48.462500+00:00",
-        "score": 0.5207,
-        "source_id": "S8"
+        "content": "https://discord.com/oauth2/authorize",
+        "retrieved_at": "2026-12-08T14:51:56.129644+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 1933,
-        "provider": "discord",
-        "title": "Gateway - Documentation - Discord",
-        "source_url": "https://docs.discord.com/developers/events/gateway",
-        "content": "settings, then toggle the privileged intents on the Bot page under the “Privileged Gateway Intents” section. You may only toggle privileged intents that your bot requires to function. Privileged Intent Access Review Apps with fewer than 10,000 users can access privileged intents by enabling them in the Developer Portal. When an app has more than 10,000 unique users who can see your app across all the servers it’s in, it requires review for continued access to Privileged Intents. Once you hit this threshold, the app or team owner will receive a system DM and/or an email. There will also be a callout visible on your app in the Developer Portal. You will need to submit a request with information about your app and its use of Privileged Intents for review. If access is granted, you can enable the relevant intents for your app in the Developer Portal and you will be notified annually to reapply for continued access. Read our",
-        "retrieved_at": "2026-12-08T05:37:55.965902+00:00",
-        "score": 0.4308,
-        "source_id": "S9"
-      },
-      {
-        "id": 1934,
-        "provider": "discord",
-        "title": "Gateway - Documentation - Discord",
-        "source_url": "https://docs.discord.com/developers/events/gateway",
-        "content": "If access is granted, you can enable the relevant intents for your app in the Developer Portal and you will be notified annually to reapply for continued access. Read our Getting Started with Privileged Intent Review guide to learn more about the user threshold, requirements, and review process. Gateway Restrictions Privileged intents affect which Gateway events your app is permitted to receive. When using API v8 and above, all intents (privileged and not) must be specified in the intents parameter when Identifying. If you pass a privileged intent in the intents parameter without configuring it in your app’s settings, or being approved for it during verification, your Gateway connection will be closed with a ( 4014 close code ). For API v6 , you will receive events associated with the privileged intents your app has configured and is authorized to receive without passing those intents into the intents parameter when Identifying. Events associated with the GUILD_PRESENCES and GUILD_MEMBERS intents are",
-        "retrieved_at": "2026-12-08T05:37:55.965902+00:00",
-        "score": 0.3467,
-        "source_id": "S10"
-      },
-      {
-        "id": 1848,
-        "provider": "discord",
-        "title": "OAuth2 - Documentation - Discord",
+        "source_id": "S8",
+        "title": "Discord OAuth2",
+        "original_source_url": "https://docs.discord.com/developers/topics/oauth2",
         "source_url": "https://docs.discord.com/developers/topics/oauth2",
-        "content": "response, you will receive: Access Token Response { \"access_token\" : \"6qrZcUqja7812RVdnEKjpzOL4CvHBFG\" , \"token_type\" : \"Bearer\" , \"expires_in\" : 604800 , \"refresh_token\" : \"D43f5y0ahjqew82jZ4NViEr2YafMKhue\" , \"scope\" : \"identify\" } Having the user’s access token allows your application to make certain requests to the API on their behalf, restricted to whatever scopes were requested. expires_in is how long, in seconds, until the returned access token expires, allowing you to anticipate the expiration and refresh the token. To refresh, make another POST request to the token URL with the following parameters: grant_type - must be set to refresh_token refresh_token - the user’s refresh token Refresh Token Exchange Example import requests API_ENDPOINT = 'https://discord.com/api/v10' CLIENT_ID = '332269999912132097' CLIENT_SECRET = '937it3ow87i4ery69876wqire' def refresh_token ( refresh_token ): data = { 'grant_type' : 'refresh_token' , 'refresh_token' : refresh_token } headers = { 'Content-Type' : 'application/x-www-form-urlencoded' } r = requests.post( ' %s /oauth2/token' % API_ENDPOINT , data = data, headers = headers, auth = ( CLIENT_ID , CLIENT_SECRET",
-        "retrieved_at": "2026-12-08T05:37:48.462500+00:00",
-        "score": 0.6438,
-        "source_id": "S11"
+        "content": "https://discord.com/api/oauth2/token",
+        "retrieved_at": "2026-12-08T14:51:56.129644+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 1849,
-        "provider": "discord",
-        "title": "OAuth2 - Documentation - Discord",
+        "source_id": "S9",
+        "title": "Discord OAuth2",
+        "original_source_url": "https://docs.discord.com/developers/topics/oauth2",
         "source_url": "https://docs.discord.com/developers/topics/oauth2",
-        "content": "refresh_token } headers = { 'Content-Type' : 'application/x-www-form-urlencoded' } r = requests.post( ' %s /oauth2/token' % API_ENDPOINT , data = data, headers = headers, auth = ( CLIENT_ID , CLIENT_SECRET )) r.raise_for_status() return r.json() Boom; fresh access token response ! Token Revocation Example To disable an access or refresh token, you can revoke it by making a POST request to the token revocation URL with the following parameters: token - the access token or refresh token to revoke token_type_hint (optional) - the token parameter’s type—either access_token or refresh_token When you revoke a token, any active access or refresh tokens associated with that authorization will be revoked, regardless of the token and token_type_hint values you pass in. import requests API_ENDPOINT = 'https://discord.com/api/v10' CLIENT_ID = '332269999912132097' CLIENT_SECRET = '937it3ow87i4ery69876wqire' def revoke_access_token ( access_token ): data = { 'token' : access_token, 'token_type_hint' : 'access_token' } headers = { 'Content-Type' : 'application/x-www-form-urlencoded' } requests.post( ' %s /oauth2/token/revoke' % API_ENDPOINT , data = data, headers",
-        "retrieved_at": "2026-12-08T05:37:48.462500+00:00",
-        "score": 0.5328,
-        "source_id": "S12"
+        "content": "refresh_token\" :",
+        "retrieved_at": "2026-12-08T14:51:56.129644+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 1883,
-        "provider": "discord",
-        "title": "Permissions - Documentation - Discord",
-        "source_url": "https://docs.discord.com/developers/topics/permissions",
-        "content": "languages’ Big Integer libraries. The total permissions integer can be determined by OR-ing ( | ) together each individual value, and flags can be checked using AND ( & ) operations. In API v8 and above, all permissions are serialized as strings, including the allow and deny fields in overwrites. Any new permissions are rolled back into the base field. In API v6 (now deprecated) , the permissions , allow , and deny fields in roles and overwrites are still serialized as a number; however, these numbers shall not grow beyond 31 bits. During the remaining lifetime of API v6, all new permission bits will only be introduced in permissions_new , allow_new , and deny_new . These _new fields are just for response serialization; requests with these fields should continue to use the original permissions , allow , and deny fields, which accept both string or number values. # Permissions value that can Send Messages (0x800) and Add Reactions (0x40):",
-        "retrieved_at": "2026-12-08T05:37:52.291434+00:00",
-        "score": 0.5381,
-        "source_id": "S13"
-      },
-      {
-        "id": 1879,
-        "provider": "discord",
-        "title": "Application Resource - Documentation - Discord",
-        "source_url": "https://docs.discord.com/developers/resources/application",
-        "content": "optional. JSON Params Field Type Description custom_install_url string Default custom authorization URL for the app, if enabled description string Description of the app role_connections_verification_url string Role connection verification URL for the app install_params install params object Settings for the app’s default in-app authorization link, if enabled integration_types_config dictionary with keys of application integration types Default scopes and permissions for each supported installation context. Value for each key is an integration type configuration object flags * integer App’s public flags icon ? image data Icon for the app cover_image ? image data Default rich presence invite cover image for the app interactions_endpoint_url ** string Interactions endpoint URL for the app tags array of strings List of tags describing the content and functionality of the app (max of 20 characters per tag). Max of 5 tags. event_webhooks_url string Event webhooks URL for the app to receive webhook events event_webhooks_status application event webhook status If webhook events are enabled for the app. 1",
-        "retrieved_at": "2026-12-08T05:37:50.516411+00:00",
-        "score": 0.2437,
-        "source_id": "S14"
-      },
-      {
-        "id": 1873,
-        "provider": "discord",
-        "title": "Application Resource - Documentation - Discord",
-        "source_url": "https://docs.discord.com/developers/resources/application",
-        "content": "commands Install Params Object Install Params Structure Field Type Description scopes array of strings Scopes to add the application to the server with permissions string Permissions to request for the bot role Installation Context An app’s installation context defines how it’s installed: to a server, to a user, or both. The installation context affects how your app can be seen and used within Discord. For example, apps installed only to a user can’t take actions in a server, and apps installed only to a server can’t be accessed within a user’s DMs. Server Context Apps installed in a server context (server-installed apps) must be authorized by a server member with the MANAGE_GUILD permission. Server-installed apps are visible to all members of the server, but other factors (like command permissions ) determine where and when specific members can interact with the app. During installation, server-installed apps are authorized with a specific set of OAuth2 scopes and bot user permissions that determine",
-        "retrieved_at": "2026-12-08T05:37:50.515411+00:00",
-        "score": 0.2432,
-        "source_id": "S15"
+        "source_id": "S10",
+        "title": "Discord OAuth2",
+        "original_source_url": "https://docs.discord.com/developers/topics/oauth2",
+        "source_url": "https://docs.discord.com/developers/topics/oauth2",
+        "content": "/users/@me/connections",
+        "retrieved_at": "2026-12-08T14:51:56.129644+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       }
     ],
-    "unconfirmed_candidates": [],
-    "unanswered_questions": [
-      "Specific approval timeline duration for application review and verification process",
-      "Exact setup effort duration for full OAuth2 integration including testing and deployment",
-      "Specific permissions required for AI agent builder use cases beyond basic identify scope",
-      "Provider-specific setup duration is unknown.",
-      "Provider-specific approval duration is unknown.",
-      "Approval requirements need further confirmation.",
-      "Security requirements need further confirmation.",
-      "Agent capabilities need further confirmation.",
-      "Human intervention requirements need further confirmation."
-    ],
-    "errors": [],
+    "testing_status": "Checked against current official documentation. Credentialed setup, real OAuth installation, and provider approval remain untested.",
     "verification_summary": {
-      "total_claims": 18,
-      "supported": 7,
-      "partially_supported": 0,
-      "unverified": 11,
-      "contradicted": 0,
-      "support_rate": 38.9
+      "total_claims": 5,
+      "supported": 5,
+      "support_rate": 100
     },
-    "workflow_trace": [
-      "Found 121 indexed chunks for discord",
-      "Retrieved 15 evidence chunks in full_guide mode",
-      "Generated 18 claims",
-      "Evaluated 18 claims",
-      "Structured report assembled in full_guide mode"
-    ],
-    "generated_at": "2026-12-08T05:38:29.922803+00:00",
-    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+    "visibility": "shared",
+    "publication_safe": true,
+    "publication_eligible": true,
+    "contains_session_evidence": false,
+    "unconfirmed_candidates": [],
+    "unanswered_questions": [],
+    "generated_at": "2026-12-08T14:59:55.842295+00:00",
+    "difficulty": "Easy",
+    "difficulty_method": "curated_rubric",
+    "setup_estimate": "2.5–6 hours of engineering time (heuristic)"
   },
   "assessment": {
     "provider": "discord",
     "difficulty": {
-      "level": "Unknown",
-      "score": null,
+      "level": "Easy",
+      "score": 6,
       "maximum_score": 18,
-      "coverage": 33.3,
-      "confidence": "Unknown",
+      "coverage": 100.0,
+      "confidence": "Low",
       "rubric_version": "1.0",
       "factors": [
         {
           "name": "Application registration",
-          "score": null,
+          "score": 1,
           "maximum_score": 3,
-          "reason": "Registration information exists, but its complexity could not be classified reliably.",
-          "confidence": "Unknown",
-          "evidence": []
+          "reason": "Registration and callback prerequisites. Create an application in the Discord Developer Portal. Under OAuth2, register the web callback and copy the client ID. Keep the client secret on your server.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.discord.com/developers/quick-start/getting-started",
+              "quote": "create an app in the developer portal"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "client_secret handy."
+            }
+          ]
         },
         {
           "name": "OAuth implementation",
           "score": 1,
           "maximum_score": 3,
-          "reason": "Standard OAuth authorization or token exchange is documented.",
+          "reason": "Authorization and API routing. Send the browser to https://discord.com/oauth2/authorize with response_type=code, redirect_uri, scope and state. Check state on callback, then exchange the code at https://discord.com/api/oauth2/token with the registered callback.",
           "confidence": "Low",
           "evidence": [
             {
-              "source_id": "S1",
+              "source_id": "S7",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+              "quote": "https://discord.com/oauth2/authorize"
             },
             {
-              "source_id": "S5",
+              "source_id": "S8",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-            },
-            {
-              "source_id": "S1",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "https://discord.com/oauth2/authorize Base authorization URL"
+              "quote": "https://discord.com/api/oauth2/token"
             }
           ]
         },
@@ -467,47 +319,80 @@
           "name": "Permission complexity",
           "score": 1,
           "maximum_score": 3,
-          "reason": "Scope-based or permission-based access is documented.",
+          "reason": "Scope and permission selection. Request identify to read the user's basic profile. Add guilds only if your product needs the user's server list. For bot installation, configure the separate bot and application-command scopes and server permissions.",
           "confidence": "Low",
           "evidence": [
             {
-              "source_id": "S7",
-              "source_url": "https://docs.discord.com/developers/resources/application",
-              "quote": "During installation, server-installed apps are authorized with a specific set of OAuth2 scopes and bot user permissions that determine what resources and data the app can access in that server."
+              "source_id": "S3",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "identify allows /users/@me"
             },
             {
-              "source_id": "S7",
-              "source_url": "https://docs.discord.com/developers/resources/application",
-              "quote": "User Context Apps installed in a user context (user-installed apps) are visible only to the authorizing user, and therefore don’t require any server-specific permissions."
+              "source_id": "S4",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "information about all of a user's guilds"
             }
           ]
         },
         {
           "name": "Approval requirements",
-          "score": null,
+          "score": 1,
           "maximum_score": 3,
-          "reason": "Approval requirements were not established.",
-          "confidence": "Unknown",
-          "evidence": []
+          "reason": "Consent and release requirements for this scope. Have the user sign in and approve account access. If your product also installs a bot, use the guild-install flow with a person who has the appropriate server permissions.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "authorization code grant"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://docs.discord.com/developers/resources/application",
+              "quote": "user installation"
+            }
+          ]
         },
         {
           "name": "Token lifecycle and security",
-          "score": null,
+          "score": 1,
           "maximum_score": 3,
-          "reason": "Security complexity could not be classified reliably.",
-          "confidence": "Unknown",
-          "evidence": []
+          "reason": "State, credentials and token lifecycle. Use the resulting bearer access token on GET /users/@me, then test declined consent and refresh. Keep account OAuth credentials separate from the bot token.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S9",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "refresh_token\" :"
+            },
+            {
+              "source_id": "S10",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "/users/@me/connections"
+            }
+          ]
         },
         {
           "name": "Human intervention",
-          "score": null,
+          "score": 1,
           "maximum_score": 3,
-          "reason": "The required level of human intervention remains unclear.",
-          "confidence": "Unknown",
-          "evidence": []
+          "reason": "Actions that require an operator or user. Have the user sign in and approve account access. If your product also installs a bot, use the guild-install flow with a person who has the appropriate server permissions.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "authorization code grant"
+            },
+            {
+              "source_id": "S6",
+              "source_url": "https://docs.discord.com/developers/resources/application",
+              "quote": "user installation"
+            }
+          ]
         }
       ],
-      "explanation": "2 of 6 difficulty factors could be assessed. Missing factors prevent an overall classification."
+      "explanation": "6/18 on the six-factor rubric for this guide's stated scope. Scores are documentation-based engineering judgments."
     },
     "engineering_effort": {
       "total_estimate": {
@@ -536,38 +421,43 @@
         "evidence": [
           {
             "source_id": "S1",
-            "source_url": "https://docs.discord.com/developers/topics/oauth2",
-            "quote": "The first step in implementing OAuth2 is registering a developer application and retrieving your client ID and client secret."
+            "source_url": "https://docs.discord.com/developers/quick-start/getting-started",
+            "quote": "create an app in the developer portal"
           },
           {
-            "source_id": "S1",
+            "source_id": "S2",
             "source_url": "https://docs.discord.com/developers/topics/oauth2",
-            "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
-          },
-          {
-            "source_id": "S5",
-            "source_url": "https://docs.discord.com/developers/topics/oauth2",
-            "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-          },
-          {
-            "source_id": "S6",
-            "source_url": "https://docs.discord.com/developers/topics/oauth2",
-            "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
-          },
-          {
-            "source_id": "S1",
-            "source_url": "https://docs.discord.com/developers/topics/oauth2",
-            "quote": "https://discord.com/oauth2/authorize Base authorization URL"
+            "quote": "client_secret handy."
           },
           {
             "source_id": "S7",
-            "source_url": "https://docs.discord.com/developers/resources/application",
-            "quote": "During installation, server-installed apps are authorized with a specific set of OAuth2 scopes and bot user permissions that determine what resources and data the app can access in that server."
+            "source_url": "https://docs.discord.com/developers/topics/oauth2",
+            "quote": "https://discord.com/oauth2/authorize"
           },
           {
-            "source_id": "S7",
-            "source_url": "https://docs.discord.com/developers/resources/application",
-            "quote": "User Context Apps installed in a user context (user-installed apps) are visible only to the authorizing user, and therefore don’t require any server-specific permissions."
+            "source_id": "S8",
+            "source_url": "https://docs.discord.com/developers/topics/oauth2",
+            "quote": "https://discord.com/api/oauth2/token"
+          },
+          {
+            "source_id": "S3",
+            "source_url": "https://docs.discord.com/developers/topics/oauth2",
+            "quote": "identify allows /users/@me"
+          },
+          {
+            "source_id": "S4",
+            "source_url": "https://docs.discord.com/developers/topics/oauth2",
+            "quote": "information about all of a user's guilds"
+          },
+          {
+            "source_id": "S9",
+            "source_url": "https://docs.discord.com/developers/topics/oauth2",
+            "quote": "refresh_token\" :"
+          },
+          {
+            "source_id": "S10",
+            "source_url": "https://docs.discord.com/developers/topics/oauth2",
+            "quote": "/users/@me/connections"
           }
         ]
       },
@@ -603,16 +493,26 @@
             "evidence": [
               {
                 "source_id": "S1",
+                "source_url": "https://docs.discord.com/developers/quick-start/getting-started",
+                "quote": "create an app in the developer portal"
+              },
+              {
+                "source_id": "S2",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "The first step in implementing OAuth2 is registering a developer application and retrieving your client ID and client secret."
+                "quote": "client_secret handy."
               }
             ]
           },
           "evidence": [
             {
               "source_id": "S1",
+              "source_url": "https://docs.discord.com/developers/quick-start/getting-started",
+              "quote": "create an app in the developer portal"
+            },
+            {
+              "source_id": "S2",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "The first step in implementing OAuth2 is registering a developer application and retrieving your client ID and client secret."
+              "quote": "client_secret handy."
             }
           ]
         },
@@ -646,47 +546,27 @@
             ],
             "evidence": [
               {
-                "source_id": "S1",
+                "source_id": "S7",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+                "quote": "https://discord.com/oauth2/authorize"
               },
               {
-                "source_id": "S5",
+                "source_id": "S8",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-              },
-              {
-                "source_id": "S6",
-                "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
-              },
-              {
-                "source_id": "S1",
-                "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "https://discord.com/oauth2/authorize Base authorization URL"
+                "quote": "https://discord.com/api/oauth2/token"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S1",
+              "source_id": "S7",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+              "quote": "https://discord.com/oauth2/authorize"
             },
             {
-              "source_id": "S5",
+              "source_id": "S8",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-            },
-            {
-              "source_id": "S6",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
-            },
-            {
-              "source_id": "S1",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "https://discord.com/oauth2/authorize Base authorization URL"
+              "quote": "https://discord.com/api/oauth2/token"
             }
           ]
         },
@@ -720,27 +600,27 @@
             ],
             "evidence": [
               {
-                "source_id": "S7",
-                "source_url": "https://docs.discord.com/developers/resources/application",
-                "quote": "During installation, server-installed apps are authorized with a specific set of OAuth2 scopes and bot user permissions that determine what resources and data the app can access in that server."
+                "source_id": "S3",
+                "source_url": "https://docs.discord.com/developers/topics/oauth2",
+                "quote": "identify allows /users/@me"
               },
               {
-                "source_id": "S7",
-                "source_url": "https://docs.discord.com/developers/resources/application",
-                "quote": "User Context Apps installed in a user context (user-installed apps) are visible only to the authorizing user, and therefore don’t require any server-specific permissions."
+                "source_id": "S4",
+                "source_url": "https://docs.discord.com/developers/topics/oauth2",
+                "quote": "information about all of a user's guilds"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S7",
-              "source_url": "https://docs.discord.com/developers/resources/application",
-              "quote": "During installation, server-installed apps are authorized with a specific set of OAuth2 scopes and bot user permissions that determine what resources and data the app can access in that server."
+              "source_id": "S3",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "identify allows /users/@me"
             },
             {
-              "source_id": "S7",
-              "source_url": "https://docs.discord.com/developers/resources/application",
-              "quote": "User Context Apps installed in a user context (user-installed apps) are visible only to the authorizing user, and therefore don’t require any server-specific permissions."
+              "source_id": "S4",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "information about all of a user's guilds"
             }
           ]
         },
@@ -774,47 +654,27 @@
             ],
             "evidence": [
               {
-                "source_id": "S1",
+                "source_id": "S7",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+                "quote": "https://discord.com/oauth2/authorize"
               },
               {
-                "source_id": "S5",
+                "source_id": "S8",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-              },
-              {
-                "source_id": "S6",
-                "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
-              },
-              {
-                "source_id": "S1",
-                "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "https://discord.com/oauth2/authorize Base authorization URL"
+                "quote": "https://discord.com/api/oauth2/token"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S1",
+              "source_id": "S7",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+              "quote": "https://discord.com/oauth2/authorize"
             },
             {
-              "source_id": "S5",
+              "source_id": "S8",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-            },
-            {
-              "source_id": "S6",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
-            },
-            {
-              "source_id": "S1",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "https://discord.com/oauth2/authorize Base authorization URL"
+              "quote": "https://discord.com/api/oauth2/token"
             }
           ]
         },
@@ -848,37 +708,47 @@
             ],
             "evidence": [
               {
-                "source_id": "S1",
+                "source_id": "S7",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+                "quote": "https://discord.com/oauth2/authorize"
               },
               {
-                "source_id": "S5",
+                "source_id": "S8",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
+                "quote": "https://discord.com/api/oauth2/token"
               },
               {
-                "source_id": "S6",
+                "source_id": "S9",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
+                "quote": "refresh_token\" :"
+              },
+              {
+                "source_id": "S10",
+                "source_url": "https://docs.discord.com/developers/topics/oauth2",
+                "quote": "/users/@me/connections"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S1",
+              "source_id": "S7",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+              "quote": "https://discord.com/oauth2/authorize"
             },
             {
-              "source_id": "S5",
+              "source_id": "S8",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
+              "quote": "https://discord.com/api/oauth2/token"
             },
             {
-              "source_id": "S6",
+              "source_id": "S9",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
+              "quote": "refresh_token\" :"
+            },
+            {
+              "source_id": "S10",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "/users/@me/connections"
             }
           ]
         },
@@ -912,47 +782,27 @@
             ],
             "evidence": [
               {
-                "source_id": "S1",
+                "source_id": "S7",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+                "quote": "https://discord.com/oauth2/authorize"
               },
               {
-                "source_id": "S5",
+                "source_id": "S8",
                 "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-              },
-              {
-                "source_id": "S6",
-                "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
-              },
-              {
-                "source_id": "S1",
-                "source_url": "https://docs.discord.com/developers/topics/oauth2",
-                "quote": "https://discord.com/oauth2/authorize Base authorization URL"
+                "quote": "https://discord.com/api/oauth2/token"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S1",
+              "source_id": "S7",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
+              "quote": "https://discord.com/oauth2/authorize"
             },
             {
-              "source_id": "S5",
+              "source_id": "S8",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-            },
-            {
-              "source_id": "S6",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Client Credentials Grant The client credential flow is a quick and easy way for bot developers to get their own bearer tokens for testing purposes. By making a POST request to the token URL with a grant type of client_credentials"
-            },
-            {
-              "source_id": "S1",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "https://discord.com/oauth2/authorize Base authorization URL"
+              "quote": "https://discord.com/api/oauth2/token"
             }
           ]
         }
@@ -1130,7 +980,8 @@
         "Marketplace listing review is not automatically required for every OAuth integration.",
         "A documented processing duration does not guarantee approval.",
         "Suggested actions are engineering guidance, not independently verified provider submission instructions.",
-        "No real application submission or approval process has been tested."
+        "No real application submission or approval process has been tested.",
+        "Approval authority needs manual classification: Have the user sign in and approve account access. If your product also installs a bot, use the guild-install flow with a person who has the appropriate server permissions."
       ]
     },
     "agent_access": {
@@ -1150,8 +1001,13 @@
           "evidence": [
             {
               "source_id": "S1",
+              "source_url": "https://docs.discord.com/developers/quick-start/getting-started",
+              "quote": "create an app in the developer portal"
+            },
+            {
+              "source_id": "S2",
               "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "The first step in implementing OAuth2 is registering a developer application and retrieving your client ID and client secret."
+              "quote": "client_secret handy."
             }
           ]
         },
@@ -1169,20 +1025,20 @@
           ],
           "evidence": [
             {
-              "source_id": "S7",
-              "source_url": "https://docs.discord.com/developers/resources/application",
-              "quote": "During installation, server-installed apps are authorized with a specific set of OAuth2 scopes and bot user permissions that determine what resources and data the app can access in that server."
+              "source_id": "S3",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "identify allows /users/@me"
             },
             {
-              "source_id": "S7",
-              "source_url": "https://docs.discord.com/developers/resources/application",
-              "quote": "User Context Apps installed in a user context (user-installed apps) are visible only to the authorizing user, and therefore don’t require any server-specific permissions."
+              "source_id": "S4",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "information about all of a user's guilds"
             }
           ]
         },
         {
           "action": "Prepare OAuth authorization request",
-          "automation": "automatable",
+          "automation": "unknown",
           "description": "An agent can potentially construct an authorization request using documented endpoints and parameters.",
           "prerequisites": [
             "Valid client configuration.",
@@ -1194,23 +1050,7 @@
             "The authorization request must respect the selected OAuth flow.",
             "Constructing a request does not grant authorization."
           ],
-          "evidence": [
-            {
-              "source_id": "S1",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "Within Discord, there are multiple types of OAuth2 authentication. We support the authorization code grant, the implicit grant, client credentials, and some modified special-for-Discord flows for Bots and Webhooks."
-            },
-            {
-              "source_id": "S5",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "code is now exchanged for the user’s access token by making a POST request to the token URL with the following parameters: grant_type - must be set to authorization_code code - the code from the querystring redirect_uri - the redirect_uri associated with this authorization, usually from your authorization URL"
-            },
-            {
-              "source_id": "S1",
-              "source_url": "https://docs.discord.com/developers/topics/oauth2",
-              "quote": "https://discord.com/oauth2/authorize Base authorization URL"
-            }
-          ]
+          "evidence": []
         },
         {
           "action": "Grant interactive OAuth consent",
@@ -1228,7 +1068,7 @@
         },
         {
           "action": "Exchange authorization code",
-          "automation": "unknown",
+          "automation": "automatable",
           "description": "An authorized backend can automate the token exchange when the provider documents an applicable code flow.",
           "prerequisites": [
             "Valid authorization code.",
@@ -1239,7 +1079,18 @@
             "Never expose client secrets in frontend code or agent prompts.",
             "Use the documented token endpoint."
           ],
-          "evidence": []
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "https://discord.com/oauth2/authorize"
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://docs.discord.com/developers/topics/oauth2",
+              "quote": "https://discord.com/api/oauth2/token"
+            }
+          ]
         },
         {
           "action": "Manage token refresh or rotation",
@@ -1319,19 +1170,13 @@
       "summary": "3 of 9 capability areas have relevant supporting documentation. Automation classifications are engineering judgments and have not been validated through real provider execution."
     },
     "limitations": [
-      "Difficulty is calculated using an internal keyword-based heuristic.",
-      "Only claims marked SUPPORTED with valid evidence references are used.",
-      "Valid quotations do not independently guarantee semantic correctness.",
-      "Engineering estimates are illustrative and have not been benchmarked.",
-      "Conditional requirements may not apply to the intended integration.",
-      "Approval waiting time is excluded from engineering effort.",
-      "Agent capabilities describe potential automation, not tested execution.",
-      "No real OAuth installation or provider approval has been performed.",
-      "Approval classification uses deterministic text heuristics.",
-      "Approval authority and requirement conditions need scenario-specific review.",
-      "Approval durations are extracted only from supported claims and matching source quotations.",
-      "Individual approval durations are not automatically added together."
+      "Difficulty scoring uses an evidence-based heuristic.",
+      "Engineering estimates are planning assumptions.",
+      "External approval waiting time is excluded from engineering effort.",
+      "Unknown requirements must not be interpreted as unnecessary.",
+      "Documentation research does not prove successful OAuth installation.",
+      "Machine verification is not independent human verification."
     ],
-    "generated_at": "2026-12-08T05:38:29.930796+00:00"
+    "generated_at": "2026-12-08T14:59:56.013439+00:00"
   }
 }

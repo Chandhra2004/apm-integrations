@@ -2564,6 +2564,7 @@ def report_node(state: ResearchState) -> dict:
                 state,
                 state.get("evidence", []),
             )
+            session_id = state.get("session_id")
             if session_id is not None:
 
                 from app.services.research_service import (

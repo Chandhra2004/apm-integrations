@@ -1801,6 +1801,45 @@ textarea:focus-visible {
   grid-column: 1 / -1;
 }
 
+.source-confirmation {
+  display: grid;
+  gap: 14px;
+  margin-block: 20px;
+}
+
+.source-confirmation p,
+.source-confirmation h2 {
+  margin: 0;
+}
+
+.source-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border, #334155);
+  border-radius: 8px;
+}
+
+.source-option div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.source-option small {
+  display: block;
+  margin-top: 4px;
+}
+
+.source-confirmation button {
+  justify-self: start;
+}
+
+.source-url-input {
+  display: grid;
+  gap: 6px;
+}
+
 @media (max-width: 768px) {
   .assessment-grid {
     grid-template-columns: 1fr;

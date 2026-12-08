@@ -1333,6 +1333,8 @@ def request_pinned_url(
     url: str,
     pinned_ip: str,
     deadline: float,
+    *,
+    prefer_html: bool = False,
 ) -> dict:
 
     parsed = urlsplit(
@@ -1379,6 +1381,10 @@ def request_pinned_url(
             )
         )
 
+        headers = build_request_headers(hostname)
+        if prefer_html:
+            headers["Accept"] = "text/html,application/xhtml+xml"
+
         connection.request(
 
             method="GET",
@@ -1387,9 +1393,7 @@ def request_pinned_url(
                 url
             ),
 
-            headers=build_request_headers(
-                hostname
-            ),
+            headers=headers,
         )
 
         response = connection.getresponse()
@@ -1510,6 +1514,8 @@ def request_with_retries(
     deadline: float,
     session_id: str | None = None,
     allowed_hosts: Iterable[str] | None = None,
+    *,
+    prefer_html: bool = False,
 ) -> dict:
 
     """
@@ -1587,6 +1593,8 @@ def request_with_retries(
                 pinned_ip,
 
                 deadline,
+
+                prefer_html=prefer_html,
             )
 
         except RetryableHTTPError as exc:
@@ -2163,6 +2171,7 @@ def scrape_document(
     *,
     provider: str | None = None,
     session_id: str | None = None,
+    prefer_html: bool = False,
 ) -> dict:
 
     """
@@ -2302,6 +2311,8 @@ def scrape_document(
             session_id,
 
             allowed_hosts,
+
+            prefer_html=prefer_html,
         )
 
         # ----------------------------------------------------

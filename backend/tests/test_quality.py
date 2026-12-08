@@ -34,9 +34,9 @@ def test_registry_valid():
     assert validate_registry() == []
 
 
-def test_eight_providers():
+def test_twelve_providers():
 
-    assert len(list_prebuilt_providers()) == 8
+    assert len(list_prebuilt_providers()) == 12
 
 
 @pytest.mark.parametrize(

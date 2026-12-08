@@ -60,7 +60,7 @@ logger = logging.getLogger(__name__)
 # Database configuration
 # ============================================================
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SQLITE_TIMEOUT_SECONDS = 30
 
@@ -312,6 +312,9 @@ class DocumentChunk(Base):
 
         nullable=True,
     )
+
+    # Past revisions and citation-only excerpts remain addressable by ID.
+    is_current = Column(Boolean, nullable=False, default=True, server_default="1")
 
     __table_args__ = (
 
@@ -738,6 +741,8 @@ def database_session():
 
 SHARED_CHUNK_MIGRATIONS = {
 
+    "is_current": "BOOLEAN NOT NULL DEFAULT 1",
+
     "trust_status": (
         "VARCHAR(30) NOT NULL "
         "DEFAULT 'legacy_unverified'"
@@ -980,8 +985,7 @@ def run_schema_migrations() -> dict:
                     "version": SCHEMA_VERSION,
 
                     "description": (
-                        "Phase 5B source provenance "
-                        "and session evidence isolation"
+                        "Preserve shared evidence IDs across document revisions"
                     ),
 
                     "applied_at": utc_now_iso(),
@@ -1827,6 +1831,8 @@ def mark_shared_source_official(
 
                 DocumentChunk.source_url
                 == source_url,
+
+                DocumentChunk.is_current.is_(True),
             )
 
             .update(
@@ -1881,7 +1887,8 @@ def count_shared_document_chunks(
             .filter(
 
                 DocumentChunk.provider
-                == provider
+                == provider,
+                DocumentChunk.is_current.is_(True),
             )
         )
 

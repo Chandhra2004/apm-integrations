@@ -512,6 +512,7 @@ def query_shared_chunks(
     ).filter(
         DocumentChunk.provider == provider,
         DocumentChunk.trust_status == "official",
+        DocumentChunk.is_current.is_(True),
     )
 
 
@@ -620,7 +621,7 @@ def serialize_private_chunk(
         "storage_scope": "session",
         "official": False,
         "publication_eligible": False,
-        "approval_confirmed_at": chunk.approval_confirmed_at,
+        "approval_confirmed_at": getattr(row, "approval_confirmed_at", None),
         "expires_at": row.expires_at,
     }
 

@@ -1354,6 +1354,7 @@ def record_source_decision(
     ],
     title: str | None = None,
     ttl_days: int = DEFAULT_APPROVAL_TTL_DAYS,
+    require_active_session: bool = False,
 ) -> dict:
 
     provider = normalize_provider_name(
@@ -1414,6 +1415,21 @@ def record_source_decision(
         connection.execute(
             "BEGIN IMMEDIATE"
         )
+
+        # Check inside the write transaction so revocation during DNS cannot
+        # recreate a session's source approvals.
+        if require_active_session:
+            active_session = connection.execute(
+                """
+                SELECT 1 FROM research_sessions
+                WHERE session_hash = ? AND active = 1
+                  AND revoked_at IS NULL AND expires_at > ?
+                """,
+                (session_hash, utc_now().isoformat()),
+            ).fetchone()
+            if active_session is None:
+                raise SourceRegistryError("Research session is no longer active")
+
 
         existing = connection.execute(
             """
@@ -1565,6 +1581,7 @@ def confirm_source(
     *,
     title: str | None = None,
     ttl_days: int = DEFAULT_APPROVAL_TTL_DAYS,
+    require_active_session: bool = False,
 ) -> dict:
 
     return record_source_decision(
@@ -1580,6 +1597,7 @@ def confirm_source(
         title=title,
 
         ttl_days=ttl_days,
+        require_active_session=require_active_session,
     )
 
 
@@ -1590,6 +1608,7 @@ def reject_source(
     *,
     title: str | None = None,
     ttl_days: int = DEFAULT_APPROVAL_TTL_DAYS,
+    require_active_session: bool = False,
 ) -> dict:
 
     return record_source_decision(
@@ -1605,6 +1624,7 @@ def reject_source(
         title=title,
 
         ttl_days=ttl_days,
+        require_active_session=require_active_session,
     )
 
 
@@ -1618,6 +1638,7 @@ def confirm_sources(
     session_id: str,
     *,
     ttl_days: int = DEFAULT_APPROVAL_TTL_DAYS,
+    require_active_session: bool = False,
 ) -> dict:
 
     provider = normalize_provider_name(
@@ -1673,6 +1694,7 @@ def confirm_sources(
                 session_id,
 
                 ttl_days=ttl_days,
+                require_active_session=require_active_session,
             )
 
             confirmed.append(result)

@@ -803,6 +803,113 @@ PROVIDER_REGISTRY = {
 
         "priority": 8,
     },
+
+    "linkedin": {
+        "slug": "linkedin",
+        "name": "LinkedIn",
+        "category": "Professional Networking",
+        "description": "Connect LinkedIn members with OpenID Connect, or publish to their profile with their consent.",
+        "aliases": ["linkedin", "linked in", "linked-in", "linkedin oauth", "linkedin api", "linkedin.com", "www.linkedin.com"],
+        "official_domains": ["learn.microsoft.com", "www.linkedin.com"],
+        "exact_source_hosts": ["learn.microsoft.com", "www.linkedin.com"],
+        "documentation_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+        "sources": [
+            {
+                "title": "LinkedIn 3-legged OAuth flow",
+                "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+                "topic": "oauth_flow",
+            },
+            {
+                "title": "Getting access to LinkedIn APIs",
+                "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+                "topic": "approval",
+            },
+            {
+                "title": "Sign In with LinkedIn using OpenID Connect",
+                "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+                "topic": "permissions",
+            },
+            {
+                "title": "Share on LinkedIn",
+                "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+                "topic": "agent_capabilities",
+            },
+            {
+                "title": "Create an app for a LinkedIn Page",
+                "url": "https://www.linkedin.com/help/linkedin/answer/a1667239",
+                "topic": "app_registration",
+            },
+            {
+                "title": "Verify an app’s LinkedIn Page association",
+                "url": "https://www.linkedin.com/help/billing/answer/a1665329",
+                "topic": "approval",
+            },
+        ],
+        "research_topics": ["Member sign-in", "User consent", "Optional member posting", "Self-service versus partner approval"],
+        "brand_color": "#0A66C2",
+        "prebuilt": True,
+        "priority": 9,
+    },
+
+    "telegram": {
+        "slug": "telegram",
+        "name": "Telegram",
+        "category": "Communication",
+        "description": "Sign users in with Telegram OpenID Connect and request optional bot messaging consent.",
+        "aliases": ["telegram", "telegram.org", "telegram login", "telegram oauth", "telegram bot api", "telegram bots"],
+        "official_domains": ["core.telegram.org"],
+        "documentation_url": "https://core.telegram.org/bots/telegram-login",
+        "sources": [
+            {"title": "Log In With Telegram", "url": "https://core.telegram.org/bots/telegram-login", "topic": "oauth_flow"},
+            {"title": "Telegram Bot Tutorial", "url": "https://core.telegram.org/bots/tutorial", "topic": "limitations"},
+        ],
+        "research_topics": ["BotFather Allowed URLs", "OIDC scopes and token validation", "Bot API authentication"],
+        "brand_color": "#229ED9",
+        "prebuilt": True,
+        "priority": 10,
+    },
+
+    "jira": {
+        "slug": "jira",
+        "name": "Jira",
+        "category": "Project Management",
+        "description": "Connect Jira Cloud sites with Atlassian OAuth 2.0 authorization code grants.",
+        "aliases": ["jira", "jira cloud", "jira software", "jira oauth", "atlassian jira", "jira.com", "atlassian"],
+        "official_domains": ["developer.atlassian.com"],
+        "exact_source_hosts": ["developer.atlassian.com"],
+        "documentation_url": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+        "sources": [
+            {"title": "OAuth 2.0 (3LO) apps", "url": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/", "topic": "oauth_flow"},
+            {"title": "Jira Cloud OAuth scopes", "url": "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps/", "topic": "permissions"},
+        ],
+        "research_topics": ["Jira Cloud 3LO", "Site grants and cloud IDs", "Rotating refresh tokens", "Sharing and Atlassian review"],
+        "brand_color": "#0052CC",
+        "prebuilt": True,
+        "priority": 11,
+    },
+
+    "spotify": {
+        "slug": "spotify",
+        "name": "Spotify",
+        "category": "Music",
+        "description": "Connect Spotify users to the Web API and plan for Personal and Business access requirements.",
+        "aliases": ["spotify", "spotify.com", "spotify oauth", "spotify web api"],
+        "official_domains": ["developer.spotify.com"],
+        "documentation_url": "https://developer.spotify.com/documentation/web-api/tutorials/code-flow",
+        "sources": [
+            {"title": "Spotify authorization code flow", "url": "https://developer.spotify.com/documentation/web-api/tutorials/code-flow", "topic": "oauth_flow"},
+            {"title": "Spotify Personal app setup", "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/apps", "topic": "app_registration"},
+            {"title": "Spotify access tiers", "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers", "topic": "approval"},
+            {"title": "Spotify Business access", "url": "https://developer.spotify.com/business", "topic": "approval"},
+            {"title": "Spotify Web API scopes", "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/scopes", "topic": "permissions"},
+            {"title": "Spotify redirect URIs", "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/redirect_uri", "topic": "redirect_uri"},
+            {"title": "Spotify Personal user management", "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/user-management", "topic": "limitations"},
+        ],
+        "research_topics": ["Development Mode requirements", "Extended quota", "User scopes and redirect URIs"],
+        "brand_color": "#1DB954",
+        "prebuilt": True,
+        "priority": 12,
+    },
 }
 
 
@@ -1071,9 +1178,8 @@ def is_registered_official_url(
     protection or validate page content.
     """
 
-    domains = get_provider_official_domains(
-        provider_name
-    )
+    config = get_provider_config(provider_name) or {}
+    domains = config.get("official_domains", [])
 
     if not domains:
         return False
@@ -1102,6 +1208,13 @@ def is_registered_official_url(
         hostname = (
             parsed.hostname or ""
         ).lower()
+
+        if hostname in config.get("exact_source_hosts", []):
+            return any(
+                (parsed.scheme, hostname, parsed.path.rstrip("/"), parsed.query)
+                == (source.scheme, source.hostname, source.path.rstrip("/"), source.query)
+                for source in (urlparse(item["url"]) for item in config["sources"])
+            )
 
         return hostname in domains
 

@@ -867,6 +867,14 @@ def assess_human_intervention(
 # FINAL DIFFICULTY CLASSIFICATION
 # ==========================================
 
+def difficulty_rating(score: int) -> str:
+    if score <= 6:
+        return "Easy"
+    if score <= 12:
+        return "Moderate"
+    return "Hard"
+
+
 def assess_difficulty(
     report: dict,
 ) -> DifficultyAssessment:
@@ -921,20 +929,8 @@ def assess_difficulty(
         for factor in known_factors
     )
 
-    if total_score <= 6:
-
-        level = "Easy"
-
-    elif total_score <= 12:
-
-        level = "Moderate"
-
-    else:
-
-        level = "Hard"
-
     return DifficultyAssessment(
-        level=level,
+        level=difficulty_rating(total_score),
         score=total_score,
         maximum_score=MAX_DIFFICULTY_SCORE,
         coverage=coverage,

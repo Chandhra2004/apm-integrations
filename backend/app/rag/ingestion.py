@@ -715,6 +715,7 @@ def get_cached_rows(
         ).filter(
             DocumentChunk.provider == provider,
             DocumentChunk.source_url == url,
+            DocumentChunk.is_current.is_(True),
         )
 
         # Legacy documents without verified
@@ -1266,10 +1267,10 @@ def store_ingested_document(
 ) -> dict:
 
     """
-    Replace a document atomically.
+    Replace the active document index atomically.
 
-    Existing evidence remains intact if
-    validation or insertion fails.
+    Shared citation IDs survive replacement and session writes retain their
+    existing approval-scoped replacement behavior.
 
     SQLite BEGIN IMMEDIATE prevents concurrent
     approval changes during the session write.
@@ -1376,14 +1377,13 @@ def store_ingested_document(
                     "Non-official shared evidence rejected"
                 )
 
-            db.query(
+            current_rows = db.query(
                 DocumentChunk
             ).filter(
                 DocumentChunk.provider == provider,
                 DocumentChunk.source_url == url,
-            ).delete(
-                synchronize_session=False
-            )
+                DocumentChunk.is_current.is_(True),
+            ).order_by(DocumentChunk.chunk_index).all()
 
             rows = [
                 build_shared_chunk(
@@ -1398,6 +1398,27 @@ def store_ingested_document(
                     zip(chunks, embeddings)
                 )
             ]
+
+            if [
+                (row.trust_status, row.chunk_index, row.content)
+                for row in current_rows
+            ] == [
+                (row.trust_status, row.chunk_index, row.content)
+                for row in rows
+            ]:
+                # Keep IDs stable and refresh metadata for an identical snapshot.
+                for current, fresh in zip(current_rows, rows):
+                    current.embedding = fresh.embedding
+                    current.title = fresh.title
+                    current.retrieved_at = fresh.retrieved_at
+                    current.verified_at = fresh.verified_at
+                    current.content_type = fresh.content_type
+                    current.source_hostname = fresh.source_hostname
+                    current.original_source_url = fresh.original_source_url
+                rows = current_rows
+            else:
+                for current in current_rows:
+                    current.is_current = False
 
         elif scope == "session":
 
@@ -2014,7 +2035,8 @@ def get_ingestion_statistics(
         shared_urls = db.query(
             DocumentChunk.source_url
         ).filter(
-            DocumentChunk.provider == provider
+            DocumentChunk.provider == provider,
+            DocumentChunk.is_current.is_(True),
         ).distinct().all()
 
         for (url,) in shared_urls:

@@ -29,6 +29,7 @@ import time
 
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager, contextmanager
+from pathlib import Path
 from threading import Lock, BoundedSemaphore
 from typing import Annotated
 
@@ -43,7 +44,8 @@ from fastapi import (
 
 from fastapi.middleware.cors import CORSMiddleware
 
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from fastapi.security import (
     HTTPAuthorizationCredentials,
@@ -269,6 +271,13 @@ app = FastAPI(
     ),
     lifespan=lifespan,
 )
+
+frontend_path = os.getenv("APM_FRONTEND_DIST")
+frontend_dist = Path(frontend_path).resolve() if frontend_path else None
+if frontend_dist is not None:
+    if not (frontend_dist / "index.html").is_file():
+        raise RuntimeError("APM_FRONTEND_DIST must point to a built Vite frontend")
+    app.mount("/assets", StaticFiles(directory=frontend_dist / "assets"), name="frontend-assets")
 
 
 # ============================================================
@@ -1138,6 +1147,9 @@ def serialize_provider(provider):
 @app.get("/")
 def root():
 
+    if frontend_dist is not None:
+        return FileResponse(frontend_dist / "index.html", headers={"Cache-Control": "no-cache"})
+
     return {
         "message": "APM Integrations API",
         "version": APP_VERSION,
@@ -1485,6 +1497,7 @@ def confirm_sources_endpoint(
             urls,
             session_id,
             ttl_days=payload.ttl_days,
+            require_active_session=True,
         )
 
     final_session_check(session_id)
@@ -1539,6 +1552,7 @@ def reject_source_endpoint(
         url,
         session_id,
         title=payload.title,
+        require_active_session=True,
     )
 
     # Remove cached private evidence associated

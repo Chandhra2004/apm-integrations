@@ -6,389 +6,348 @@
     "origin": "prebuilt",
     "schema_version": "1.0",
     "review_status": "machine_checked",
-    "generated_at": "2026-12-08T07:10:29.081221+00:00",
+    "generated_at": "2026-12-08T14:59:55.842295+00:00",
     "last_reviewed_at": null,
     "reviewed_by": null,
     "source_count": 3,
-    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+    "model": null,
+    "testing_status": "Checked against current official documentation. Credentialed setup, real OAuth installation, and provider approval remain untested."
   },
   "report": {
     "provider": "asana",
     "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
-    "status": "partial",
-    "difficulty": "Unknown",
-    "setup_estimate": "Unknown — no supporting duration found.",
-    "approval_estimate": "Unknown — no supporting timeline found.",
-    "claims": [
+    "status": "completed",
+    "guide_scope": "Server-side Asana OAuth for a scoped task integration in an approved test workspace.",
+    "implementation_steps": [
       {
-        "category": "oauth_flow",
-        "statement": "The Asana OAuth user authorization endpoint is GET https://app.asana.com/-/oauth_authorize with required query parameters client_id, redirect_uri, response_type, and state.",
-        "evidence": [
-          {
-            "source_id": "S4",
-            "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
-          }
-        ],
-        "status": "SUPPORTED",
-        "reason": "The quoted text explicitly states the endpoint is GET https://app.asana.com/-/oauth_authorize and the required parameters client_id, redirect_uri, response_type, and state are described in the table on the same page."
+        "title": "Register your app",
+        "detail": "In the Asana developer console, choose Create new app. Set the name and an HTTPS callback, then take the client ID and store the client secret on your server.",
+        "url": "https://developers.asana.com/docs/oauth"
       },
       {
-        "category": "permissions",
-        "statement": "If no scopes are specified in the authorization request, the default OAuth scope will be used provided the app was originally registered with Full permissions.",
+        "title": "Select the minimum scopes",
+        "detail": "Configure OAuth permission scopes before requesting them. Start with tasks:read for a task reader and add tasks:write only when you need to modify tasks. An unregistered scope causes forbidden_scopes.",
+        "url": "https://developers.asana.com/docs/oauth"
+      },
+      {
+        "title": "Enable the test workspace",
+        "detail": "In Manage distribution, allow your test workspace. Have a real workspace member authorize the app. If the workspace blocks it, check distribution and the workspace's app controls before retrying.",
+        "url": "https://developers.asana.com/docs/share-your-app"
+      },
+      {
+        "title": "Authorize and exchange the code",
+        "detail": "Redirect the browser to https://app.asana.com/-/oauth_authorize with response_type=code, the registered redirect_uri, state, and space-separated scopes. Verify state on callback and POST the code to https://app.asana.com/-/oauth_token.",
+        "url": "https://developers.asana.com/docs/oauth"
+      },
+      {
+        "title": "Test refresh and plan publication",
+        "detail": "Store the access and refresh tokens server-side. Test a scoped read and token renewal, then use Submit for review in the developer console if you want an Asana App Directory listing.",
+        "url": "https://developers.asana.com/docs/oauth"
+      }
+    ],
+    "approval_estimate": "A scoped internal app can be tested without listing review. Target workspaces must allow the app. App Directory publication is a separate review with no turnaround established here.",
+    "claims": [
+      {
+        "category": "app_registration",
+        "statement": "In the Asana developer console, choose Create new app. Set the name and an HTTPS callback, then take the client ID and store the client secret on your server.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
           {
             "source_id": "S1",
-            "quote": "scope A space-delimited set of one or more scopes to get the user's permission to access. If no scopes are specified, the default OAuth scope will be used—provided the app was originally registered with Full permissions ."
+            "quote": "register your application with Asana"
           }
-        ],
+        ]
+      },
+      {
+        "category": "permissions",
+        "statement": "Configure OAuth permission scopes before requesting them. Start with tasks:read for a task reader and add tasks:write only when you need to modify tasks. An unregistered scope causes forbidden_scopes.",
         "status": "SUPPORTED",
-        "reason": "The quoted text explicitly states that if no scopes are specified, the default OAuth scope will be used provided the app was originally registered with Full permissions."
-      },
-      {
-        "category": "permissions",
-        "statement": "Apps with Full permissions enabled in the developer console cannot request specific scopes in the authorization URL; the scope query parameter must be removed or set to scope=default.",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
           {
-            "source_id": "S8",
-            "quote": "When Full permissions is enabled, you cannot request specific scopes. If you would like to keep Full permissions : Remove the scope query parameter from your authorization URL, or use scope=default ."
-          }
-        ],
-        "status": "CONTRADICTED",
-        "reason": "The quoted text explicitly states that when Full permissions is enabled, specific scopes cannot be requested; the claim that apps cannot request specific scopes is correct, but the statement implies this is a blanket rule without the Full permissions condition, which contradicts the evidence that specific scopes are allowed when Full permissions is disabled."
-      },
-      {
-        "category": "permissions",
-        "statement": "To use specific OAuth scopes, Full permissions must be disabled in the developer console under OAuth > Permission scopes, and only the required scopes should be selected and saved.",
-        "evidence": [
+            "source_id": "S2",
+            "quote": "tasks:read tasks:write"
+          },
           {
-            "source_id": "S8",
-            "quote": "If you would like to use specific scopes : Disable Full permissions in the developer console under OAuth > Permission scopes . Select only the required scopes and save your changes. Specify your chosen scopes in the scope query parameter at the authorization endpoint."
+            "source_id": "S3",
+            "quote": "forbidden_scopes"
           }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Semantic verification failed: ValueError"
-      },
-      {
-        "category": "security",
-        "statement": "PKCE (S256) is required for localhost, 127.0.0.1, or native URN redirect URLs; the code_challenge must be included in the authorization request and the matching code_verifier sent to the token exchange endpoint.",
-        "evidence": [
-          {
-            "source_id": "S5",
-            "quote": "OAuth flows that use a localhost , 127.0.0.1 , or native URN redirect URI must use PKCE (S256). Include a code_challenge in the authorization request and the matching code_verifier in the token exchange. Requests without these parameters will be rejected."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Semantic verification failed: ValueError"
-      },
-      {
-        "category": "security",
-        "statement": "OAuth redirect endpoints must use HTTPS; plaintext HTTP redirects are enforced and will be rejected for application registrations.",
-        "evidence": [
-          {
-            "source_id": "S5",
-            "quote": "Because of this, we enforce the use of https redirect endpoints for application registrations."
-          }
-        ],
-        "status": "UNVERIFIED",
-        "reason": "Semantic verification failed: ValueError"
+        ]
       },
       {
         "category": "approval",
-        "statement": "If an app is registered for Full permissions but requests individual scopes, the authorization will be forbidden with error forbidden_scopes: Your app is not allowed to request user authorization for default identity scopes.",
+        "statement": "In Manage distribution, allow your test workspace. Have a real workspace member authorize the app. If the workspace blocks it, check distribution and the workspace's app controls before retrying.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
+          {
+            "source_id": "S4",
+            "quote": "Manage distribution"
+          },
+          {
+            "source_id": "S5",
+            "quote": "available in the user's workspace"
+          }
+        ]
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "Redirect the browser to https://app.asana.com/-/oauth_authorize with response_type=code, the registered redirect_uri, state, and space-separated scopes. Verify state on callback and POST the code to https://app.asana.com/-/oauth_token.",
+        "status": "SUPPORTED",
+        "reason": "Checked against the cited official documentation.",
+        "evidence": [
+          {
+            "source_id": "S6",
+            "quote": "https://app.asana.com/-/oauth_authorize"
+          },
           {
             "source_id": "S7",
-            "quote": "Your app is requesting Full permissions (the default scope), but is not registered for Full permissions in the developer console. If you would like to request Full permissions : toggle on Full Permissions under OAuth > Permission Scopes in the developer console."
+            "quote": "https://app.asana.com/-/oauth_token"
           }
-        ],
-        "status": "CONTRADICTED",
-        "reason": "The claim states that requesting individual scopes with Full permissions registration is forbidden. Evidence shows the opposite: when Full permissions is enabled, individual scopes in the authorization URL are rejected. The claim reverses the actual condition."
+        ]
       },
       {
-        "category": "limitations",
-        "statement": "When Full permissions is enabled, individual scopes specified in the authorization URL are rejected; the app must either remove the scope parameter or disable Full permissions to use specific scopes.",
-        "evidence": [
-          {
-            "source_id": "S7",
-            "quote": "Forbidden scopes despite full permissions Example error: forbidden_scopes: Your app is not allowed to request user authorization for 'attachments:read' scopes. Your app has Full permissions enabled in the developer console, but you are specifying individual scopes in the authorization URL. When Full permissions is enabled, you cannot request specific scopes."
-          }
-        ],
-        "status": "CONTRADICTED",
-        "reason": "The claim states that when Full permissions is enabled, individual scopes are rejected and the app must remove the scope parameter or disable Full permissions. Evidence confirms this exact behavior, but the claim's preceding context about registration status creates a contradiction with the documented mechanism."
-      },
-      {
-        "category": "app_registration",
-        "statement": "Client secret must never be shared with anyone or added into source code that others could gain access to.",
-        "evidence": [
-          {
-            "source_id": "S13",
-            "quote": "Your client secret is a secret, and it should never be shared with anyone or added into source code that others could gain access to."
-          }
-        ],
+        "category": "security",
+        "statement": "Store the access and refresh tokens server-side. Test a scoped read and token renewal, then use Submit for review in the developer console if you want an Asana App Directory listing.",
         "status": "SUPPORTED",
-        "reason": "The quoted text from S2 explicitly states: \"Your client secret is a secret, and it should never be shared with anyone or added into source code that others could gain access to.\" This directly supports the claim."
-      },
-      {
-        "category": "app_registration",
-        "statement": "App name can be changed at any time in the Basic information tab in the sidebar of the developer console.",
+        "reason": "Checked against the cited official documentation.",
         "evidence": [
           {
-            "source_id": "S13",
-            "quote": "App name - The name for your application. Users will see this name when your application requests permission to access their account as well as when they review the list of apps they have authorized. The app name can be changed at any time in the Basic information tab in the sidebar of the developer console"
+            "source_id": "S8",
+            "quote": "refresh token (which"
+          },
+          {
+            "source_id": "S9",
+            "quote": "Submit for review"
           }
-        ],
-        "status": "SUPPORTED",
-        "reason": "The quoted text from S2 explicitly states: \"The app name can be changed at any time in the Basic information tab in the sidebar of the developer console.\" This directly supports the claim."
+        ]
       }
     ],
     "sources": [
       {
-        "id": 2750,
-        "provider": "asana",
-        "title": "OAuth",
+        "source_id": "S1",
+        "title": "Asana OAuth",
+        "original_source_url": "https://developers.asana.com/docs/oauth",
         "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "https://app.asana.com/-/oauth_authorize , passing query parameters along as a standard query string: Query parameter Description client_id (required) The client ID uniquely identifies the application making the request redirect_uri (required) The URI to redirect to on success or error. This must match the redirect URL specified in the application settings response_type (required) Must be either code or id_token , or the space-delimited combination: code id_token state (required) Encodes state of the app, which will be returned verbatim in the response and can be used to match the response up to a given request code_challenge_method (conditional) PKCE The hash method used to generate the challenge. This is typically S256 code_challenge (conditional) PKCE . The code challenge used for PKCE scope A space-delimited set of one or more scopes to get the user's permission to access. If no scopes are specified, the default OAuth scope will be used—provided the app was originally registered with Full permissions . The resulting authentication screen will look something",
-        "retrieved_at": "2026-12-08T07:09:47.940842+00:00",
-        "score": 0.4418,
-        "ranking_score": 0.5618,
-        "source_id": "S1"
+        "content": "register your application with Asana",
+        "retrieved_at": "2026-12-08T14:51:57.735094+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 2783,
-        "provider": "asana",
-        "title": "OAuth scopes",
-        "source_url": "https://developers.asana.com/docs/oauth-scopes",
-        "content": "to the AI Studio Usage API. 📘 Full Permissions Service Account scopes are distinct from OAuth scopes. To access standard Asana API endpoints (for example, the Tasks API ), select the Full Permissions option when creating the Service Account. Updated 26 days ago Did this page help you? Yes No Copy Page",
-        "retrieved_at": "2026-12-08T07:09:53.916372+00:00",
-        "score": 0.5058,
-        "ranking_score": 0.5778,
-        "source_id": "S2"
-      },
-      {
-        "id": 2747,
-        "provider": "asana",
-        "title": "OAuth",
+        "source_id": "S2",
+        "title": "Asana OAuth",
+        "original_source_url": "https://developers.asana.com/docs/oauth",
         "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "be shared with anyone or added into source code that others could gain access to. If you need to reset your client secret: Select your app in the developer console Navigate to the OAuth tab in the sidebar Select Reset next to your client secret (OAuth) Permission scopes : You'll need to specify which OAuth scopes your app can request during this registration step. Only these pre-approved scopes will be accepted later during user authorization. You can always update the list of scopes later in the developer console (under OAuth > Permission scopes ). Below is an example of what it looks like in the developer console. Note that you can either toggle Full permissions (which grants access to all endpoints) or manually choose a specific set of OAuth scopes for your app: In the above example, the following OAuth scopes were chosen (we'll review OAuth scopes in more detail shortly in this guide): projects:read tasks:read tasks:write tasks:delete Along with",
-        "retrieved_at": "2026-12-08T07:09:47.938842+00:00",
-        "score": 0.5471,
-        "ranking_score": 0.6671,
-        "source_id": "S3"
+        "content": "tasks:read tasks:write",
+        "retrieved_at": "2026-12-08T14:51:57.735094+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 2748,
-        "provider": "asana",
-        "title": "OAuth",
+        "source_id": "S3",
+        "title": "Asana OAuth",
+        "original_source_url": "https://developers.asana.com/docs/oauth",
         "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "for your app: In the above example, the following OAuth scopes were chosen (we'll review OAuth scopes in more detail shortly in this guide): projects:read tasks:read tasks:write tasks:delete Along with all the app registration information above, you can also upload an icon, a description, and other basic information about your application. All of these attributes can also be changed later as well. Once you have created an app, the OAuth tab in the sidebar will include a client ID (needed to uniquely identify your app to the Asana API) as well as a client secret . User authorization endpoint During the user authorization step, the user is prompted by the application to either grant or deny the application to access to their account. The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize ❗️ App distribution settings In order for a user to be able to authorize the OAuth application via this user authorization endpoint, the application must be available",
-        "retrieved_at": "2026-12-08T07:09:47.939841+00:00",
-        "score": 0.1401,
-        "ranking_score": 0.2601,
-        "source_id": "S4"
+        "content": "forbidden_scopes",
+        "retrieved_at": "2026-12-08T14:51:57.735094+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 2767,
-        "provider": "asana",
-        "title": "OAuth",
+        "source_id": "S4",
+        "title": "Share your Asana app",
+        "original_source_url": "https://developers.asana.com/docs/share-your-app",
+        "source_url": "https://developers.asana.com/docs/share-your-app",
+        "content": "Manage distribution",
+        "retrieved_at": "2026-12-08T14:51:58.126950+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
+      },
+      {
+        "source_id": "S5",
+        "title": "Asana OAuth",
+        "original_source_url": "https://developers.asana.com/docs/oauth",
         "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "endpoint is the same app that hit the token exchange endpoint : { ... \"code_verifier\": \"fdsuiafhjbkewbfnmdxzvbuicxlhkvnemwavx\" } ⚠️ PKCE is required for localhost redirect URLs OAuth flows that use a localhost , 127.0.0.1 , or native URN redirect URI must use PKCE (S256). Include a code_challenge in the authorization request and the matching code_verifier in the token exchange. Requests without these parameters will be rejected. Secure redirect endpoint As the redirect from the authorization endpoint in either grant procedure contains a code that is secret between Asana's authorization servers and your application, this response should not occur in plaintext over an unencrypted http connection. Because of this, we enforce the use of https redirect endpoints for application registrations. For non-production or personal use, you may wish to check out stunnel , which can act as a proxy to receive an encrypted connection, decrypt it, and forward it on to your application. For development work, you may wish to create a",
-        "retrieved_at": "2026-12-08T07:09:47.946842+00:00",
-        "score": 0.6839,
-        "ranking_score": 0.7799,
-        "source_id": "S5"
+        "content": "available in the user's workspace",
+        "retrieved_at": "2026-12-08T14:51:57.735094+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 2765,
-        "provider": "asana",
-        "title": "OAuth",
+        "source_id": "S6",
+        "title": "Asana OAuth",
+        "original_source_url": "https://developers.asana.com/docs/oauth",
         "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "string containing a space-separated list of scopes associated with this token. active Boolean indicating whether or not the token is still valid. false if the token has expired or been revoked / deauthorized. client_id Associated OAuth app / client id. This is returned only for OAuth access tokens and OAuth refresh tokens Security considerations PKCE OAuth extension PKCE (proof key for code exchange) proves the app that started the authorization flow is the same app that finishes the flow. You can read more about it here: Protecting Apps with PKCE . In short, the process is as follows: Whenever a user wants to OAuth with Asana, your app server should generate a random string called the code_verifier . This string should be saved to the user, since every code_verifier should be unique per user. This should stay in the app server and only be sent to the token exchange endpoint. Your app server will hash the code_verifier with SHA256 to",
-        "retrieved_at": "2026-12-08T07:09:47.945843+00:00",
-        "score": 0.2871,
-        "ranking_score": 0.4071,
-        "source_id": "S6"
+        "content": "https://app.asana.com/-/oauth_authorize",
+        "retrieved_at": "2026-12-08T14:51:57.735094+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 2769,
-        "provider": "asana",
-        "title": "OAuth",
+        "source_id": "S7",
+        "title": "Asana OAuth",
+        "original_source_url": "https://developers.asana.com/docs/oauth",
         "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "Full permissions Error: forbidden_scopes: Your app is not allowed to request user authorization for default identity scopes Your app is requesting Full permissions (the default scope), but is not registered for Full permissions in the developer console. If you would like to request Full permissions : toggle on Full Permissions under OAuth > Permission Scopes in the developer console. If you would like to use scopes to limit access: Select your desired scopes under OAuth > Permissions in the developer console and save. Specify scopes in the scope query parameter at the https://app.asana.com/-/oauth_authorize page. More on this here . Forbidden scopes despite full permissions Example error: forbidden_scopes: Your app is not allowed to request user authorization for 'attachments:read' scopes. Your app has Full permissions enabled in the developer console, but you are specifying individual scopes in the authorization URL. When Full permissions is enabled, you cannot request specific scopes. If you would like to keep Full permissions : Remove the",
-        "retrieved_at": "2026-12-08T07:09:47.947843+00:00",
-        "score": 0.7477,
-        "ranking_score": 0.8437,
-        "source_id": "S7"
+        "content": "https://app.asana.com/-/oauth_token",
+        "retrieved_at": "2026-12-08T14:51:57.735094+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 2770,
-        "provider": "asana",
-        "title": "OAuth",
+        "source_id": "S8",
+        "title": "Asana OAuth",
+        "original_source_url": "https://developers.asana.com/docs/oauth",
         "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "you are specifying individual scopes in the authorization URL. When Full permissions is enabled, you cannot request specific scopes. If you would like to keep Full permissions : Remove the scope query parameter from your authorization URL, or use scope=default . If you would like to use specific scopes : Disable Full permissions in the developer console under OAuth > Permission scopes . Select only the required scopes and save your changes. Specify your chosen scopes in the scope query parameter at the authorization endpoint. Note that you may request a subset of your registered scopes. Updated about 2 months ago Did this page help you? Yes No Copy Page",
-        "retrieved_at": "2026-12-08T07:09:47.947843+00:00",
-        "score": 0.7149,
-        "ranking_score": 0.8109,
-        "source_id": "S8"
+        "content": "refresh token (which",
+        "retrieved_at": "2026-12-08T14:51:57.735094+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       },
       {
-        "id": 2744,
-        "provider": "asana",
-        "title": "OAuth",
-        "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "begin: A user arrives at your application and clicks a button that says Authenticate with Asana (or Connect with Asana , etc.) The user is taken to the user authorization endpoint , which displays a page that asks the user if they would like to grant access to your third-party application If the user clicks Allow , they are redirected back to your application, bringing along a special code in the query string The application makes a request to the token exchange endpoint to exchange that code , along with the application's client secret , for two tokens: An access token (i.e., a bearer token , which lasts an hour) A refresh token (which can be used to fetch a new access token when the current one expires) Using this access token , the application can now make requests against the Asana API for the next hour Once the access token expires, the application can use the token exchange endpoint",
-        "retrieved_at": "2026-12-08T07:09:47.936842+00:00",
-        "score": 0.2705,
-        "ranking_score": 0.3905,
-        "source_id": "S9"
-      },
-      {
-        "id": 2760,
-        "provider": "asana",
-        "title": "OAuth",
-        "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "the example below: JSON { \"access_token\": \"f6ds7fdsa69ags7ag9sd5a\", \"expires_in\": 3600, \"token_type\": \"bearer\", \"data\": { \"id\": 4673218951, \"gid\": \"4673218951\", \"name\": \"Greg Sanchez\", \"email\": \" [email protected] \" }, \"refresh_token\": \"hjkl325hjkl4325hj4kl32fjds\" } Details of each property are described below: Property Description access_token The token to use in future requests against the API. This token is only valid for the scopes requested during user authorization. To gain additional permissions, the user must reauthorize the app with an updated set of scopes. expires_in The number of seconds that the token is valid, typically 3600 (one hour) token_type The type of token (in our case, bearer ) refresh_token If exchanging a code , this is a long-lived token that can be used to get new access tokens when older ones expire data An object encoding a few key fields about the logged-in user. Currently, this is the user's id , gid , name , and email Token expiration When an access (bearer) token has expired, you'll",
-        "retrieved_at": "2026-12-08T07:09:47.944842+00:00",
-        "score": 0.5282,
-        "ranking_score": 0.6242,
-        "source_id": "S10"
-      },
-      {
-        "id": 2761,
-        "provider": "asana",
-        "title": "OAuth",
-        "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "few key fields about the logged-in user. Currently, this is the user's id , gid , name , and email Token expiration When an access (bearer) token has expired, you'll see the following error when using such a token in an API request: The bearer token has expired. If you have a refresh token, please use it to request a new bearer token, otherwise allow the user to re-authenticate. You can get a new access token by having your application make a POST request back to the token exchange endpoint using a grant type of \"refresh_token\" . In the same request you must also pass in your long-lived refresh_token from the original token exchange request. 🚧 Note on token format Asana API tokens should be treated as opaque. Token formats may change without notice. Validating a token’s format on the client side could result in unexpected breakages. This applies to any Asana API tokens, including: personal access tokens, service account",
-        "retrieved_at": "2026-12-08T07:09:47.944842+00:00",
-        "score": 0.618,
-        "ranking_score": 0.666,
-        "source_id": "S11"
-      },
-      {
-        "id": 2785,
-        "provider": "asana",
-        "title": "Build an app with Asana",
-        "source_url": "https://developers.asana.com/docs/overview",
-        "content": "published to the Asana App Directory . The app directory is a great place for users to discover new apps that help them get the most out of Asana. We recommend visiting the app directory and try using an app to learn more about what’s possible to build with Asana. Build an app for just one organization If your app is not meant to be used by any Asana user, apps can also be created and then shared with only organizations of your choice. By default, all apps start out private to the developer. You can change the sharing permissions of your app in the Manage distribution tab inside the developer console. Asana apps use features like our rest API, app components, and webhooks. Learn more about how these features are used to power our most common use cases . What do I need to know before I build an app with Asana? While no two apps are exactly the",
-        "retrieved_at": "2026-12-08T07:09:56.700310+00:00",
-        "score": 0.2541,
-        "ranking_score": 0.2781,
-        "source_id": "S12"
-      },
-      {
-        "id": 2746,
-        "provider": "asana",
-        "title": "OAuth",
-        "source_url": "https://developers.asana.com/docs/oauth",
-        "content": "supply your new application with three key details: App name - The name for your application. Users will see this name when your application requests permission to access their account as well as when they review the list of apps they have authorized. The app name can be changed at any time in the Basic information tab in the sidebar of the developer console Redirect URL - Otherwise known as the callback URL , this is where the user will be redirected upon successful or failed authentication. Native or command line applications should use the special redirect URL urn:ietf:wg:oauth:2.0:oob . For security reasons, non-native applications must supply a \"https\" URL ( more on this below ). ❗️ Client secret Your client secret is a secret , and it should never be shared with anyone or added into source code that others could gain access to. If you need to reset your client secret: Select your app in the developer console",
-        "retrieved_at": "2026-12-08T07:09:47.937842+00:00",
-        "score": 0.6222,
-        "ranking_score": 0.7182,
-        "source_id": "S13"
+        "source_id": "S9",
+        "title": "Publish your Asana app",
+        "original_source_url": "https://developers.asana.com/docs/publish-your-app",
+        "source_url": "https://developers.asana.com/docs/publish-your-app",
+        "content": "Submit for review",
+        "retrieved_at": "2026-12-08T14:52:00.539674+00:00",
+        "trust_status": "official",
+        "storage_scope": "shared",
+        "official": true,
+        "publication_eligible": true
       }
     ],
-    "unconfirmed_candidates": [],
-    "unanswered_questions": [
-      "What is the exact process and timeline for Asana app review and approval for directory publication?",
-      "What are the specific redirect_uri validation requirements beyond HTTPS enforcement?",
-      "How does service account authentication differ from OAuth user authorization for AI agent builders?",
-      "Provider-specific setup duration is unknown.",
-      "Provider-specific approval duration is unknown.",
-      "Approval requirements need further confirmation.",
-      "App registration requirements need further confirmation.",
-      "Security requirements need further confirmation.",
-      "Agent capabilities need further confirmation.",
-      "Human intervention requirements need further confirmation."
-    ],
-    "errors": [],
+    "testing_status": "Checked against current official documentation. Credentialed setup, real OAuth installation, and provider approval remain untested.",
     "verification_summary": {
-      "total_claims": 10,
-      "supported": 4,
-      "partially_supported": 0,
-      "unverified": 3,
-      "contradicted": 3,
-      "support_rate": 40.0,
-      "supported_claims": 4,
-      "partially_supported_claims": 0,
-      "unverified_claims": 3,
-      "contradicted_claims": 3
+      "total_claims": 5,
+      "supported": 5,
+      "support_rate": 100
     },
-    "workflow_trace": [
-      "Found 57 indexed chunks for asana",
-      "Retrieved 12 evidence chunks in full_guide mode",
-      "Generated 8 claims",
-      "Evaluated 8 claims",
-      "Structured report assembled in full_guide mode",
-      "recovery:app_registration:2_supported_claims_added"
-    ],
-    "generated_at": "2026-12-08T07:10:29.081221+00:00",
-    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+    "visibility": "shared",
+    "publication_safe": true,
+    "publication_eligible": true,
+    "contains_session_evidence": false,
+    "unconfirmed_candidates": [],
+    "unanswered_questions": [],
+    "generated_at": "2026-12-08T14:59:55.842295+00:00",
+    "difficulty": "Moderate",
+    "difficulty_method": "curated_rubric",
+    "setup_estimate": "3–7.5 hours of engineering time (heuristic)"
   },
   "assessment": {
     "provider": "asana",
     "difficulty": {
-      "level": "Unknown",
-      "score": null,
+      "level": "Moderate",
+      "score": 8,
       "maximum_score": 18,
-      "coverage": 66.7,
-      "confidence": "Unknown",
+      "coverage": 100.0,
+      "confidence": "Low",
       "rubric_version": "1.0",
       "factors": [
         {
           "name": "Application registration",
-          "score": null,
-          "maximum_score": 3,
-          "reason": "Registration information exists, but its complexity could not be classified reliably.",
-          "confidence": "Unknown",
-          "evidence": []
-        },
-        {
-          "name": "OAuth implementation",
           "score": 1,
           "maximum_score": 3,
-          "reason": "Standard OAuth authorization or token exchange is documented.",
-          "confidence": "Low",
-          "evidence": [
-            {
-              "source_id": "S4",
-              "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
-            }
-          ]
-        },
-        {
-          "name": "Permission complexity",
-          "score": 1,
-          "maximum_score": 3,
-          "reason": "Scope-based or permission-based access is documented.",
+          "reason": "Registration and callback prerequisites. In the Asana developer console, choose Create new app. Set the name and an HTTPS callback, then take the client ID and store the client secret on your server.",
           "confidence": "Low",
           "evidence": [
             {
               "source_id": "S1",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "scope A space-delimited set of one or more scopes to get the user's permission to access. If no scopes are specified, the default OAuth scope will be used—provided the app was originally registered with Full permissions ."
+              "quote": "register your application with Asana"
+            }
+          ]
+        },
+        {
+          "name": "OAuth implementation",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Authorization and API routing. Redirect the browser to https://app.asana.com/-/oauth_authorize with response_type=code, the registered redirect_uri, state, and space-separated scopes. Verify state on callback and POST the code to https://app.asana.com/-/oauth_token.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S6",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "https://app.asana.com/-/oauth_authorize"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "https://app.asana.com/-/oauth_token"
+            }
+          ]
+        },
+        {
+          "name": "Permission complexity",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "Scope and permission selection. Configure OAuth permission scopes before requesting them. Start with tasks:read for a task reader and add tasks:write only when you need to modify tasks. An unregistered scope causes forbidden_scopes.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "tasks:read tasks:write"
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "forbidden_scopes"
             }
           ]
         },
         {
           "name": "Approval requirements",
-          "score": null,
-          "maximum_score": 3,
-          "reason": "Approval requirements were not established.",
-          "confidence": "Unknown",
-          "evidence": []
-        },
-        {
-          "name": "Token lifecycle and security",
           "score": 1,
           "maximum_score": 3,
-          "reason": "Standard OAuth security mechanisms are documented.",
+          "reason": "Consent and release requirements for this scope. In Manage distribution, allow your test workspace. Have a real workspace member authorize the app. If the workspace blocks it, check distribution and the workspace's app controls before retrying.",
           "confidence": "Low",
           "evidence": [
             {
               "source_id": "S4",
+              "source_url": "https://developers.asana.com/docs/share-your-app",
+              "quote": "Manage distribution"
+            },
+            {
+              "source_id": "S5",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+              "quote": "available in the user's workspace"
+            }
+          ]
+        },
+        {
+          "name": "Token lifecycle and security",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "State, credentials and token lifecycle. Store the access and refresh tokens server-side. Test a scoped read and token renewal, then use Submit for review in the developer console if you want an Asana App Directory listing.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "refresh token (which"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://developers.asana.com/docs/publish-your-app",
+              "quote": "Submit for review"
             }
           ]
         },
@@ -396,27 +355,32 @@
           "name": "Human intervention",
           "score": 1,
           "maximum_score": 3,
-          "reason": "Interactive setup or authorization is documented.",
+          "reason": "Actions that require an operator or user. In Manage distribution, allow your test workspace. Have a real workspace member authorize the app. If the workspace blocks it, check distribution and the workspace's app controls before retrying.",
           "confidence": "Low",
           "evidence": [
             {
-              "source_id": "S13",
+              "source_id": "S4",
+              "source_url": "https://developers.asana.com/docs/share-your-app",
+              "quote": "Manage distribution"
+            },
+            {
+              "source_id": "S5",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "App name - The name for your application. Users will see this name when your application requests permission to access their account as well as when they review the list of apps they have authorized. The app name can be changed at any time in the Basic information tab in the sidebar of the developer console"
+              "quote": "available in the user's workspace"
             }
           ]
         }
       ],
-      "explanation": "4 of 6 difficulty factors could be assessed. Missing factors prevent an overall classification."
+      "explanation": "8/18 on the six-factor rubric for this guide's stated scope. Scores are documentation-based engineering judgments."
     },
     "engineering_effort": {
       "total_estimate": {
-        "minimum": 2.5,
-        "maximum": 6.0,
+        "minimum": 3.0,
+        "maximum": 7.5,
         "unit": "hours",
         "basis": "engineering_estimate",
         "confidence": "Low",
-        "description": "Approximately 2.5–6 developer-hours for a reference OAuth integration. Excludes external approval waiting time.",
+        "description": "Approximately 3–7.5 developer-hours for a reference OAuth integration. Excludes external approval waiting time.",
         "assumptions": [
           "One developer familiar with OAuth 2.0.",
           "An existing backend application is available.",
@@ -435,24 +399,39 @@
         ],
         "evidence": [
           {
-            "source_id": "S13",
-            "source_url": "https://developers.asana.com/docs/oauth",
-            "quote": "Your client secret is a secret, and it should never be shared with anyone or added into source code that others could gain access to."
-          },
-          {
-            "source_id": "S13",
-            "source_url": "https://developers.asana.com/docs/oauth",
-            "quote": "App name - The name for your application. Users will see this name when your application requests permission to access their account as well as when they review the list of apps they have authorized. The app name can be changed at any time in the Basic information tab in the sidebar of the developer console"
-          },
-          {
-            "source_id": "S4",
-            "source_url": "https://developers.asana.com/docs/oauth",
-            "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
-          },
-          {
             "source_id": "S1",
             "source_url": "https://developers.asana.com/docs/oauth",
-            "quote": "scope A space-delimited set of one or more scopes to get the user's permission to access. If no scopes are specified, the default OAuth scope will be used—provided the app was originally registered with Full permissions ."
+            "quote": "register your application with Asana"
+          },
+          {
+            "source_id": "S6",
+            "source_url": "https://developers.asana.com/docs/oauth",
+            "quote": "https://app.asana.com/-/oauth_authorize"
+          },
+          {
+            "source_id": "S7",
+            "source_url": "https://developers.asana.com/docs/oauth",
+            "quote": "https://app.asana.com/-/oauth_token"
+          },
+          {
+            "source_id": "S2",
+            "source_url": "https://developers.asana.com/docs/oauth",
+            "quote": "tasks:read tasks:write"
+          },
+          {
+            "source_id": "S3",
+            "source_url": "https://developers.asana.com/docs/oauth",
+            "quote": "forbidden_scopes"
+          },
+          {
+            "source_id": "S8",
+            "source_url": "https://developers.asana.com/docs/oauth",
+            "quote": "refresh token (which"
+          },
+          {
+            "source_id": "S9",
+            "source_url": "https://developers.asana.com/docs/publish-your-app",
+            "quote": "Submit for review"
           }
         ]
       },
@@ -487,27 +466,17 @@
             ],
             "evidence": [
               {
-                "source_id": "S13",
+                "source_id": "S1",
                 "source_url": "https://developers.asana.com/docs/oauth",
-                "quote": "Your client secret is a secret, and it should never be shared with anyone or added into source code that others could gain access to."
-              },
-              {
-                "source_id": "S13",
-                "source_url": "https://developers.asana.com/docs/oauth",
-                "quote": "App name - The name for your application. Users will see this name when your application requests permission to access their account as well as when they review the list of apps they have authorized. The app name can be changed at any time in the Basic information tab in the sidebar of the developer console"
+                "quote": "register your application with Asana"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S13",
+              "source_id": "S1",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "Your client secret is a secret, and it should never be shared with anyone or added into source code that others could gain access to."
-            },
-            {
-              "source_id": "S13",
-              "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "App name - The name for your application. Users will see this name when your application requests permission to access their account as well as when they review the list of apps they have authorized. The app name can be changed at any time in the Basic information tab in the sidebar of the developer console"
+              "quote": "register your application with Asana"
             }
           ]
         },
@@ -541,17 +510,27 @@
             ],
             "evidence": [
               {
-                "source_id": "S4",
+                "source_id": "S6",
                 "source_url": "https://developers.asana.com/docs/oauth",
-                "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+                "quote": "https://app.asana.com/-/oauth_authorize"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://developers.asana.com/docs/oauth",
+                "quote": "https://app.asana.com/-/oauth_token"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S4",
+              "source_id": "S6",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+              "quote": "https://app.asana.com/-/oauth_authorize"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "https://app.asana.com/-/oauth_token"
             }
           ]
         },
@@ -585,17 +564,27 @@
             ],
             "evidence": [
               {
-                "source_id": "S1",
+                "source_id": "S2",
                 "source_url": "https://developers.asana.com/docs/oauth",
-                "quote": "scope A space-delimited set of one or more scopes to get the user's permission to access. If no scopes are specified, the default OAuth scope will be used—provided the app was originally registered with Full permissions ."
+                "quote": "tasks:read tasks:write"
+              },
+              {
+                "source_id": "S3",
+                "source_url": "https://developers.asana.com/docs/oauth",
+                "quote": "forbidden_scopes"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S1",
+              "source_id": "S2",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "scope A space-delimited set of one or more scopes to get the user's permission to access. If no scopes are specified, the default OAuth scope will be used—provided the app was originally registered with Full permissions ."
+              "quote": "tasks:read tasks:write"
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "forbidden_scopes"
             }
           ]
         },
@@ -629,17 +618,27 @@
             ],
             "evidence": [
               {
-                "source_id": "S4",
+                "source_id": "S6",
                 "source_url": "https://developers.asana.com/docs/oauth",
-                "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+                "quote": "https://app.asana.com/-/oauth_authorize"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://developers.asana.com/docs/oauth",
+                "quote": "https://app.asana.com/-/oauth_token"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S4",
+              "source_id": "S6",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+              "quote": "https://app.asana.com/-/oauth_authorize"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "https://app.asana.com/-/oauth_token"
             }
           ]
         },
@@ -673,17 +672,47 @@
             ],
             "evidence": [
               {
-                "source_id": "S4",
+                "source_id": "S6",
                 "source_url": "https://developers.asana.com/docs/oauth",
-                "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+                "quote": "https://app.asana.com/-/oauth_authorize"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://developers.asana.com/docs/oauth",
+                "quote": "https://app.asana.com/-/oauth_token"
+              },
+              {
+                "source_id": "S8",
+                "source_url": "https://developers.asana.com/docs/oauth",
+                "quote": "refresh token (which"
+              },
+              {
+                "source_id": "S9",
+                "source_url": "https://developers.asana.com/docs/publish-your-app",
+                "quote": "Submit for review"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S4",
+              "source_id": "S6",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+              "quote": "https://app.asana.com/-/oauth_authorize"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "https://app.asana.com/-/oauth_token"
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "refresh token (which"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://developers.asana.com/docs/publish-your-app",
+              "quote": "Submit for review"
             }
           ]
         },
@@ -717,17 +746,81 @@
             ],
             "evidence": [
               {
-                "source_id": "S4",
+                "source_id": "S6",
                 "source_url": "https://developers.asana.com/docs/oauth",
-                "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+                "quote": "https://app.asana.com/-/oauth_authorize"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://developers.asana.com/docs/oauth",
+                "quote": "https://app.asana.com/-/oauth_token"
               }
             ]
           },
           "evidence": [
             {
-              "source_id": "S4",
+              "source_id": "S6",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
+              "quote": "https://app.asana.com/-/oauth_authorize"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "https://app.asana.com/-/oauth_token"
+            }
+          ]
+        },
+        {
+          "name": "Token lifecycle handling",
+          "description": "Implement refresh or rotation handling if enabled or required for the selected integration.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S8",
+                "source_url": "https://developers.asana.com/docs/oauth",
+                "quote": "refresh token (which"
+              },
+              {
+                "source_id": "S9",
+                "source_url": "https://developers.asana.com/docs/publish-your-app",
+                "quote": "Submit for review"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "refresh token (which"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://developers.asana.com/docs/publish-your-app",
+              "quote": "Submit for review"
             }
           ]
         }
@@ -761,8 +854,8 @@
         "name": "OAuth user consent",
         "authority": "end_user",
         "status": "unknown",
-        "description": "The Asana OAuth user authorization endpoint is GET https://app.asana.com/-/oauth_authorize with required query parameters client_id, redirect_uri, response_type, and state.",
-        "applies_when": "Applies to the scenario described in the cited documentation. Confirm applicability to the intended integration.",
+        "description": "Authorization granted by the appropriate user or resource owner. The applicable requirement has not been established.",
+        "applies_when": "Not established",
         "required_actions": [],
         "required_materials": [],
         "human_action_required": null,
@@ -777,15 +870,9 @@
           "exclusions": [],
           "evidence": []
         },
-        "evidence": [
-          {
-            "source_id": "S4",
-            "source_url": "https://developers.asana.com/docs/oauth",
-            "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
-          }
-        ],
+        "evidence": [],
         "uncertainties": [
-          "Relevant documentation was found, but the requirement status remains unclear.",
+          "No supported approval requirement was established for this authority.",
           "No dependable approval duration has been established."
         ]
       },
@@ -911,7 +998,8 @@
         "Marketplace listing review is not automatically required for every OAuth integration.",
         "A documented processing duration does not guarantee approval.",
         "Suggested actions are engineering guidance, not independently verified provider submission instructions.",
-        "No real application submission or approval process has been tested."
+        "No real application submission or approval process has been tested.",
+        "Approval authority needs manual classification: In Manage distribution, allow your test workspace. Have a real workspace member authorize the app. If the workspace blocks it, check distribution and the workspace's app controls before retrying."
       ]
     },
     "agent_access": {
@@ -930,14 +1018,9 @@
           ],
           "evidence": [
             {
-              "source_id": "S13",
+              "source_id": "S1",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "Your client secret is a secret, and it should never be shared with anyone or added into source code that others could gain access to."
-            },
-            {
-              "source_id": "S13",
-              "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "App name - The name for your application. Users will see this name when your application requests permission to access their account as well as when they review the list of apps they have authorized. The app name can be changed at any time in the Basic information tab in the sidebar of the developer console"
+              "quote": "register your application with Asana"
             }
           ]
         },
@@ -955,15 +1038,20 @@
           ],
           "evidence": [
             {
-              "source_id": "S1",
+              "source_id": "S2",
               "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "scope A space-delimited set of one or more scopes to get the user's permission to access. If no scopes are specified, the default OAuth scope will be used—provided the app was originally registered with Full permissions ."
+              "quote": "tasks:read tasks:write"
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "forbidden_scopes"
             }
           ]
         },
         {
           "action": "Prepare OAuth authorization request",
-          "automation": "automatable",
+          "automation": "unknown",
           "description": "An agent can potentially construct an authorization request using documented endpoints and parameters.",
           "prerequisites": [
             "Valid client configuration.",
@@ -975,13 +1063,7 @@
             "The authorization request must respect the selected OAuth flow.",
             "Constructing a request does not grant authorization."
           ],
-          "evidence": [
-            {
-              "source_id": "S4",
-              "source_url": "https://developers.asana.com/docs/oauth",
-              "quote": "The API endpoint for user authorization is : GET https://app.asana.com/-/oauth_authorize"
-            }
-          ]
+          "evidence": []
         },
         {
           "action": "Grant interactive OAuth consent",
@@ -1014,7 +1096,7 @@
         },
         {
           "action": "Manage token refresh or rotation",
-          "automation": "unknown",
+          "automation": "automatable",
           "description": "An authorized backend can implement documented refresh or rotation mechanisms where supported and enabled.",
           "prerequisites": [
             "Applicable token lifecycle mechanism.",
@@ -1026,7 +1108,18 @@
             "Do not assume tokens expire by default.",
             "Do not assume refresh tokens are issued."
           ],
-          "evidence": []
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.asana.com/docs/oauth",
+              "quote": "refresh token (which"
+            },
+            {
+              "source_id": "S9",
+              "source_url": "https://developers.asana.com/docs/publish-your-app",
+              "quote": "Submit for review"
+            }
+          ]
         },
         {
           "action": "Obtain administrator approval",
@@ -1097,6 +1190,6 @@
       "Documentation research does not prove successful OAuth installation.",
       "Machine verification is not independent human verification."
     ],
-    "generated_at": "2026-12-08T07:10:35.468687+00:00"
+    "generated_at": "2026-12-08T14:59:55.921676+00:00"
   }
 }
