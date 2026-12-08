@@ -1,14 +1,9 @@
 
 from mcp.server.fastmcp import FastMCP
-
 from app.database import init_db, SessionLocal
-
-from app.providers import (
-    seed_providers,
-    search_providers,
-    get_provider
-)
-
+from app.providers import (seed_providers,search_providers,get_provider)
+from app.guides.repository import (list_guides,get_guide,GuideRepositoryError,)
+from app.guides.service import research_integration
 from app.rag.retriever import retrieve_documents
 from app.rag.discovery import discover_sources
 
@@ -59,13 +54,12 @@ def search_integrations(query: str = "") -> list[dict]:
 @mcp.tool()
 def get_oauth_guide(provider_name: str) -> dict:
     """
-    Generate a structured OAuth integration guide
-    with claim-level evidence verification.
+    Retrieve a prebuilt OAuth integration guide.
+    If unavailable, perform live research.
     """
 
-    return run_research(
-        provider=provider_name,
-        question=DEFAULT_QUESTION
+    return research_integration(
+        provider=provider_name
     )
 
 
@@ -113,6 +107,33 @@ def research_provider(
         force_refresh=force_refresh
     )
 
+@mcp.tool()
+def list_prebuilt_guides() -> list[dict]:
+    """
+    List available validated integration guides.
+    Does not consume inference tokens.
+    """
+
+    return list_guides(
+        available_only=True
+    )
+
+
+@mcp.tool()
+def get_cached_guide(provider_name: str) -> dict:
+    """
+    Retrieve a stored integration guide without
+    invoking the research model.
+    """
+
+    try:
+        return get_guide(provider_name)
+
+    except GuideRepositoryError:
+        return {
+            "status": "unavailable",
+            "provider": provider_name,
+        }
 
 if __name__ == "__main__":
     initialize()

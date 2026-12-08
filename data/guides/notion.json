@@ -1,0 +1,1150 @@
+{
+  "metadata": {
+    "provider": "notion",
+    "display_name": "Notion",
+    "category": "Productivity",
+    "origin": "prebuilt",
+    "schema_version": "1.0",
+    "review_status": "machine_checked",
+    "generated_at": "2026-12-08T07:06:19.227106+00:00",
+    "last_reviewed_at": null,
+    "reviewed_by": null,
+    "source_count": 4,
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+  },
+  "report": {
+    "provider": "notion",
+    "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
+    "status": "partial",
+    "difficulty": "Unknown",
+    "setup_estimate": "Setting up an OAuth integration requires configuring client credentials and redirect URI in the Developer portal before authorization can begin.",
+    "approval_estimate": "Unknown — no supporting timeline found.",
+    "claims": [
+      {
+        "category": "oauth_flow",
+        "statement": "OAuth integration authorization begins by navigating the user to the connection's authorization URL provided in the Developer portal.",
+        "evidence": [
+          {
+            "source_id": "S4",
+            "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The claim is supported by the quoted text from S4 and S2, which explicitly states that authorization begins by navigating the user to the connection's authorization URL provided in the Developer portal."
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "After user selects workspace pages to share, Notion redirects the user to the configured redirect URI with a code query parameter.",
+        "evidence": [
+          {
+            "source_id": "S2",
+            "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The claim is supported by the quoted text from S2, which explicitly states that after the user selects workspace pages, Notion redirects to the redirect URI with a code query parameter."
+      },
+      {
+        "category": "permissions",
+        "statement": "OAuth integrations require each user to grant access during authorization, with access scoped to the workspace selection made at authorization time.",
+        "evidence": [
+          {
+            "source_id": "S12",
+            "quote": "For OAuth integrations and public integrations, each user grants access during authorization."
+          }
+        ],
+        "status": "PARTIALLY_SUPPORTED",
+        "reason": "The claim is partially supported by the quoted text from S12, which states that each user grants access during authorization, but the quoted text does not mention that access is scoped to the workspace selection made at authorization time."
+      },
+      {
+        "category": "permissions",
+        "statement": "OAuth integrations are limited to selected workspaces at creation time, whereas public integrations are available to any workspace.",
+        "evidence": [
+          {
+            "source_id": "S7",
+            "quote": "OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quote directly states that OAuth integrations are limited to selected workspaces while public integrations are available to any workspace, matching the claim exactly."
+      },
+      {
+        "category": "setup_effort",
+        "statement": "Setting up an OAuth integration requires configuring client credentials and redirect URI in the Developer portal before authorization can begin.",
+        "evidence": [
+          {
+            "source_id": "S4",
+            "quote": "After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quote explicitly states that after creating an OAuth integration in the Developer portal, one must access the connection's secrets in the Configuration tab before authorization can begin, confirming the setup requirements."
+      },
+      {
+        "category": "approval",
+        "statement": "Marketplace submission or review is not required to begin OAuth authorization; the flow can start as soon as client credentials and redirect URI are configured.",
+        "evidence": [
+          {
+            "source_id": "S2",
+            "quote": "Marketplace submission or review is not required. As an overview, the authorization flow includes the following steps. Each step will be described in more detail below."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quote explicitly states 'You can start authorization as soon as you configure the integration's client credentials and redirect URI; Marketplace submission or review is not required,' directly supporting the claim that the flow can begin without Marketplace submission or review."
+      },
+      {
+        "category": "security",
+        "statement": "OAuth client credentials and redirect URI must be protected and should never be included in source code or version control.",
+        "evidence": [
+          {
+            "source_id": "S4",
+            "quote": "Similarly to the internal connections, these values should be protected and should never be included in source code or version control."
+          }
+        ],
+        "status": "UNVERIFIED",
+        "reason": "Semantic verification failed: ValueError"
+      },
+      {
+        "category": "limitations",
+        "statement": "OAuth integrations are not eligible for Marketplace listing without optional review, and are limited to selected workspaces rather than any workspace.",
+        "evidence": [
+          {
+            "source_id": "S13",
+            "quote": "OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace. ... Optional, subject to review."
+          }
+        ],
+        "status": "UNVERIFIED",
+        "reason": "Quotation not found in retrieved evidence."
+      },
+      {
+        "category": "app_registration",
+        "statement": "The clientId is a required configuration option for OAuth app registration, described as a 'Unique identifier for this OAuth connection'.",
+        "evidence": [
+          {
+            "source_id": "S8",
+            "quote": "clientId Yes Your OAuth app’s client ID"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quoted text explicitly states 'clientId Yes Your OAuth app’s client ID' and 'clientSecret No Your OAuth app’s client secret, if the provider requires one'. The surrounding context confirms clientId is required and clientSecret is optional."
+      },
+      {
+        "category": "app_registration",
+        "statement": "The clientSecret is an optional configuration option for OAuth app registration, described as 'Your OAuth app’s client secret, if the provider requires one'.",
+        "evidence": [
+          {
+            "source_id": "S8",
+            "quote": "clientSecret No Your OAuth app’s client secret, if the provider requires one"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quoted text explicitly states 'clientSecret No Your OAuth app’s client secret, if the provider requires one'. The surrounding context confirms clientSecret is optional."
+      }
+    ],
+    "sources": [
+      {
+        "id": 2697,
+        "provider": "notion",
+        "title": "Notion API authorization",
+        "source_url": "https://developers.notion.com/guides/authorization/overview",
+        "content": "There is no OAuth flow and no page picker. A PAT acts as the user who created it and uses that user’s permissions in the selected workspace. Use a PAT when a script, CLI workflow, Worker, or trusted tool should act as you. Use an internal connection for team-owned workspace automations, or an OAuth integration when each user needs to authorize your app. PATs use the same Authorization header as other credentials for the Notion API: HTTP GET /v1/users/me HTTP / 1.1 Authorization : Bearer {PERSONAL_ACCESS_TOKEN} Notion-Version : 2026-12-01 See Personal access tokens for creation steps, workspace admin controls, tier defaults, and security guidance. OAuth integration auth flow set-up An OAuth integration can be installed in any Notion workspace within its installation scope — a specific set chosen at creation time for scoped integrations, or any workspace for public integrations. An OAuth integration isn’t tied to a single workspace through an internal connection API token. Instead, OAuth integrations follow the",
+        "retrieved_at": "2026-12-08T07:05:43.620793+00:00",
+        "score": 0.5104,
+        "ranking_score": 0.6304,
+        "source_id": "S1"
+      },
+      {
+        "id": 2699,
+        "provider": "notion",
+        "title": "Notion API authorization",
+        "source_url": "https://developers.notion.com/guides/authorization/overview",
+        "content": "as descriptions, categories, and images) are managed separately through the Listings section. Refer to the List on the Marketplace guide to learn more. OAuth integration authorization overview Both scoped OAuth integrations and public integrations use this flow. You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required. As an overview, the authorization flow includes the following steps. Each step will be described in more detail below. 1 Navigate the user to the connection’s authorization URL. This URL is provided in the Developer portal . 2 After the user selects which workspace pages to share, Notion redirects the user to the connection’s redirect URI and includes a code query parameter. The redirect URI is the one you specified in your Developer portal . 3 Make a POST request to create an access token , which exchanges the temporary code for an access token. 4 The Notion API responds",
+        "retrieved_at": "2026-12-08T07:05:43.621792+00:00",
+        "score": 0.2114,
+        "ranking_score": 0.3314,
+        "source_id": "S2"
+      },
+      {
+        "id": 2693,
+        "provider": "notion",
+        "title": "Notion API authorization",
+        "source_url": "https://developers.notion.com/guides/authorization/overview",
+        "content": "What is authorization? Authorization is the process of granting a connection or token access to Notion data. Internal connections use a static credential called an internal connection API token, personal access tokens use a user-scoped static token, and OAuth integrations and public integrations use the OAuth 2.0 protocol. Internal connection auth flow set-up To use an internal connection, start by creating your connection in the Developer portal . The internal connection will be associated with the workspace of your choice. You are required to be a workspace owner to create a connection. Create a new connection from the Developer portal. Once the connection is created, you can update its settings as needed under the Configuration tab and retrieve the API token in this tab. The API token will be used to authenticate REST API requests. The connection sends the same token in every API request. Find the API token in the Configuration tab. Connection permissions Before a connection can interact",
+        "retrieved_at": "2026-12-08T07:05:43.619793+00:00",
+        "score": 0.4964,
+        "ranking_score": 0.6164,
+        "source_id": "S3"
+      },
+      {
+        "id": 2700,
+        "provider": "notion",
+        "title": "Notion API authorization",
+        "source_url": "https://developers.notion.com/guides/authorization/overview",
+        "content": "in your Developer portal . 3 Make a POST request to create an access token , which exchanges the temporary code for an access token. 4 The Notion API responds with an access token and some additional information. 5 Store the access token for future API requests. View the API reference docs to learn about available endpoints. Step 1 - Navigate the user to the connection’s authorization URL After creating an OAuth integration in the Developer portal , access the connection’s secrets in the Configuration tab. Similarly to the internal connections, these values should be protected and should never be included in source code or version control. The Configuration tab provides the authorization URL for your OAuth integration As an example, your .env file using these secrets could look like this: Shell #.env OAUTH_CLIENT_ID =< your-client-id > OAUTH_CLIENT_SECRET =< your-client-secret > NOTION_AUTH_URL =< your-auth-url > To start the authorization flow for an OAuth integration, direct the prospective user to the",
+        "retrieved_at": "2026-12-08T07:05:43.621792+00:00",
+        "score": 0.5393,
+        "ranking_score": 0.6113,
+        "source_id": "S4"
+      },
+      {
+        "id": 277,
+        "provider": "notion",
+        "title": "OAuth - Notion Docs",
+        "source_url": "https://developers.notion.com/workers/guides/oauth",
+        "content": "Use OAuth when the API you’re connecting to requires user authorization, such as GitHub, Google, Salesforce, and most SaaS APIs. You register an OAuth capability on your worker, deploy, complete the authorization flow via the CLI, and then call accessToken() in your code to get a valid token. Workers always sends Proof Key for Code Exchange (PKCE) parameters. The authorization request includes an S256 code challenge, and the token exchange includes the matching code verifier. PKCE does not replace a client secret when your provider requires one. Define an OAuth capability Call worker.oauth() with your provider’s OAuth 2.0 endpoints and credentials: src/index.ts import { Worker } from \"@notionhq/workers\" ; const worker = new Worker (); export default worker ; const githubAuth = worker . oauth ( \"githubAuth\" , { name: \"github-oauth\" , authorizationEndpoint: \"https://github.com/login/oauth/authorize\" , tokenEndpoint: \"https://github.com/login/oauth/access_token\" , scope: \"repo user\" , clientId: process . env . GITHUB_CLIENT_ID ?? \"\" , clientSecret: process . env . GITHUB_CLIENT_SECRET ?? \"\" ,",
+        "retrieved_at": "2026-12-07T15:57:09.888371+00:00",
+        "score": 0.5104,
+        "ranking_score": 0.6304,
+        "source_id": "S5"
+      },
+      {
+        "id": 2711,
+        "provider": "notion",
+        "title": "Notion API authorization",
+        "source_url": "https://developers.notion.com/guides/authorization/overview",
+        "content": "is required. Otherwise, it is not allowed. Learn more in the Create a token page . The following is an example request to exchange the authorization code for an access token: HTTP POST /v1/oauth/token HTTP / 1.1 Authorization : Basic \"$CLIENT_ID:$CLIENT_SECRET\" Content-Type : application/json { \"grant_type\" : \"authorization_code\" , \"code\" : \"e202e8c9-0990-40af-855f-ff8f872b1ec6\" , \"redirect_uri\" : \"https://example.com/auth/notion/callback\" } The Node-equivalent of this example would look something like this: JavaScript ... const clientId = process . env . OAUTH_CLIENT_ID ; const clientSecret = process . env . OAUTH_CLIENT_SECRET ; const redirectUri = process . env . OAUTH_REDIRECT_URI ; // encode in base 64 const encoded = btoa ( ` ${ clientId } : ${ clientSecret } ` ); const response = await fetch ( \"https://api.notion.com/v1/oauth/token\" , { method: \"POST\" , headers: { Accept: \"application/json\" , \"Content-Type\" : \"application/json\" , Authorization: `Basic ${ encoded } ` , }, body: JSON . stringify ({ grant_type: \"authorization_code\" , code: \"your-temporary-code\" , redirect_uri: redirectUri , }),",
+        "retrieved_at": "2026-12-08T07:05:43.624791+00:00",
+        "score": 0.5128,
+        "ranking_score": 0.6088,
+        "source_id": "S6"
+      },
+      {
+        "id": 2719,
+        "provider": "notion",
+        "title": "Notion connections and personal access tokens",
+        "source_url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+        "content": "apply to list it on the Marketplace. Compare the options OAuth integrations and public integrations use the same OAuth authorization flow. Here, OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace. Personal access token Internal connection OAuth integration Public integration Workspace scope One workspace. One workspace. Workspaces you select when creating the integration. Any workspace. Whose access does it use? Yours. The connection’s own access, shared by the tool. Each user’s separately authorized access. Each user’s separately authorized access. Content access Uses your existing page permissions. Uses permissions granted to the connection. Users grant access during authorization. Users grant access during authorization. Authentication A token you create for yourself. An API token for the connection. Access tokens obtained through OAuth. Access tokens obtained through OAuth. Who manages it? You. The creator, workspace owners, and anyone it’s shared with. The creator, workspace owners of its development workspace, and anyone it’s shared with. The creator and",
+        "retrieved_at": "2026-12-08T07:05:45.290554+00:00",
+        "score": 0.4339,
+        "ranking_score": 0.5539,
+        "source_id": "S7"
+      },
+      {
+        "id": 278,
+        "provider": "notion",
+        "title": "OAuth - Notion Docs",
+        "source_url": "https://developers.notion.com/workers/guides/oauth",
+        "content": "\"github-oauth\" , authorizationEndpoint: \"https://github.com/login/oauth/authorize\" , tokenEndpoint: \"https://github.com/login/oauth/access_token\" , scope: \"repo user\" , clientId: process . env . GITHUB_CLIENT_ID ?? \"\" , clientSecret: process . env . GITHUB_CLIENT_SECRET ?? \"\" , }); Store your clientId and clientSecret as secrets , not in code: ntn workers env set GITHUB_CLIENT_ID=xxx GITHUB_CLIENT_SECRET=yyy Configuration options Property Required Description name Yes Unique identifier for this OAuth connection authorizationEndpoint Yes The provider’s OAuth 2.0 authorization URL tokenEndpoint Yes The provider’s OAuth 2.0 token exchange URL clientId Yes Your OAuth app’s client ID clientSecret No Your OAuth app’s client secret, if the provider requires one scope Yes Space-separated list of OAuth scopes to request authorizationParams No Additional parameters to include in the authorization request accessTokenExpireMs No Default token expiry in milliseconds (for providers that don’t return expires_in ) For public OAuth clients, such as Etsy apps, omit clientSecret or set it to null . The SDK turns missing or undefined values into null . Workers sends the client",
+        "retrieved_at": "2026-12-07T15:57:09.889368+00:00",
+        "score": 0.5586,
+        "ranking_score": 0.6786,
+        "source_id": "S8"
+      },
+      {
+        "id": 283,
+        "provider": "notion",
+        "title": "OAuth - Notion Docs",
+        "source_url": "https://developers.notion.com/workers/guides/oauth",
+        "content": "The server refreshes the token automatically before returning it, so the token you get is always valid. You can then test your capability locally with the --local flag: ntn workers exec getGitHubRepos --local OAuth tokens expire. If you get a 401 from the provider, run ntn workers env pull again to get a refreshed token. Examples Google const googleAuth = worker . oauth ( \"googleAuth\" , { name: \"google-oauth\" , authorizationEndpoint: \"https://accounts.google.com/o/oauth2/v2/auth\" , tokenEndpoint: \"https://oauth2.googleapis.com/token\" , scope: \"https://www.googleapis.com/auth/calendar.readonly\" , clientId: process . env . GOOGLE_CLIENT_ID ?? \"\" , clientSecret: process . env . GOOGLE_CLIENT_SECRET ?? \"\" , authorizationParams: { access_type: \"offline\" , prompt: \"consent\" , }, }); Salesforce const salesforceAuth = worker . oauth ( \"salesforceAuth\" , { name: \"salesforce-oauth\" , authorizationEndpoint: \"https://login.salesforce.com/services/oauth2/authorize\" , tokenEndpoint: \"https://login.salesforce.com/services/oauth2/token\" , scope: \"api refresh_token\" , clientId: process . env . SALESFORCE_CLIENT_ID ?? \"\" , clientSecret: process . env . SALESFORCE_CLIENT_SECRET ?? \"\" , }); Some providers (like Salesforce) don’t return expires_in in their token",
+        "retrieved_at": "2026-12-07T15:57:09.892899+00:00",
+        "score": 0.2572,
+        "ranking_score": 0.3532,
+        "source_id": "S9"
+      },
+      {
+        "id": 2716,
+        "provider": "notion",
+        "title": "Notion API authorization",
+        "source_url": "https://developers.notion.com/guides/authorization/overview",
+        "content": "and refresh_token . Step 6 - Refreshing an access token Refreshing an access token will generate a new access token and a new refresh token. Send the refresh_token provided from Step 4 as part of a POST request to Notion’s token endpoint: https://api.notion.com/v1/oauth/token . This endpoint is described in more detail in the API reference docs for refreshing a token . The request is authorized using HTTP Basic Authentication. The credential is a colon-delimited combination of the connection’s CLIENT_ID and CLIENT_SECRET , like so: CLIENT_ID:CLIENT_SECRET Find both of these values in the Developer portal . Note that in HTTP Basic Authentication , credentials are base64 encoded before being added to the Authorization header. The body of the request contains the following JSON-encoded fields: Field Type Description Required \"grant_type\" string Always use \"refresh_token\" . ✅ \"refresh_token\" string The \"refresh_token\" returned in the Authorization step. ✅ The following is an example request to exchange the refresh_token for a new access token and",
+        "retrieved_at": "2026-12-08T07:05:43.625791+00:00",
+        "score": 0.58,
+        "ranking_score": 0.676,
+        "source_id": "S10"
+      },
+      {
+        "id": 2715,
+        "provider": "notion",
+        "title": "Notion API authorization",
+        "source_url": "https://developers.notion.com/guides/authorization/overview",
+        "content": "with that token. For example, if you store a Notion database or page ID, relate those records with the correct access_token that you use to authorize requests to read or write to that database or page, and the refresh_token for ongoing token lifecycle support.. Store all of the information that your connection receives with the access_token and refresh_token . You never know when your UI or product requirements might change and you’ll need this data. It’s really hard (or impossible) to send users to repeat the authorization flow to generate the information again. The bot_id returned along with your tokens identifies the Notion bot for the authorization. Store the token pair from each successful authorization response. This includes re-authorization of the same connection, where Notion may return a new access_token and refresh_token . Step 6 - Refreshing an access token Refreshing an access token will generate a new access token and a new refresh token. Send the refresh_token provided from",
+        "retrieved_at": "2026-12-08T07:05:43.625791+00:00",
+        "score": 0.5563,
+        "ranking_score": 0.6283,
+        "source_id": "S11"
+      },
+      {
+        "id": 2720,
+        "provider": "notion",
+        "title": "Notion connections and personal access tokens",
+        "source_url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+        "content": "OAuth. Who manages it? You. The creator, workspace owners, and anyone it’s shared with. The creator, workspace owners of its development workspace, and anyone it’s shared with. The creator and anyone it’s shared with. Marketplace listing Not eligible. Not eligible. Not eligible. Optional, subject to review. Shared concepts Capabilities Capabilities determine which operations a connection or token can perform, such as reading pages, updating databases, or adding comments. Choose the capabilities your app needs. Content access Capabilities and content access work together: permission to update pages does not grant access to every page. A personal access token uses your existing permissions. An internal connection needs content access granted to it. For OAuth integrations and public integrations, each user grants access during authorization. To share content: Internal connections: Add the page or database in the Developer portal’s Content access tab, or open it in Notion and use Add connections . See Granting page access for the steps. OAuth integrations and public",
+        "retrieved_at": "2026-12-08T07:05:45.291558+00:00",
+        "score": 0.4226,
+        "ranking_score": 0.5186,
+        "source_id": "S12"
+      },
+      {
+        "id": 2718,
+        "provider": "notion",
+        "title": "Notion connections and personal access tokens",
+        "source_url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+        "content": "Choose a personal access token, internal connection, OAuth integration, or public integration based on who will use your app and how it needs to access Notion. Choose the right option Automate your own work Use a personal access token for scripts, tools, and Workers that run with your Notion permissions. Build a shared workspace tool Use an internal connection for tools your team shares, with access granted to the connection independently of any one person. Build an app for your workspaces Use an OAuth integration for internal tools where each person authorizes their own access. Your app acts on behalf of the user who connects it. Build an app for any workspace Use a public integration so users in any workspace can authorize your app through OAuth. You can also apply to list it on the Marketplace. Compare the options OAuth integrations and public integrations use the same OAuth authorization flow. Here, OAuth integrations are limited to selected workspaces, while",
+        "retrieved_at": "2026-12-08T07:05:45.290554+00:00",
+        "score": 0.1441,
+        "ranking_score": 0.2401,
+        "source_id": "S13"
+      },
+      {
+        "id": 2728,
+        "provider": "notion",
+        "title": "Connection capabilities - Notion Docs",
+        "source_url": "https://developers.notion.com/reference/capabilities",
+        "content": "a user, including name and profile image, but omit the email address. User information with email addresses : Selecting this option ensures that User objects will include all information about the user, including name, profile image, and their email address. User capabilities control what user objects show, and they grant access to List all users and Retrieve a user . Capability behaviors and best practices For public connections, users will need to re-authenticate with a connection if the capabilities are changed in the time since the user last authenticated with the connection. To learn more about setting your connection’s capabilities refer to the Authorization guide. In general, you want to request minimum capabilities that your connection needs in order to function. The fewer capabilities you request, the more likely a workspace admin will be able to install your connection. For example: If your connection is solely bringing data into Notion (creating new pages, or adding blocks), your connection only needs",
+        "retrieved_at": "2026-12-08T07:05:46.394317+00:00",
+        "score": 0.2138,
+        "ranking_score": 0.2378,
+        "source_id": "S14"
+      }
+    ],
+    "unconfirmed_candidates": [],
+    "unanswered_questions": [
+      "What is the exact process for refreshing OAuth access tokens without a refresh_token?",
+      "How do workspace admin controls affect OAuth integration installation scope?",
+      "What are the specific content access requirements for OAuth integrations beyond user authorization?",
+      "Provider-specific approval duration is unknown.",
+      "App registration requirements need further confirmation.",
+      "Security requirements need further confirmation.",
+      "Agent capabilities need further confirmation.",
+      "Human intervention requirements need further confirmation."
+    ],
+    "errors": [],
+    "verification_summary": {
+      "total_claims": 10,
+      "supported": 7,
+      "partially_supported": 1,
+      "unverified": 2,
+      "contradicted": 0,
+      "support_rate": 70.0,
+      "supported_claims": 7,
+      "partially_supported_claims": 1,
+      "unverified_claims": 2,
+      "contradicted_claims": 0
+    },
+    "workflow_trace": [
+      "Found 56 indexed chunks for notion",
+      "Retrieved 14 evidence chunks in full_guide mode",
+      "Generated 8 claims",
+      "Evaluated 8 claims",
+      "Structured report assembled in full_guide mode",
+      "recovery:app_registration:0_supported_claims_added",
+      "recovery:app_registration:2_supported_claims_added"
+    ],
+    "generated_at": "2026-12-08T07:06:19.227106+00:00",
+    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+  },
+  "assessment": {
+    "provider": "notion",
+    "difficulty": {
+      "level": "Unknown",
+      "score": null,
+      "maximum_score": 18,
+      "coverage": 33.3,
+      "confidence": "Unknown",
+      "rubric_version": "1.0",
+      "factors": [
+        {
+          "name": "Application registration",
+          "score": 2,
+          "maximum_score": 3,
+          "reason": "Evidence indicates additional application configuration.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.notion.com/workers/guides/oauth",
+              "quote": "clientId Yes Your OAuth app’s client ID"
+            }
+          ]
+        },
+        {
+          "name": "OAuth implementation",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Standard OAuth authorization or token exchange is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+            }
+          ]
+        },
+        {
+          "name": "Permission complexity",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "Permission complexity could not be classified reliably.",
+          "confidence": "Unknown",
+          "evidence": []
+        },
+        {
+          "name": "Approval requirements",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "Approval information exists, but the applicable approval authority could not be established.",
+          "confidence": "Unknown",
+          "evidence": []
+        },
+        {
+          "name": "Token lifecycle and security",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "Security complexity could not be classified reliably.",
+          "confidence": "Unknown",
+          "evidence": []
+        },
+        {
+          "name": "Human intervention",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "The required level of human intervention remains unclear.",
+          "confidence": "Unknown",
+          "evidence": []
+        }
+      ],
+      "explanation": "2 of 6 difficulty factors could be assessed. Missing factors prevent an overall classification."
+    },
+    "engineering_effort": {
+      "total_estimate": {
+        "minimum": 2.5,
+        "maximum": 6.0,
+        "unit": "hours",
+        "basis": "engineering_estimate",
+        "confidence": "Low",
+        "description": "Approximately 2.5–6 developer-hours for a reference OAuth integration. Excludes external approval waiting time.",
+        "assumptions": [
+          "One developer familiar with OAuth 2.0.",
+          "An existing backend application is available.",
+          "A provider account and test environment are available.",
+          "The target integration uses a supported OAuth flow.",
+          "The developer has permission to configure the application."
+        ],
+        "exclusions": [
+          "Provider application verification waiting time.",
+          "Marketplace review waiting time.",
+          "Administrator approval waiting time.",
+          "Legal and compliance reviews.",
+          "Production infrastructure provisioning.",
+          "Provider-specific API business logic.",
+          "Unexpected debugging or account restrictions."
+        ],
+        "evidence": [
+          {
+            "source_id": "S8",
+            "source_url": "https://developers.notion.com/workers/guides/oauth",
+            "quote": "clientId Yes Your OAuth app’s client ID"
+          },
+          {
+            "source_id": "S8",
+            "source_url": "https://developers.notion.com/workers/guides/oauth",
+            "quote": "clientSecret No Your OAuth app’s client secret, if the provider requires one"
+          },
+          {
+            "source_id": "S4",
+            "source_url": "https://developers.notion.com/guides/authorization/overview",
+            "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+          },
+          {
+            "source_id": "S2",
+            "source_url": "https://developers.notion.com/guides/authorization/overview",
+            "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+          },
+          {
+            "source_id": "S7",
+            "source_url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+            "quote": "OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace."
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "name": "Application registration",
+          "description": "Create or configure the application and obtain its client configuration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S8",
+                "source_url": "https://developers.notion.com/workers/guides/oauth",
+                "quote": "clientId Yes Your OAuth app’s client ID"
+              },
+              {
+                "source_id": "S8",
+                "source_url": "https://developers.notion.com/workers/guides/oauth",
+                "quote": "clientSecret No Your OAuth app’s client secret, if the provider requires one"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.notion.com/workers/guides/oauth",
+              "quote": "clientId Yes Your OAuth app’s client ID"
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.notion.com/workers/guides/oauth",
+              "quote": "clientSecret No Your OAuth app’s client secret, if the provider requires one"
+            }
+          ]
+        },
+        {
+          "name": "Redirect URI configuration",
+          "description": "Configure and validate the callback URL for the selected OAuth flow.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S4",
+                "source_url": "https://developers.notion.com/guides/authorization/overview",
+                "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://developers.notion.com/guides/authorization/overview",
+                "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+            }
+          ]
+        },
+        {
+          "name": "Scope and permission configuration",
+          "description": "Identify and configure the minimum permissions required by the integration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S7",
+                "source_url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+                "quote": "OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+              "quote": "OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace."
+            }
+          ]
+        },
+        {
+          "name": "OAuth authorization implementation",
+          "description": "Implement the authorization request, callback handling and token exchange for the selected flow.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.75,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S4",
+                "source_url": "https://developers.notion.com/guides/authorization/overview",
+                "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://developers.notion.com/guides/authorization/overview",
+                "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+            }
+          ]
+        },
+        {
+          "name": "Token storage and security",
+          "description": "Implement appropriate token storage and applicable security controls.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.0,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S4",
+                "source_url": "https://developers.notion.com/guides/authorization/overview",
+                "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://developers.notion.com/guides/authorization/overview",
+                "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+            }
+          ]
+        },
+        {
+          "name": "Integration testing",
+          "description": "Test authorization, token handling, permission failures and an authorized API request using a test account.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S4",
+                "source_url": "https://developers.notion.com/guides/authorization/overview",
+                "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://developers.notion.com/guides/authorization/overview",
+                "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "After the user selects which workspace pages to share, Notion redirects the user to the connection's redirect URI and includes a code query parameter."
+            }
+          ]
+        }
+      ],
+      "prerequisites": [
+        "Authorized provider account.",
+        "Existing backend application.",
+        "Access to application configuration.",
+        "A suitable test environment."
+      ],
+      "assumptions": [
+        "One developer familiar with OAuth 2.0.",
+        "An existing backend application is available.",
+        "A provider account and test environment are available.",
+        "The target integration uses a supported OAuth flow.",
+        "The developer has permission to configure the application."
+      ],
+      "exclusions": [
+        "Provider application verification waiting time.",
+        "Marketplace review waiting time.",
+        "Administrator approval waiting time.",
+        "Legal and compliance reviews.",
+        "Production infrastructure provisioning.",
+        "Provider-specific API business logic.",
+        "Unexpected debugging or account restrictions."
+      ],
+      "explanation": "The total is the sum of illustrative task-level engineering estimates. Documentation supports the existence of relevant integration mechanisms, not the numerical duration estimates. These estimates have not been calibrated against measured implementation times."
+    },
+    "approval": {
+      "user_consent": {
+        "name": "OAuth user consent",
+        "authority": "end_user",
+        "status": "unknown",
+        "description": "Authorization granted by the appropriate user or resource owner. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "workspace_admin_approval": {
+        "name": "Workspace administrator approval",
+        "authority": "workspace_admin",
+        "status": "unknown",
+        "description": "Approval controlled by the workspace or team administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "organization_admin_approval": {
+        "name": "Organization administrator approval",
+        "authority": "organization_admin",
+        "status": "unknown",
+        "description": "Approval controlled by an organization, enterprise or tenant administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "provider_review": {
+        "name": "Provider application verification",
+        "authority": "provider",
+        "status": "unknown",
+        "description": "Application verification, security review or other approval performed by the provider. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "marketplace_review": {
+        "name": "Marketplace review",
+        "authority": "marketplace",
+        "status": "not_required",
+        "description": "Marketplace submission or review is not required to begin OAuth authorization; the flow can start as soon as client credentials and redirect URI are configured.",
+        "applies_when": "Applies to the scenario described in the cited documentation. Confirm applicability to the intended integration.",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": false,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "not_applicable",
+          "confidence": "Unknown",
+          "description": "Not applicable to the documented scenario in which this approval is not required.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": [
+            {
+              "source_id": "S2",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "Marketplace submission or review is not required. As an overview, the authorization flow includes the following steps. Each step will be described in more detail below."
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "source_id": "S2",
+            "source_url": "https://developers.notion.com/guides/authorization/overview",
+            "quote": "Marketplace submission or review is not required. As an overview, the authorization flow includes the following steps. Each step will be described in more detail below."
+          }
+        ],
+        "uncertainties": [
+          "Requirement classification is based on deterministic text rules and requires scenario-specific review."
+        ]
+      },
+      "overall_timeline": {
+        "minimum": null,
+        "maximum": null,
+        "unit": null,
+        "basis": "unknown",
+        "confidence": "Unknown",
+        "description": "Unknown — no dependable overall approval duration was established.",
+        "assumptions": [],
+        "exclusions": [],
+        "evidence": []
+      },
+      "summary": "Not required for documented scenarios: Marketplace review. Requirements needing confirmation: OAuth user consent, Workspace administrator approval, Organization administrator approval, Provider application verification.",
+      "uncertainties": [
+        "Approval requirements depend on the intended scopes, application type, account policies and distribution model.",
+        "User consent is not equivalent to provider application verification.",
+        "Marketplace listing review is not automatically required for every OAuth integration.",
+        "A documented processing duration does not guarantee approval.",
+        "Suggested actions are engineering guidance, not independently verified provider submission instructions.",
+        "No real application submission or approval process has been tested."
+      ]
+    },
+    "agent_access": {
+      "capabilities": [
+        {
+          "action": "Prepare application registration",
+          "automation": "partially_automatable",
+          "description": "An agent can potentially prepare registration instructions and configuration values. Actual app creation requires authorized access and a supported interface.",
+          "prerequisites": [
+            "Provider documentation.",
+            "Authorized developer account."
+          ],
+          "restrictions": [
+            "Do not assume an app registration API exists.",
+            "Do not bypass account verification or provider access restrictions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.notion.com/workers/guides/oauth",
+              "quote": "clientId Yes Your OAuth app’s client ID"
+            },
+            {
+              "source_id": "S8",
+              "source_url": "https://developers.notion.com/workers/guides/oauth",
+              "quote": "clientSecret No Your OAuth app’s client secret, if the provider requires one"
+            }
+          ]
+        },
+        {
+          "action": "Recommend OAuth scopes",
+          "automation": "automatable",
+          "description": "An agent can map documented permissions to intended application features and recommend least-privilege scope configurations.",
+          "prerequisites": [
+            "Documented provider permissions.",
+            "A defined integration use case."
+          ],
+          "restrictions": [
+            "Recommendations require review.",
+            "The agent cannot grant itself additional permissions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+              "quote": "OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace."
+            }
+          ]
+        },
+        {
+          "action": "Prepare OAuth authorization request",
+          "automation": "automatable",
+          "description": "An agent can potentially construct an authorization request using documented endpoints and parameters.",
+          "prerequisites": [
+            "Valid client configuration.",
+            "Documented authorization endpoint.",
+            "Correct redirect URI.",
+            "Required security parameters."
+          ],
+          "restrictions": [
+            "The authorization request must respect the selected OAuth flow.",
+            "Constructing a request does not grant authorization."
+          ],
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://developers.notion.com/guides/authorization/overview",
+              "quote": "Step 1 - Navigate the user to the connection's authorization URL After creating an OAuth integration in the Developer portal, access the connection's secrets in the Configuration tab."
+            }
+          ]
+        },
+        {
+          "action": "Grant interactive OAuth consent",
+          "automation": "unknown",
+          "description": "Where interactive consent applies, authorization must come from the appropriate user or authorized party.",
+          "prerequisites": [
+            "Authorized user.",
+            "Valid authorization request."
+          ],
+          "restrictions": [
+            "An agent must not approve consent on behalf of an unauthorized user.",
+            "Existing grants and non-interactive flows may behave differently."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Exchange authorization code",
+          "automation": "unknown",
+          "description": "An authorized backend can automate the token exchange when the provider documents an applicable code flow.",
+          "prerequisites": [
+            "Valid authorization code.",
+            "Required client authentication.",
+            "Applicable OAuth security parameters."
+          ],
+          "restrictions": [
+            "Never expose client secrets in frontend code or agent prompts.",
+            "Use the documented token endpoint."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Manage token refresh or rotation",
+          "automation": "unknown",
+          "description": "An authorized backend can implement documented refresh or rotation mechanisms where supported and enabled.",
+          "prerequisites": [
+            "Applicable token lifecycle mechanism.",
+            "Valid credentials.",
+            "Secure token storage."
+          ],
+          "restrictions": [
+            "Refresh behavior is provider-specific.",
+            "Do not assume tokens expire by default.",
+            "Do not assume refresh tokens are issued."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Obtain administrator approval",
+          "automation": "unknown",
+          "description": "An agent may prepare an approval request, but cannot independently grant administrator authorization.",
+          "prerequisites": [
+            "Applicable approval requirement.",
+            "Authorized administrator."
+          ],
+          "restrictions": [
+            "Administrator approval must not be bypassed.",
+            "Approval may depend on workspace or organization policy."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Prepare provider review submission",
+          "automation": "unknown",
+          "description": "An agent may assist with technical documentation and review preparation. Submission and approval depend on the applicable provider process.",
+          "prerequisites": [
+            "Documented review requirements.",
+            "Authorized application owner.",
+            "Applicable review materials."
+          ],
+          "restrictions": [
+            "Do not fabricate compliance claims.",
+            "Do not guarantee provider approval.",
+            "Do not treat marketplace listing as universally mandatory."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Execute authorized API operations",
+          "automation": "unknown",
+          "description": "An agent may execute documented API operations through an authorized integration runtime.",
+          "prerequisites": [
+            "Valid access token.",
+            "Required permissions.",
+            "Documented API operation.",
+            "An implemented execution tool."
+          ],
+          "restrictions": [
+            "Only perform authorized operations.",
+            "Respect rate limits and provider policy.",
+            "OAuth access does not imply access to every provider API.",
+            "APM research tools do not themselves execute provider business operations."
+          ],
+          "evidence": []
+        }
+      ],
+      "human_actions": [
+        "Ensure an authorized account owner can create or configure the application."
+      ],
+      "limitations": [
+        "Automation classifications describe potential engineering capabilities, not tools already implemented by APM.",
+        "An AI agent must not bypass OAuth consent or administrator approval.",
+        "Credentials and tokens must be handled through an authorized secure runtime.",
+        "Provider access is limited by granted permissions and applicable policies.",
+        "No real OAuth installation or provider approval has been tested."
+      ],
+      "summary": "3 of 9 capability areas have relevant supporting documentation. Automation classifications are engineering judgments and have not been validated through real provider execution."
+    },
+    "limitations": [
+      "Difficulty scoring uses an evidence-based heuristic.",
+      "Engineering estimates are planning assumptions.",
+      "External approval waiting time is excluded from engineering effort.",
+      "Unknown requirements must not be interpreted as unnecessary.",
+      "Documentation research does not prove successful OAuth installation.",
+      "Machine verification is not independent human verification."
+    ],
+    "generated_at": "2026-12-08T07:06:33.405634+00:00"
+  }
+}

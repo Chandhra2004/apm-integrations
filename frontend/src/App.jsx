@@ -1,5 +1,6 @@
 
 import { useEffect, useState, useRef } from "react";
+import Assessment from "./Assessment.jsx";
 
 import {
   Workflow,
@@ -44,6 +45,7 @@ const NAV = [
   ["MCP tools", Network],
   ["System status", Activity],
 ];
+
 
 const GROUPS = [
   [
@@ -240,7 +242,9 @@ function Report({ report: r }) {
             : ""}
         </span>
       </div>
-
+        {/* {r.assessment && (
+          <Assessment assessment={r.assessment} />
+        )} */}
       {/* REPORT METRICS */}
 
       <div className="metrics">
@@ -421,6 +425,8 @@ function Report({ report: r }) {
           </ol>
         </div>
       ) : (
+
+        
         /* CLAIMS AND VERIFICATION */
 
         <div className="stack">
@@ -521,6 +527,8 @@ export default function App() {
 
   const [providers, setProviders] = useState([]);
 
+  const [guideLibrary, setGuideLibrary] = useState([]);
+
   const [health, setHealth] = useState("Checking");
 
   const [llm, setLlm] = useState(null);
@@ -540,6 +548,7 @@ export default function App() {
   const [error, setError] = useState("");
 
   const [report, setReport] = useState(null);
+  
 
   const [history, setHistory] = useState(
     readHistory
@@ -590,6 +599,31 @@ export default function App() {
     return () => controller.current?.abort();
   }, []);
 
+
+  
+useEffect(() => {
+  let active = true;
+
+  fetch(`${API}/api/guides`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Library unavailable");
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (active && Array.isArray(data)) {
+        setGuideLibrary(data);
+      }
+    })
+    .catch(() => {});
+
+  return () => {
+    active = false;
+  };
+}, []);
+
+
   // ========================================
   // NAVIGATION
   // ========================================
@@ -612,92 +646,102 @@ export default function App() {
   // EXECUTE RESEARCH WORKFLOW
   // ========================================
 
-  async function run(event) {
-    event.preventDefault();
+      
+    async function run(event) {
+      event.preventDefault();
 
-    if (running.current) return;
+      if (running.current) return;
 
-    const name = provider.trim();
+      const name = provider.trim();
 
-    const researchQuestion =
-      mode === "guide"
-        ? GUIDE
-        : question.trim();
+      const researchQuestion =
+        mode === "guide"
+          ? GUIDE
+          : question.trim();
 
-    if (!name || !researchQuestion) return;
+      if (!name || !researchQuestion) return;
 
-    running.current = true;
+      running.current = true;
 
-    setBusy(true);
-    setError("");
-    setReport(null);
+      setBusy(true);
+      setError("");
+      setReport(null);
 
-    const abortController = new AbortController();
+      const abortController = new AbortController();
 
-    controller.current = abortController;
+      controller.current = abortController;
 
-    try {
-      const result = await request(
-        "/api/research",
-        {
-          method: "POST",
+      try {
+        const payload = await request(
+          "/api/integrations/research",
+          {
+            method: "POST",
 
-          headers: {
-            "Content-Type": "application/json",
-          },
+            headers: {
+              "Content-Type": "application/json",
+            },
 
-          body: JSON.stringify({
-            provider: name,
-            question: researchQuestion,
-            force_refresh: refresh,
-          }),
+            body: JSON.stringify({
+              provider: name,
+              question: researchQuestion,
+              force_refresh: refresh,
+              prefer_cache: true,
+            }),
 
-          signal: abortController.signal,
-        }
-      );
-
-      if (
-        !Array.isArray(result.claims) ||
-        typeof result.provider !== "string"
-      ) {
-        throw new Error(
-          "Unexpected report format."
+            signal: abortController.signal,
+          }
         );
-      }
 
-      setReport(result);
+        const enrichedReport = {
+          ...payload.report,
+          assessment: payload.assessment,
+          origin: payload.origin,
+          freshness: payload.freshness,
+          cache_hit: payload.cache_hit,
+          guide_metadata: payload.metadata,
+        };
 
-      setHistory((oldHistory) => {
-        const nextHistory = [
-          result,
-          ...oldHistory,
-        ].slice(0, 20);
-
-        try {
-          localStorage.setItem(
-            "apm-reports-v1",
-            JSON.stringify(nextHistory)
-          );
-        } catch {
-          // Research remains available in memory.
+        if (
+          !Array.isArray(enrichedReport.claims) ||
+          typeof enrichedReport.provider !== "string"
+        ) {
+          throw new Error("Invalid research response.");
         }
 
-        return nextHistory;
-      });
-    } catch (err) {
-      setError(
-        err.name === "AbortError"
-          ? "Request cancelled in browser. Backend processing may continue."
-          : err.message || "Research failed."
-      );
-    } finally {
-      running.current = false;
+        setReport(enrichedReport);
 
-      setBusy(false);
+        setHistory((oldHistory) => {
+          const nextHistory = [
+            enrichedReport,
+            ...oldHistory,
+          ].slice(0, 20);
 
-      controller.current = null;
+          try {
+            localStorage.setItem(
+              "apm-reports-v1",
+              JSON.stringify(nextHistory)
+            );
+          } catch {
+            // Research remains available in memory.
+          }
+
+          return nextHistory;
+        });
+
+      } catch (err) {
+        setError(
+          err.name === "AbortError"
+            ? "Request cancelled in browser. Backend processing may continue."
+            : err.message || "Research failed."
+        );
+
+      } finally {
+        running.current = false;
+        setBusy(false);
+        controller.current = null;
+      }
     }
-  }
+
 
   // ========================================
   // PROVIDER SEARCH
@@ -917,11 +961,23 @@ export default function App() {
                       <BookOpen size={23} />
                     </div>
 
-                    <small>{item.category}</small>
+                    
+                        <small>{item.category}</small>
 
-                    <h3>{item.name}</h3>
+                        <h3>{item.name}</h3>
 
-                    <p>{item.description}</p>
+                        {guideLibrary.some(
+                          (guide) =>
+                            guide.name === item.name &&
+                            guide.guide_available
+                        ) && (
+                          <span className="assessment-origin">
+                            Prebuilt guide available
+                          </span>
+                        )}
+
+                        <p>{item.description}</p>
+
 
                     <Link
                       url={item.documentation_url}

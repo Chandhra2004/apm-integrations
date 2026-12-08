@@ -1,0 +1,154 @@
+{
+  "dataset_version": "1.0",
+  "generated_at": "2026-12-08T03:24:33.527890+00:00",
+  "summary": {
+    "total_cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "execution_errors": 0,
+    "automated_pass_rate": 100.0,
+    "evaluation_method": "Deterministic reference matching and citation validation",
+    "limitations": [
+      "Keyword matching cannot establish semantic accuracy.",
+      "Valid quotations may not support the full claim.",
+      "Manual review is required."
+    ]
+  },
+  "results": [
+    {
+      "id": "SLACK-001",
+      "provider": "slack",
+      "question": "What is the standard Slack OAuth authorization endpoint?",
+      "report_status": "partial",
+      "passed": true,
+      "answer_pass": true,
+      "citation_pass": true,
+      "expected_results": [
+        {
+          "expected": [
+            "https://slack.com/oauth/v2/authorize"
+          ],
+          "matched": true
+        }
+      ],
+      "forbidden_matches": [],
+      "citation_failures": [],
+      "supported_claim_count": 2,
+      "supported_answer": "The standard Slack OAuth authorization endpoint is https://slack.com/oauth/v2/authorize\nWhen an app has both bot and user scopes, the authorization endpoint includes both scope and user_scope parameters: https://slack.com/oauth/v2/authorize?scope=incoming-webhook&user_scope=search%3Aread&client_id=33336676.569200954261",
+      "reference_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "manual_review_required": true,
+      "report": {
+        "provider": "slack",
+        "question": "What is the standard Slack OAuth authorization endpoint?",
+        "status": "partial",
+        "difficulty": "Unknown",
+        "setup_estimate": "Not requested",
+        "approval_estimate": "Not requested",
+        "claims": [
+          {
+            "category": "oauth_flow",
+            "statement": "The standard Slack OAuth authorization endpoint is https://slack.com/oauth/v2/authorize",
+            "evidence": [
+              {
+                "source_id": "S3",
+                "quote": "Slack apps are installed with a v2 OAuth 2.0 flow."
+              },
+              {
+                "source_id": "S4",
+                "quote": "https://slack.com/oauth/v2/authorize?user_scope=search%3Aread&client_id=33336676.569200954261"
+              }
+            ],
+            "status": "SUPPORTED",
+            "reason": "The claim states the standard Slack OAuth authorization endpoint is https://slack.com/oauth/v2/authorize. Source S3 confirms Slack apps are installed with a v2 OAuth 2.0 flow. Source S4 provides the exact URL https://slack.com/oauth/v2/authorize?user_scope=search%3Aread&client_id=33336676.569200954261, confirming the base endpoint. Both sources align with the claim."
+          },
+          {
+            "category": "oauth_flow",
+            "statement": "Slack uses https://slack.com/oauth/v2_user/authorize for user-focused authorization with personal permissions",
+            "evidence": [
+              {
+                "source_id": "S1",
+                "quote": "v2_user authorization endpoint: https://slack.com/oauth/v2_user/authorize?client_id=YOUR_CLIENT_ID&scope=chat:write,channels:history"
+              }
+            ],
+            "status": "UNVERIFIED",
+            "reason": "The claim states Slack uses https://slack.com/oauth/v2_user/authorize for user-focused authorization. Source S1 quotes this exact endpoint, but the source_context clarifies it is a distinct flow focusing on the user's identity and personal permissions, not the standard user-focused authorization endpoint. The evidence does not confirm the claim as a standard or primary endpoint."
+          },
+          {
+            "category": "oauth_flow",
+            "statement": "When an app has both bot and user scopes, the authorization endpoint includes both scope and user_scope parameters: https://slack.com/oauth/v2/authorize?scope=incoming-webhook&user_scope=search%3Aread&client_id=33336676.569200954261",
+            "evidence": [
+              {
+                "source_id": "S4",
+                "quote": "https://slack.com/oauth/v2/authorize?scope=incoming-webhook&user_scope=search%3Aread&client_id=33336676.569200954261"
+              }
+            ],
+            "status": "SUPPORTED",
+            "reason": "The claim states when an app has both bot and user scopes, the authorization endpoint includes both scope and user_scope parameters with the specific example URL. Source S4 explicitly provides the quote https://slack.com/oauth/v2/authorize?scope=incoming-webhook&user_scope=search%3Aread&client_id=33336676.569200954261, which matches the claim exactly."
+          }
+        ],
+        "sources": [
+          {
+            "id": 18,
+            "provider": "slack",
+            "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "content": "v2_user authorization endpoint: https://slack.com/oauth/v2_user/authorize?client_id=YOUR_CLIENT_ID&scope=chat:write,channels:history Unlike the the standard v2/authorize endpoint, this flow focuses exclusively on the user's identity and personal permissions. After approval, Slack redirects back to your redirect_uri with a temporary code , just like the standard flow. Exchanging the code with oauth.v2.user.access ​ Once you have the temporary authorization code, you must exchange it using the oauth.v2.user.access API method. This method is compliant to the OAuth 2.0 RFC. Comparing oauth.v2.access and oauth.v2.user.access endpoints ​ The oauth.v2.access API method supports generating either a bot token or user token or both. The oauth.v2.user.access API method generates a user token by default following the standard OAuth spec and works out-of-the-box with MCP authorization flows. The oauth.v2.user.access endpoint should be used in scenarios where: You only need user tokens, not bot tokens You're building MCP integrations with desktop IDE clients like Cursor or Claude Code Use the oauth.v2.access API method unless your client cannot support passing scope and scope_user in the same",
+            "retrieved_at": "2026-12-07T12:45:37.743395+00:00",
+            "score": 0.7139,
+            "source_id": "S1"
+          },
+          {
+            "id": 21,
+            "provider": "slack",
+            "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "content": "retrieve the workspace's domain configuration. Compare the domain on your side against the workspace's domain to ensure the user is connecting with their corporate account rather than a personal one. This prevents a scenario where an employee authenticates with a personal account and inadvertently links corporate Slack data to an unmanaged instance outside their organization's control. Enterprise administrators expect that when they install your app on their workspace, employees will connect using corporate-managed accounts. Implementing this check at the end of your OAuth flow helps protect your enterprise customers' data and demonstrates that your integration meets the security expectations of organizations using Slack. More about tokens ​ Using tokens ​ The best way to communicate your access tokens — also known as bearer tokens — to Slack is by presenting them in a request's Authorization HTTP header where the full value, including \"Bearer\", is case-sensitive. This approach is required when using application/json with a write method. GET /api/conversations.list?limit=50 Authorization: Bearer",
+            "retrieved_at": "2026-12-07T12:45:37.744398+00:00",
+            "score": 0.6782,
+            "source_id": "S2"
+          },
+          {
+            "id": 1,
+            "provider": "slack",
+            "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "content": "Copy as markdown On this page Slack apps are installed with a v2 OAuth 2.0 flow. Your app can act with its own identity instead of acting on behalf of users, without requesting excessive permissions that could cause installations to be rejected. OAuth 2.0 refers to the 2.0 version of the OAuth spec , and this is our second version of OAuth 2.0. For the rest of this guide, we'll just refer to it as \"OAuth\". How it works: a high-level overview ​ OAuth allows a user in any Slack workspace to install your app. At the end of the OAuth flow, your app gains an access token. Your app's access token allows your app to open doors to the Slack platform. During the OAuth flow, you specify which scopes your app needs. Those scopes determine exactly which doors your app can open. Implementing an OAuth flow can feel hard because there are a lot of steps, but your app",
+            "retrieved_at": "2026-12-07T12:45:37.737399+00:00",
+            "score": 0.6516,
+            "source_id": "S3"
+          },
+          {
+            "id": 3,
+            "provider": "slack",
+            "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+            "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+            "content": "that shown above. If your app has a user scope, it might look like this instead: https://slack.com/oauth/v2/authorize?user_scope=search%3Aread&client_id=33336676.569200954261 If your app has both a bot and a user scope, it might look like this: https://slack.com/oauth/v2/authorize?scope=incoming-webhook&user_scope=search%3Aread&client_id=33336676.569200954261 Obtaining access tokens with OAuth ​ Your app obtains an access token in three steps: Requesting scopes . Waiting for a user to approve your requested scopes . Exchanging a temporary authorization code for an access token . Why is there a third exchanging step in OAuth at all? Why doesn't Slack send your app an access token directly after the user okays your app? The reason is two-factor authentication . You have to prove both that you have the right temporary authorization code, and that you have your app's client secret. 1. Request scopes ​ While developing your app, you'll determine a minimum list of scopes that your app requires to work. When a user installs your app in their workspace, you'll request those scopes.",
+            "retrieved_at": "2026-12-07T12:45:37.738399+00:00",
+            "score": 0.6504,
+            "source_id": "S4"
+          }
+        ],
+        "unconfirmed_candidates": [],
+        "unanswered_questions": [],
+        "errors": [],
+        "verification_summary": {
+          "total_claims": 3,
+          "supported": 2,
+          "partially_supported": 0,
+          "unverified": 1,
+          "contradicted": 0,
+          "support_rate": 66.7
+        },
+        "workflow_trace": [
+          "Found 45 indexed chunks for slack",
+          "Retrieved 4 evidence chunks in focused mode",
+          "Generated 3 claims",
+          "Evaluated 3 claims",
+          "Structured report assembled in focused mode"
+        ],
+        "generated_at": "2026-12-08T03:24:33.524791+00:00",
+        "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+      }
+    }
+  ]
+}

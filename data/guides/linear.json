@@ -1,0 +1,1273 @@
+{
+  "metadata": {
+    "provider": "linear",
+    "display_name": "Linear",
+    "category": "Project Management",
+    "origin": "prebuilt",
+    "schema_version": "1.0",
+    "review_status": "machine_checked",
+    "generated_at": "2026-12-08T07:18:50.427509+00:00",
+    "last_reviewed_at": null,
+    "reviewed_by": null,
+    "source_count": 3,
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+  },
+  "report": {
+    "provider": "linear",
+    "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
+    "status": "partial",
+    "difficulty": "Unknown",
+    "setup_estimate": "Unknown — no supporting duration found.",
+    "approval_estimate": "Unknown — no supporting timeline found.",
+    "claims": [
+      {
+        "category": "oauth_flow",
+        "statement": "Linear OAuth 2.0 authorization requests require response_type=code, client_id, redirect_uri, and optional state parameter, with PKCE flow requiring code_challenge and code_challenge_method parameters.",
+        "evidence": [
+          {
+            "source_id": "S3",
+            "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The claim correctly identifies the required parameters for Linear OAuth 2.0 authorization requests. The evidence from S3 shows the base authorize URL includes response_type=code, client_id, redirect_uri, and state. It also explicitly states PKCE requires code_challenge and code_challenge_method parameters, with examples demonstrating their inclusion."
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "PKCE flow requires inclusion of code_challenge (required) and code_challenge_method (required, either plain or S256) as parameters in the /authorize request.",
+        "evidence": [
+          {
+            "source_id": "S3",
+            "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The claim accurately states PKCE flow requires code_challenge (required) and code_challenge_method (required, either plain or S256). The evidence from S3 provides the parameter names, requirement status, and valid values (plain or S256), along with a direct example URL containing both parameters."
+      },
+      {
+        "category": "permissions",
+        "statement": "The scope parameter in Linear OAuth authorization supports comma-separated values such as 'read,write' and includes specific permission scopes like 'issues:create', 'comments:create', and 'timeSchedule:write'.",
+        "evidence": [
+          {
+            "source_id": "S3",
+            "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read,comments:create HTTP/1.1"
+          }
+        ],
+        "status": "PARTIALLY_SUPPORTED",
+        "reason": "The claim states scope supports comma-separated values and lists specific permissions like 'issues:create', 'comments:create', and 'timeSchedule:write'. The evidence from S3 shows comma-separated scope values (e.g., 'read,write', 'read,comments:create') and includes 'comments:create' in examples. However, the evidence does not contain the specific scopes 'issues:create' or 'timeSchedule:write', so those material details are unsupported."
+      },
+      {
+        "category": "permissions",
+        "statement": "Linear OAuth scopes include actor-specific permissions such as 'customer:read', 'customer:write', 'initiative:read', 'initiative:write', and 'customView:read' which are app actor only.",
+        "evidence": [
+          {
+            "source_id": "S12",
+            "quote": "customer:read - App actor only. Allows reading customer data. customer:write - App actor only. Allows writing customer data. initiative:read - App actor only. Allows reading initiatives. initiative:write - App actor only. Allows writing initiatives. customView:read - App actor only. Allows reading workspace-wide shared views, not team, project, or initiative views."
+          }
+        ],
+        "status": "PARTIALLY_SUPPORTED",
+        "reason": "The claim lists scopes customer:read, customer:write, initiative:read, initiative:write, and customView:read as actor-only. The evidence quotes these exact scopes with 'App actor only' labels, but the surrounding context includes many other scopes (issues:create, comments:create, timeSchedule:write, admin, oauth:create, app:mentionable, app:assignable) that are not actor-only, and the claim does not specify that these five are the only actor-only scopes or exclude the others. Material detail missing: scope exclusivity and relationship to other scopes."
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "OAuth authorization code must be exchanged for an access token via POST request to https://api.linear.app/oauth/token with parameters code, redirect_uri, client_id, client_secret, and grant_type=authorization_code.",
+        "evidence": [
+          {
+            "source_id": "S2",
+            "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The evidence explicitly quotes the POST request to https://api.linear.app/oauth/token with the required parameters code, redirect_uri, client_id, client_secret, and grant_type=authorization_code, and describes them as URL-encoded form parameters. The exact endpoint URL, parameter names, and requirement that Content-Type must be application/x-www-form-urlencoded are all present in the quoted text."
+      },
+      {
+        "category": "security",
+        "statement": "PKCE flow requires a code_verifier parameter at the /token endpoint, which is the code verifier for the PKCE request that was originally generated before the authorization request.",
+        "evidence": [
+          {
+            "source_id": "S5",
+            "quote": "code_verifier (required) The code verifier for the PKCE request that you originally generated before the authorization request grant_type=authorization_code (required)"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The evidence explicitly quotes that PKCE flow requires the code_verifier parameter at the /token endpoint, defined as 'The code verifier for the PKCE request that you originally generated before the authorization request'. The exact parameter name code_verifier and its required status are present. The surrounding context confirms this is for the /token endpoint in the PKCE flow."
+      },
+      {
+        "category": "approval",
+        "statement": "Once the user approves the Linear application, they are redirected back to the specified redirect URI with the OAuth authorization code in the URL parameters, and any state parameter specified must match the value from step 2 or the request should not be trusted.",
+        "evidence": [
+          {
+            "source_id": "S2",
+            "quote": "Once the user approves your application they will be redirected back to your application, with the OAuth authorization code in the URL params. Any state parameter you specified in step 2 will also be returned in the URL params and must match the value specified in step 2. If the values do not match, the request should not be trusted."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The claim accurately reflects the OAuth 2.0 flow described in the source: after user approval, the user is redirected to the specified redirect URI with the authorization code and state parameter in URL params. The source explicitly states that the state parameter from step 2 must match or the request should not be trusted. Exact parameters (code, state) and conditions (matching values) are present in the evidence."
+      },
+      {
+        "category": "limitations",
+        "statement": "OAuth apps created prior to December 1, 2023 return scope as an array of strings in the token response instead of a space-delimited string, and refresh tokens expire 30 days after issuance with a new 30-day refresh-token lifetime on each refresh.",
+        "evidence": [
+          {
+            "source_id": "S5",
+            "quote": "Note: OAuth apps created prior to Dec 1, 2023 will instead return scope as an array of strings in the token response. Refresh an access token Each refresh token expires 30 days after issuance. A successful refresh returns a new access token and refresh token, with a new 30-day refresh-token lifetime."
+          }
+        ],
+        "status": "UNVERIFIED",
+        "reason": "Quotation not found in retrieved evidence."
+      },
+      {
+        "category": "app_registration",
+        "statement": "Linear OAuth application registration requires a client ID and client secret for authentication.",
+        "evidence": [
+          {
+            "source_id": "S7",
+            "quote": "client_id (optional if you’re using HTTP basic authentication) Application’s client ID client_secret (optional if you’re using HTTP basic authentication) Application’s client secret"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The claim is supported. The quoted text explicitly states that client_id and client_secret are optional if using HTTP basic authentication, and provides the Base64-encoded header method as an alternative."
+      },
+      {
+        "category": "app_registration",
+        "statement": "Linear OAuth application registration enables HTTP basic authentication using a Base64-encoded client_id:client_secret string as an authorization header.",
+        "evidence": [
+          {
+            "source_id": "S7",
+            "quote": "Use HTTP basic authentication by passing a Base64-encoded client_id:client_secret string as an authorization header: Authorization: Basic <base64(client_id:client_secret)>"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The claim is supported. The quoted text explicitly describes the HTTP basic authentication method using a Base64-encoded client_id:client_secret string as an authorization header."
+      },
+      {
+        "category": "permissions",
+        "statement": "The Linear OAuth API requires a comma-separated list of scopes as a required parameter when requesting a client_credentials token.",
+        "evidence": [
+          {
+            "source_id": "S7",
+            "quote": "scope (required) Comma-separated list of scopes client_id (optional if you’re using HTTP basic authentication)"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quote explicitly states 'scope (required) Comma-separated list of scopes' and the context confirms client_credentials token request format with scope as a required parameter."
+      },
+      {
+        "category": "permissions",
+        "statement": "The Linear OAuth authorize endpoint requires a scope parameter that is a comma-separated list of scopes, with 'read' being the default scope that will always be present.",
+        "evidence": [
+          {
+            "source_id": "S13",
+            "quote": "scope (required) Comma separated list of scopes: read - (Default) Read access for the user’s account. This scope will always be present."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quote explicitly states 'scope (required) Comma separated list of scopes: read - (Default) Read access for the user’s account. This scope will always be present.' and the context confirms the authorize endpoint scope parameter requirement."
+      }
+    ],
+    "sources": [
+      {
+        "id": 2812,
+        "provider": "linear",
+        "title": "Linear Developers",
+        "source_url": "https://linear.app/developers",
+        "content": "Getting Started GraphQL API Learn how to use the GraphQL API to query and mutate your data Authentication Use OAuth 2.0 or personal API keys to authenticate your requests to the Linear API Agents How to best integrate an AI agent into Linear TypeScript SDK Install the Linear SDK to use strongly typed models and operations Guides Upload a file Learn how to reference a file in markdown content, or upload with the API Create issues via URL Open issue creation with pre-filled fields from a URL CLI importer Import data from other services into Linear Resources Changelog Stay up to date with the latest changes to Linear and the API Brand Guidelines Resources and assets for presenting the Linear brand Agent Interaction Guidelines Principles and practices for designing agent interactions",
+        "retrieved_at": "2026-12-08T07:18:23.408513+00:00",
+        "score": 0.1734,
+        "ranking_score": 0.1974,
+        "source_id": "S1"
+      },
+      {
+        "id": 2799,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "a read-only customer integration using the app actor. Handle the redirect URLs you specified in the OAuth2 Application ⁠ Once the user approves your application they will be redirected back to your application, with the OAuth authorization code in the URL params. Any state parameter you specified in step 2 will also be returned in the URL params and must match the value specified in step 2. If the values do not match, the request should not be trusted. Example ⁠ GET https://example.com/oauth/callback?code=9a5190f637d8b1ad0ca92ab3ec4c0d033ad6c862&state=b1ad0ca92 HTTP/1.1 Exchange code for an access token ⁠ After receiving the code , you can exchange it for a Linear API access token: POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application’s client ID client_secret (required) Application’s client secret grant_type=authorization_code (required)",
+        "retrieved_at": "2026-12-08T07:18:22.033403+00:00",
+        "score": 0.263,
+        "ranking_score": 0.383,
+        "source_id": "S2"
+      },
+      {
+        "id": 2798,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "created as the user who authorized the application. This option should be used if you want each user to do their own authentication app - Resources are created as the application. Use this for agents and service accounts. PKCE ⁠ Linear supports the PKCE flow . To use this flow, you’ll need to include two additional parameters as part of your /authorize request: Name Description code_challenge (required) Code challenge you generated code_challenge_method (required) Either plain or S256 , depending on whether the challenge is the plain verifier string or the SHA256 hash of the string Example ⁠ GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1 GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write HTTP/1.1 GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1 GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read,comments:create HTTP/1.1 GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&actor=app&scope=read,customer:read HTTP/1.1 The last two examples show a comment-only integration (read access plus comment creation, without general write access) and a read-only customer integration using the app actor. Handle the redirect URLs you specified in the OAuth2 Application ⁠ Once the user approves your application they will be redirected back",
+        "retrieved_at": "2026-12-08T07:18:22.032403+00:00",
+        "score": 0.4825,
+        "ranking_score": 0.5785,
+        "source_id": "S3"
+      },
+      {
+        "id": 2809,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "first toggle on client credentials tokens for your OAuth2 app when creating or editing the app in Linear The token generated using this grant type will be an app actor token that has access to all public teams in the workspace and is valid for 30 days. You can learn more about app actor tokens here . The app user’s team access can be modified through the app details page for your app at any point after the token is generated. Since there is no refresh token paired with this access token, your server is expected to fetch a new token if it receives a 401 error when making a request with the previous token. Multiple client-credentials tokens can coexist when they request the same scopes. Keep scope sets consistent across processes. Scope changes, switching grants, and asynchronous cleanup can invalidate existing credentials. See when credentials become invalid for workspace scope, renewal, and recovery guidance. For increased security, we will",
+        "retrieved_at": "2026-12-08T07:18:22.036402+00:00",
+        "score": 0.4561,
+        "ranking_score": 0.5521,
+        "source_id": "S4"
+      },
+      {
+        "id": 2800,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application’s client ID client_secret (required) Application’s client secret grant_type=authorization_code (required) PKCE ⁠ If you are using the PKCE flow, the parameters required by the /token endpoint are different: Name Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application’s client ID client_secret (optional) Application’s client secret code_verifier (required) The code verifier for the PKCE request that you originally generated before the authorization request grant_type=authorization_code (required) Response ⁠ After a successful request, a valid access token and refresh token will be returned in the response. The access token is valid for 24 hours and will need to be refreshed when it expires. Example response: { \"access_token\": \"00a21d8b0c4e2375114e49c067dfb81eb0d2076f48354714cd5df984d87b67cc\", \"token_type\": \"Bearer\", \"expires_in\": 86399, \"scope\": \"read write\", \"refresh_token\": \"sz0c8ffy95zj2ff6bh1hiausauw3dbfsu4gly1z4p49b5odqv8l7owunb654vg1f\", } Note: OAuth apps created prior to Dec 1, 2023 will",
+        "retrieved_at": "2026-12-08T07:18:22.033403+00:00",
+        "score": 0.7109,
+        "ranking_score": 0.8309,
+        "source_id": "S5"
+      },
+      {
+        "id": 2803,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "refresh_token (required) Refresh token from the previous step grant_type=refresh_token (required) client_id (optional if you’re using HTTP basic authentication) Application’s client ID client_secret (optional if you’re using HTTP basic authentication or refreshing a token generated using PKCE) Application’s client secret Response ⁠ After a successful request, a new valid access token and a new refresh token will be returned in the response: { \"access_token\": \"fxra4u0msw3bagb9rdn2i641bs52m9zo8ksoxljouygcu31nh8s2jf8fygbepy16\", \"token_type\": \"Bearer\", \"expires_in\": 86399, \"scope\": \"read write\", \"refresh_token\": \"qjmj51q8f8fnwe188702jarfqxwhdy6r5ivqy4yjuhw2crubm5e7nyu84un3marx\", } Make an API request ⁠ Once you have obtained a valid access token, you can make a request to Linear’s GraphQL API. You can initialize the Linear Client with the access token: const client = new LinearClient({ accessToken: response.access_token }) const me = await client.viewer Or pass the token as an authorization header: Authorization: Bearer <ACCESS_TOKEN> curl https://api.linear.app/graphql \\ -X POST \\ -H \"Content-Type: application/json\" \\ -H 'Authorization: Bearer <ACCESS_TOKEN>' \\ --data '{ \"query\": \"{ viewer { id name } }\" }' \\ When credentials become",
+        "retrieved_at": "2026-12-08T07:18:22.034402+00:00",
+        "score": 0.6598,
+        "ranking_score": 0.7798,
+        "source_id": "S6"
+      },
+      {
+        "id": 2810,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "across processes. Scope changes, switching grants, and asynchronous cleanup can invalidate existing credentials. See when credentials become invalid for workspace scope, renewal, and recovery guidance. For increased security, we will also invalidate your app’s client credentials tokens if its client secret is rotated. Request ⁠ For authorization, you have two options: Use HTTP basic authentication by passing a Base64-encoded client_id:client_secret string as an authorization header: Authorization: Basic <base64(client_id:client_secret)> Pass client_id and client_secret as parameters POST https://api.linear.app/oauth/token HTTP/1.1 Name Description grant_type=client_credentials (required) scope (required) Comma-separated list of scopes client_id (optional if you’re using HTTP basic authentication) Application’s client ID client_secret (optional if you’re using HTTP basic authentication) Application’s client secret Response ⁠ After a successful request, a new valid access token will be returned in the response: { \"access_token\": \"fxra4u0msw3bagb9rdn2i621bs52m9zo8ksoxljouygcu31nh8s2jf8fygbepy16\", \"token_type\": \"Bearer\", \"expires_in\": 2591999, \"scope\": \"read write\", } If your OAuth2 app does not have client credentials tokens enabled, you will receive an error response: { \"error\":\"Error\", \"error_description\":\"Client does not support",
+        "retrieved_at": "2026-12-08T07:18:22.037402+00:00",
+        "score": 0.5784,
+        "ranking_score": 0.6984,
+        "source_id": "S7"
+      },
+      {
+        "id": 2805,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "its current access and refresh credentials. Follow the installation update flow and update every process that shares the credentials. Client-credentials scope changes. Requesting different scopes replaces existing app-actor credentials for that app in that workspace, not across all workspaces. Keep scope sets consistent across processes. See client credentials tokens . Switching grants. A client-credentials request replaces an existing authorization-code app installation. To switch back to an authorization-code installation, revoke the existing authorization first. Secret rotation. Rotating the client secret revokes client-credentials tokens, but does not revoke authorization-code access and refresh token pairs. Refresh requests that require a secret must use the current secret. See rotating your client secret . Token cleanup. The 1,000-token limit is enforced through asynchronous cleanup, not a strict issuance ceiling. Cleanup retains the most recently used unexpired client-credentials tokens per app and workspace; unused tokens fall back to creation time. Request new credentials if cleanup invalidates a token. App deletion. Deleting the OAuth app revokes its",
+        "retrieved_at": "2026-12-08T07:18:22.035402+00:00",
+        "score": 0.4949,
+        "ranking_score": 0.6149,
+        "source_id": "S8"
+      },
+      {
+        "id": 2801,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "be refreshed when it expires. Example response: { \"access_token\": \"00a21d8b0c4e2375114e49c067dfb81eb0d2076f48354714cd5df984d87b67cc\", \"token_type\": \"Bearer\", \"expires_in\": 86399, \"scope\": \"read write\", \"refresh_token\": \"sz0c8ffy95zj2ff6bh1hiausauw3dbfsu4gly1z4p49b5odqv8l7owunb654vg1f\", } Note: OAuth apps created prior to Dec 1, 2023 will instead return scope as an array of strings in the token response. Refresh an access token ⁠ Each refresh token expires 30 days after issuance. A successful refresh returns a new access token and refresh token, with a new 30-day refresh-token lifetime. API requests do not extend either lifetime. Refresh before the access token expires to avoid interrupted requests. An expired access token can still be renewed while its refresh token remains valid. Save the returned credentials together and coordinate refreshes across processes sharing an authorization. If the current refresh token expires or is revoked, complete authorization again. For authorization, you have two options: Use HTTP basic authentication by passing a Base64-encoded client_id:client_secret string as an authorization header: Authorization: Basic <base64(client_id:client_secret)> Pass client_id and client_secret as parameters If your access",
+        "retrieved_at": "2026-12-08T07:18:22.034402+00:00",
+        "score": 0.7936,
+        "ranking_score": 0.9136,
+        "source_id": "S9"
+      },
+      {
+        "id": 2797,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "App actor only. Allows reading workspace-wide shared views, not team, project, or initiative views. app:mentionable - App actor only. Allows users to mention the app. app:assignable - App actor only. Allows users to delegate issues to the app. It does not enable ordinary issue assignment. See App authentication for agent-specific scopes such as app:assignable or app:mentionable . state (optional, recommended ) Prevents CSRF attacks and should always be supplied. Read more about it here . prompt=consent (optional) The consent screen is displayed every time, even if all scopes were previously granted. This can be useful if you want to give users the opportunity to connect multiple workspaces. actor Selects the identity the application acts as. The actor is not a permission; request permissions using scope: user - (Default) Resources are created as the user who authorized the application. This option should be used if you want each user to do their own authentication app - Resources are created as the",
+        "retrieved_at": "2026-12-08T07:18:22.032403+00:00",
+        "score": 0.5098,
+        "ranking_score": 0.5818,
+        "source_id": "S10"
+      },
+      {
+        "id": 355,
+        "provider": "linear",
+        "title": "OAuth actor authorization – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-actor-authorization",
+        "content": "by the app. Token renewal ⁠ Using actor=app changes the identity that performs actions, not how tokens are renewed. Authorization-code grants: Use the refresh token to obtain a new access and refresh token pair. Client-credentials grants: No refresh token is issued. Request a new access token shortly before the current one expires. See token lifetimes and renewal . Changing an installation’s scopes ⁠ For authorization-code installations , repeat the authorization flow with update_scopes_on_existing_token=true . Request the complete scope set: all existing scopes plus any scopes being added. The update is subject to permission and team-access checks. Exchanging the resulting authorization code replaces the installation’s access and refresh tokens, even if the scopes have not changed. Save the new pair and update every process that shares the installation’s credentials. To remove scopes, revoke the existing authorization and authorize again with the reduced scope set. Repeating the ordinary installation flow without update_scopes_on_existing_token=true does not update an existing installation. For client credentials ,",
+        "retrieved_at": "2026-12-08T03:51:43.564643+00:00",
+        "score": 0.3974,
+        "ranking_score": 0.5174,
+        "source_id": "S11"
+      },
+      {
+        "id": 2796,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "account. This scope will always be present. write - Write access for the user’s account. If your application only needs to create comments, use a more targeted scope issues:create - Allows creating and updating issues, creating their attachments, subscribing and unsubscribing from issues, and uploading files and images. comments:create - Allows creating new issue comments and uploading files and images. Does not allow editing comments. timeSchedule:write - Allows creating and modifying time schedules admin - User actor only. Grants access to admin-level endpoints. Request it only when needed. oauth:create - Allows creating OAuth applications. customer:read - App actor only. Allows reading customer data. customer:write - App actor only. Allows writing customer data. initiative:read - App actor only. Allows reading initiatives. initiative:write - App actor only. Allows writing initiatives. customView:read - App actor only. Allows reading workspace-wide shared views, not team, project, or initiative views. app:mentionable - App actor only. Allows users to mention the app. app:assignable - App actor only.",
+        "retrieved_at": "2026-12-08T07:18:22.032403+00:00",
+        "score": 0.1333,
+        "ranking_score": 0.1813,
+        "source_id": "S12"
+      },
+      {
+        "id": 2795,
+        "provider": "linear",
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+        "content": "Request a new access token. No refresh token is issued. Use expires_in from the token response to track when the access token expires. Tokens can also be revoked or replaced before they expire, so handle authentication failures even when the expected expiration time has not passed. Create an OAuth2 application ⁠ Create a new OAuth2 Application and configure the redirect callback URLs to your application. Redirect user access requests to Linear ⁠ When authorizing a user to the Linear API, redirect to an authorization URL with correct parameters and scopes: GET https://linear.app/oauth/authorize HTTP/1.1 Name Description client_id (required) Client ID provided when you create the OAuth2 Application redirect_uri (required) Redirect URI response_type=code (required) Expected response type scope (required) Comma separated list of scopes: read - (Default) Read access for the user’s account. This scope will always be present. write - Write access for the user’s account. If your application only needs to create comments, use a more targeted scope issues:create -",
+        "retrieved_at": "2026-12-08T07:18:22.031405+00:00",
+        "score": 0.5598,
+        "ranking_score": 0.6455,
+        "category_relevance": 0.2857142857142857,
+        "source_id": "S13"
+      }
+    ],
+    "unconfirmed_candidates": [],
+    "unanswered_questions": [
+      "What is the complete process for switching between authorization-code and client-credentials grants for existing installations?",
+      "How does the 1,000-token limit enforcement work across multiple workspaces and processes?",
+      "What are the specific team-access checks performed during scope updates for authorization-code installations?",
+      "Can client credentials tokens be used for both public and private team access, and how is team access modified after token generation?",
+      "Provider-specific setup duration is unknown.",
+      "Provider-specific approval duration is unknown.",
+      "App registration requirements need further confirmation.",
+      "Required permissions and scopes need further confirmation.",
+      "Agent capabilities need further confirmation.",
+      "Human intervention requirements need further confirmation."
+    ],
+    "errors": [],
+    "verification_summary": {
+      "total_claims": 12,
+      "supported": 9,
+      "partially_supported": 2,
+      "unverified": 1,
+      "contradicted": 0,
+      "support_rate": 75.0,
+      "supported_claims": 9,
+      "partially_supported_claims": 2,
+      "unverified_claims": 1,
+      "contradicted_claims": 0
+    },
+    "workflow_trace": [
+      "Found 48 indexed chunks for linear",
+      "Retrieved 12 evidence chunks in full_guide mode",
+      "Generated 8 claims",
+      "Evaluated 8 claims",
+      "Structured report assembled in full_guide mode",
+      "recovery:app_registration:2_supported_claims_added",
+      "recovery:permissions:0_supported_claims_added",
+      "recovery:permissions:2_supported_claims_added"
+    ],
+    "generated_at": "2026-12-08T07:18:50.427509+00:00",
+    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+  },
+  "assessment": {
+    "provider": "linear",
+    "difficulty": {
+      "level": "Unknown",
+      "score": null,
+      "maximum_score": 18,
+      "coverage": 66.7,
+      "confidence": "Unknown",
+      "rubric_version": "1.0",
+      "factors": [
+        {
+          "name": "Application registration",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "Registration information exists, but its complexity could not be classified reliably.",
+          "confidence": "Unknown",
+          "evidence": []
+        },
+        {
+          "name": "OAuth implementation",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Standard OAuth authorization or token exchange is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S2",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+            }
+          ]
+        },
+        {
+          "name": "Permission complexity",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Scope-based or permission-based access is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "scope (required) Comma-separated list of scopes client_id (optional if you’re using HTTP basic authentication)"
+            },
+            {
+              "source_id": "S13",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "scope (required) Comma separated list of scopes: read - (Default) Read access for the user’s account. This scope will always be present."
+            }
+          ]
+        },
+        {
+          "name": "Approval requirements",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "User authorization is documented. Other approval requirements may apply.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S2",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "Once the user approves your application they will be redirected back to your application, with the OAuth authorization code in the URL params. Any state parameter you specified in step 2 will also be returned in the URL params and must match the value specified in step 2. If the values do not match, the request should not be trusted."
+            }
+          ]
+        },
+        {
+          "name": "Token lifecycle and security",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Standard OAuth security mechanisms are documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+            }
+          ]
+        },
+        {
+          "name": "Human intervention",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "The required level of human intervention remains unclear.",
+          "confidence": "Unknown",
+          "evidence": []
+        }
+      ],
+      "explanation": "4 of 6 difficulty factors could be assessed. Missing factors prevent an overall classification."
+    },
+    "engineering_effort": {
+      "total_estimate": {
+        "minimum": 2.5,
+        "maximum": 6.0,
+        "unit": "hours",
+        "basis": "engineering_estimate",
+        "confidence": "Low",
+        "description": "Approximately 2.5–6 developer-hours for a reference OAuth integration. Excludes external approval waiting time.",
+        "assumptions": [
+          "One developer familiar with OAuth 2.0.",
+          "An existing backend application is available.",
+          "A provider account and test environment are available.",
+          "The target integration uses a supported OAuth flow.",
+          "The developer has permission to configure the application."
+        ],
+        "exclusions": [
+          "Provider application verification waiting time.",
+          "Marketplace review waiting time.",
+          "Administrator approval waiting time.",
+          "Legal and compliance reviews.",
+          "Production infrastructure provisioning.",
+          "Provider-specific API business logic.",
+          "Unexpected debugging or account restrictions."
+        ],
+        "evidence": [
+          {
+            "source_id": "S7",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "client_id (optional if you’re using HTTP basic authentication) Application’s client ID client_secret (optional if you’re using HTTP basic authentication) Application’s client secret"
+          },
+          {
+            "source_id": "S7",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "Use HTTP basic authentication by passing a Base64-encoded client_id:client_secret string as an authorization header: Authorization: Basic <base64(client_id:client_secret)>"
+          },
+          {
+            "source_id": "S3",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+          },
+          {
+            "source_id": "S3",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+          },
+          {
+            "source_id": "S2",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+          },
+          {
+            "source_id": "S7",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "scope (required) Comma-separated list of scopes client_id (optional if you’re using HTTP basic authentication)"
+          },
+          {
+            "source_id": "S13",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "scope (required) Comma separated list of scopes: read - (Default) Read access for the user’s account. This scope will always be present."
+          },
+          {
+            "source_id": "S5",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "code_verifier (required) The code verifier for the PKCE request that you originally generated before the authorization request grant_type=authorization_code (required)"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "name": "Application registration",
+          "description": "Create or configure the application and obtain its client configuration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S7",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "client_id (optional if you’re using HTTP basic authentication) Application’s client ID client_secret (optional if you’re using HTTP basic authentication) Application’s client secret"
+              },
+              {
+                "source_id": "S7",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "Use HTTP basic authentication by passing a Base64-encoded client_id:client_secret string as an authorization header: Authorization: Basic <base64(client_id:client_secret)>"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "client_id (optional if you’re using HTTP basic authentication) Application’s client ID client_secret (optional if you’re using HTTP basic authentication) Application’s client secret"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "Use HTTP basic authentication by passing a Base64-encoded client_id:client_secret string as an authorization header: Authorization: Basic <base64(client_id:client_secret)>"
+            }
+          ]
+        },
+        {
+          "name": "Redirect URI configuration",
+          "description": "Configure and validate the callback URL for the selected OAuth flow.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S3",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+              },
+              {
+                "source_id": "S3",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+            }
+          ]
+        },
+        {
+          "name": "Scope and permission configuration",
+          "description": "Identify and configure the minimum permissions required by the integration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S7",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "scope (required) Comma-separated list of scopes client_id (optional if you’re using HTTP basic authentication)"
+              },
+              {
+                "source_id": "S13",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "scope (required) Comma separated list of scopes: read - (Default) Read access for the user’s account. This scope will always be present."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "scope (required) Comma-separated list of scopes client_id (optional if you’re using HTTP basic authentication)"
+            },
+            {
+              "source_id": "S13",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "scope (required) Comma separated list of scopes: read - (Default) Read access for the user’s account. This scope will always be present."
+            }
+          ]
+        },
+        {
+          "name": "OAuth authorization implementation",
+          "description": "Implement the authorization request, callback handling and token exchange for the selected flow.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.75,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S3",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+              },
+              {
+                "source_id": "S3",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+            }
+          ]
+        },
+        {
+          "name": "Token storage and security",
+          "description": "Implement appropriate token storage and applicable security controls.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.0,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S3",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+              },
+              {
+                "source_id": "S3",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+              },
+              {
+                "source_id": "S5",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "code_verifier (required) The code verifier for the PKCE request that you originally generated before the authorization request grant_type=authorization_code (required)"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+            },
+            {
+              "source_id": "S5",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "code_verifier (required) The code verifier for the PKCE request that you originally generated before the authorization request grant_type=authorization_code (required)"
+            }
+          ]
+        },
+        {
+          "name": "Integration testing",
+          "description": "Test authorization, token handling, permission failures and an authorized API request using a test account.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S3",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+              },
+              {
+                "source_id": "S3",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+              },
+              {
+                "source_id": "S2",
+                "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+                "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?client_id=client1&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Foauth%2Fcallback&response_type=code&scope=read,write&code_challenge=challenge&code_challenge_method=S256 HTTP/1.1"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+            }
+          ]
+        }
+      ],
+      "prerequisites": [
+        "Authorized provider account.",
+        "Existing backend application.",
+        "Access to application configuration.",
+        "A suitable test environment."
+      ],
+      "assumptions": [
+        "One developer familiar with OAuth 2.0.",
+        "An existing backend application is available.",
+        "A provider account and test environment are available.",
+        "The target integration uses a supported OAuth flow.",
+        "The developer has permission to configure the application."
+      ],
+      "exclusions": [
+        "Provider application verification waiting time.",
+        "Marketplace review waiting time.",
+        "Administrator approval waiting time.",
+        "Legal and compliance reviews.",
+        "Production infrastructure provisioning.",
+        "Provider-specific API business logic.",
+        "Unexpected debugging or account restrictions."
+      ],
+      "explanation": "The total is the sum of illustrative task-level engineering estimates. Documentation supports the existence of relevant integration mechanisms, not the numerical duration estimates. These estimates have not been calibrated against measured implementation times."
+    },
+    "approval": {
+      "user_consent": {
+        "name": "OAuth user consent",
+        "authority": "end_user",
+        "status": "required",
+        "description": "Once the user approves the Linear application, they are redirected back to the specified redirect URI with the OAuth authorization code in the URL parameters, and any state parameter specified must match the value from step 2 or the request should not be trusted.",
+        "applies_when": "Applies to the scenario described in the cited documentation. Confirm applicability to the intended integration.",
+        "required_actions": [
+          "Open the applicable authorization request.",
+          "Review the requested permissions.",
+          "Authorize access if appropriate."
+        ],
+        "required_materials": [],
+        "human_action_required": true,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [
+          {
+            "source_id": "S2",
+            "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+            "quote": "Once the user approves your application they will be redirected back to your application, with the OAuth authorization code in the URL params. Any state parameter you specified in step 2 will also be returned in the URL params and must match the value specified in step 2. If the values do not match, the request should not be trusted."
+          }
+        ],
+        "uncertainties": [
+          "No dependable approval duration has been established.",
+          "Requirement classification is based on deterministic text rules and requires scenario-specific review."
+        ]
+      },
+      "workspace_admin_approval": {
+        "name": "Workspace administrator approval",
+        "authority": "workspace_admin",
+        "status": "unknown",
+        "description": "Approval controlled by the workspace or team administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "organization_admin_approval": {
+        "name": "Organization administrator approval",
+        "authority": "organization_admin",
+        "status": "unknown",
+        "description": "Approval controlled by an organization, enterprise or tenant administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "provider_review": {
+        "name": "Provider application verification",
+        "authority": "provider",
+        "status": "unknown",
+        "description": "Application verification, security review or other approval performed by the provider. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "marketplace_review": {
+        "name": "Marketplace review",
+        "authority": "marketplace",
+        "status": "unknown",
+        "description": "Review associated with listing or distributing an application through a provider marketplace. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "overall_timeline": {
+        "minimum": null,
+        "maximum": null,
+        "unit": null,
+        "basis": "unknown",
+        "confidence": "Unknown",
+        "description": "Unknown — no dependable overall approval duration was established.",
+        "assumptions": [],
+        "exclusions": [],
+        "evidence": []
+      },
+      "summary": "Classified as required for documented scenarios: OAuth user consent. Requirements needing confirmation: Workspace administrator approval, Organization administrator approval, Provider application verification, Marketplace review.",
+      "uncertainties": [
+        "Approval requirements depend on the intended scopes, application type, account policies and distribution model.",
+        "User consent is not equivalent to provider application verification.",
+        "Marketplace listing review is not automatically required for every OAuth integration.",
+        "A documented processing duration does not guarantee approval.",
+        "Suggested actions are engineering guidance, not independently verified provider submission instructions.",
+        "No real application submission or approval process has been tested."
+      ]
+    },
+    "agent_access": {
+      "capabilities": [
+        {
+          "action": "Prepare application registration",
+          "automation": "partially_automatable",
+          "description": "An agent can potentially prepare registration instructions and configuration values. Actual app creation requires authorized access and a supported interface.",
+          "prerequisites": [
+            "Provider documentation.",
+            "Authorized developer account."
+          ],
+          "restrictions": [
+            "Do not assume an app registration API exists.",
+            "Do not bypass account verification or provider access restrictions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "client_id (optional if you’re using HTTP basic authentication) Application’s client ID client_secret (optional if you’re using HTTP basic authentication) Application’s client secret"
+            },
+            {
+              "source_id": "S7",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "Use HTTP basic authentication by passing a Base64-encoded client_id:client_secret string as an authorization header: Authorization: Basic <base64(client_id:client_secret)>"
+            }
+          ]
+        },
+        {
+          "action": "Recommend OAuth scopes",
+          "automation": "automatable",
+          "description": "An agent can map documented permissions to intended application features and recommend least-privilege scope configurations.",
+          "prerequisites": [
+            "Documented provider permissions.",
+            "A defined integration use case."
+          ],
+          "restrictions": [
+            "Recommendations require review.",
+            "The agent cannot grant itself additional permissions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S7",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "scope (required) Comma-separated list of scopes client_id (optional if you’re using HTTP basic authentication)"
+            },
+            {
+              "source_id": "S13",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "scope (required) Comma separated list of scopes: read - (Default) Read access for the user’s account. This scope will always be present."
+            }
+          ]
+        },
+        {
+          "action": "Prepare OAuth authorization request",
+          "automation": "automatable",
+          "description": "An agent can potentially construct an authorization request using documented endpoints and parameters.",
+          "prerequisites": [
+            "Valid client configuration.",
+            "Documented authorization endpoint.",
+            "Correct redirect URI.",
+            "Required security parameters."
+          ],
+          "restrictions": [
+            "The authorization request must respect the selected OAuth flow.",
+            "Constructing a request does not grant authorization."
+          ],
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "GET https://linear.app/oauth/authorize?response_type=code&client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URL&state=SECURE_RANDOM&scope=read HTTP/1.1"
+            },
+            {
+              "source_id": "S2",
+              "source_url": "https://linear.app/developers/oauth-2-0-authentication",
+              "quote": "POST https://api.linear.app/oauth/token HTTP/1.1 Pass parameters in body as URL-encoded form submission , where the Content-Type header must be application/x-www-form-urlencoded . Parameter Description code (required) Authorization code from the previous step redirect_uri (required) Same redirect URI which you used in the previous step client_id (required) Application's client ID client_secret (required) Application's client secret grant_type=authorization_code (required)"
+            }
+          ]
+        },
+        {
+          "action": "Grant interactive OAuth consent",
+          "automation": "unknown",
+          "description": "Where interactive consent applies, authorization must come from the appropriate user or authorized party.",
+          "prerequisites": [
+            "Authorized user.",
+            "Valid authorization request."
+          ],
+          "restrictions": [
+            "An agent must not approve consent on behalf of an unauthorized user.",
+            "Existing grants and non-interactive flows may behave differently."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Exchange authorization code",
+          "automation": "unknown",
+          "description": "An authorized backend can automate the token exchange when the provider documents an applicable code flow.",
+          "prerequisites": [
+            "Valid authorization code.",
+            "Required client authentication.",
+            "Applicable OAuth security parameters."
+          ],
+          "restrictions": [
+            "Never expose client secrets in frontend code or agent prompts.",
+            "Use the documented token endpoint."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Manage token refresh or rotation",
+          "automation": "unknown",
+          "description": "An authorized backend can implement documented refresh or rotation mechanisms where supported and enabled.",
+          "prerequisites": [
+            "Applicable token lifecycle mechanism.",
+            "Valid credentials.",
+            "Secure token storage."
+          ],
+          "restrictions": [
+            "Refresh behavior is provider-specific.",
+            "Do not assume tokens expire by default.",
+            "Do not assume refresh tokens are issued."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Obtain administrator approval",
+          "automation": "unknown",
+          "description": "An agent may prepare an approval request, but cannot independently grant administrator authorization.",
+          "prerequisites": [
+            "Applicable approval requirement.",
+            "Authorized administrator."
+          ],
+          "restrictions": [
+            "Administrator approval must not be bypassed.",
+            "Approval may depend on workspace or organization policy."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Prepare provider review submission",
+          "automation": "unknown",
+          "description": "An agent may assist with technical documentation and review preparation. Submission and approval depend on the applicable provider process.",
+          "prerequisites": [
+            "Documented review requirements.",
+            "Authorized application owner.",
+            "Applicable review materials."
+          ],
+          "restrictions": [
+            "Do not fabricate compliance claims.",
+            "Do not guarantee provider approval.",
+            "Do not treat marketplace listing as universally mandatory."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Execute authorized API operations",
+          "automation": "unknown",
+          "description": "An agent may execute documented API operations through an authorized integration runtime.",
+          "prerequisites": [
+            "Valid access token.",
+            "Required permissions.",
+            "Documented API operation.",
+            "An implemented execution tool."
+          ],
+          "restrictions": [
+            "Only perform authorized operations.",
+            "Respect rate limits and provider policy.",
+            "OAuth access does not imply access to every provider API.",
+            "APM research tools do not themselves execute provider business operations."
+          ],
+          "evidence": []
+        }
+      ],
+      "human_actions": [
+        "Ensure an authorized account owner can create or configure the application."
+      ],
+      "limitations": [
+        "Automation classifications describe potential engineering capabilities, not tools already implemented by APM.",
+        "An AI agent must not bypass OAuth consent or administrator approval.",
+        "Credentials and tokens must be handled through an authorized secure runtime.",
+        "Provider access is limited by granted permissions and applicable policies.",
+        "No real OAuth installation or provider approval has been tested."
+      ],
+      "summary": "3 of 9 capability areas have relevant supporting documentation. Automation classifications are engineering judgments and have not been validated through real provider execution."
+    },
+    "limitations": [
+      "Difficulty scoring uses an evidence-based heuristic.",
+      "Engineering estimates are planning assumptions.",
+      "External approval waiting time is excluded from engineering effort.",
+      "Unknown requirements must not be interpreted as unnecessary.",
+      "Documentation research does not prove successful OAuth installation.",
+      "Machine verification is not independent human verification."
+    ],
+    "generated_at": "2026-12-08T07:19:17.743262+00:00"
+  }
+}
