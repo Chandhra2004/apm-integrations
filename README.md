@@ -66,4 +66,5 @@ docker run --rm -p 127.0.0.1:8000:8000 -v apm-data:/var/lib/apm -e ENABLE_LIVE_R
 
 For a hosted version, use a single replica, HTTPS, a writable persistent path for `APM_DATABASE_PATH`, and `/api/health` for health checks. Configure `NVIDIA_API_KEY` only on the backend. For a split deployment, set `VITE_API_URL` when building the frontend and match its public origin in `APM_CORS_ORIGINS` on the backend. Keep administrative endpoints closed and enable session research only for the deployment where you intend to demonstrate it.
 
-[Source repository](https://github.com/Chandhra2004/apm-integrations). The hosted demo and a live external model run are pending. Credentialed provider registration and actual approvals were outside the verification performed.
+[Source repository](https://github.com/Chandhra2004/apm-integrations). The hosted demo and a live external model run pending. Credentialed provider registration and actual approvals were outside the verification performed.
+

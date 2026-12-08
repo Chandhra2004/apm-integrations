@@ -1,8 +1,8 @@
 # APM Integrations OAuth Agent
 
-## Status as of 2026-12-08
+## Status as of 2026-12-08 Assigment
 
-All eight prebuilt guides were migrated in the existing repository. Dropbox was applied first and passed the cache and provenance checks before the rest of the rollout. The original guide generation dates, claim wording, and claim statuses were preserved.
+All eight Prebuilt guides were migrated in the existing repository. Dropbox was applied first and passed the cache and provenance checks before the rest of the rollout. The original guide generation dates, claim wording, and claim statuses were preserved.
 
 | Provider | Publication status | Evidence excerpts | Obsolete quotations removed from claims without supported status |
 | --- | --- | ---: | ---: |
