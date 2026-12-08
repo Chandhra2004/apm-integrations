@@ -1,0 +1,1164 @@
+{
+  "metadata": {
+    "provider": "dropbox",
+    "display_name": "Dropbox",
+    "category": "File Storage",
+    "origin": "prebuilt",
+    "schema_version": "1.0",
+    "review_status": "machine_checked",
+    "generated_at": "2026-12-08T08:12:56.390713+00:00",
+    "last_reviewed_at": null,
+    "reviewed_by": null,
+    "source_count": 4,
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+  },
+  "report": {
+    "provider": "dropbox",
+    "question": "Generate a complete OAuth integration guide for an AI agent builder, including setup requirements, permissions, approval, effort and limitations.",
+    "status": "partial",
+    "difficulty": "Unknown",
+    "setup_estimate": "Unknown — no supporting duration found.",
+    "approval_estimate": "Unknown — no supporting timeline found.",
+    "claims": [
+      {
+        "category": "oauth_flow",
+        "statement": "The recommended OAuth 2.0 authorization flow for server-side apps is the code flow, which returns an authorization code via the redirect_uri callback that must be converted into a bearer access token using the /oauth2/token call.",
+        "evidence": [
+          {
+            "source_id": "S1",
+            "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The code flow returns an authorization code via the redirect_uri callback and must be converted into a bearer access token using /oauth2/token. This is explicitly stated as the recommended flow for server-side apps."
+      },
+      {
+        "category": "oauth_flow",
+        "statement": "The PKCE flow is the recommended authorization flow for client-side apps such as mobile, desktop, or browser JavaScript apps, serving as a more secure alternative to the token (implicit) flow.",
+        "evidence": [
+          {
+            "source_id": "S1",
+            "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The PKCE flow is described as a more secure alternative to the token (implicit) flow and is the recommended flow for client-side apps (mobile, desktop, browser JavaScript). Exact terminology matches the claim."
+      },
+      {
+        "category": "permissions",
+        "statement": "During the OAuth flow, a user authorizes the app to have a specific level of access, which is determined by the scopes selected on the app's Permissions tab in the Developer Console.",
+        "evidence": [
+          {
+            "source_id": "S6",
+            "quote": "When creating a scoped app, developers need to select the level of content access. The selected scopes control an app's behaviors and actions while the access level controls the content and resources the app can act on. Selecting App folder will grant you scoped access only to your app's dedicated folder while selecting Full Dropbox will grant you scoped access to the user's entire Dropbox."
+          }
+        ],
+        "status": "PARTIALLY_SUPPORTED",
+        "reason": "The claim states that the level of access is determined by scopes selected on the app's Permissions tab. The evidence confirms that selected scopes control an app's behaviors and actions, and that access level controls content/resources. However, the evidence does not explicitly state that the level of access during the OAuth flow is determined by scopes selected on the Permissions tab; it describes the Permissions tab as where developers select scopes, but the mapping from developer selection to user authorization flow determination is not directly quoted."
+      },
+      {
+        "category": "permissions",
+        "statement": "The permission type displayed on the app's settings can be either App folder or Full Dropbox for non-Business API apps, with Business API permissions described separately in the Access types section.",
+        "evidence": [
+          {
+            "source_id": "S4",
+            "quote": "Permission type Displays the level of access your app will have to any linked Dropbox account. For non-Business API apps this can be either App folder or Full Dropbox."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quoted text from S4 explicitly states that for non-Business API apps, the permission type can be either App folder or Full Dropbox, and that Business API permissions are described separately in the Access types section."
+      },
+      {
+        "category": "redirect_uri",
+        "statement": "The redirect_uri parameter must be the exact URI registered under OAuth 2 on the app's Settings tab in the Developer Console; even localhost URIs must be listed if used for testing, and all redirect URIs must be HTTPS except for localhost URIs.",
+        "evidence": [
+          {
+            "source_id": "S5",
+            "quote": "redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app's Settings tab in the Developer Console; even 'localhost' must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quoted text from S5 explicitly states that the redirect_uri must be the exact URI registered under OAuth 2 on the app's Settings tab, that even localhost must be listed if used for testing, and that all redirect URIs must be HTTPS except for localhost URIs."
+      },
+      {
+        "category": "approval",
+        "statement": "Before applying for production status, an app must adhere to developer branding guidelines and terms and conditions, and it will be rejected if it does not; an app icon must be added on the app's Branding tab before applying.",
+        "evidence": [
+          {
+            "source_id": "S9",
+            "quote": "Before applying for production, make sure your app adheres to the developer branding guidelines and terms and conditions. It will be rejected if it doesn't. Before you apply, add an app icon on your app's Branding tab."
+          }
+        ],
+        "status": "UNVERIFIED",
+        "reason": "The quoted text from S9 mentions branding guidelines, terms and conditions, and adding an app icon before applying for production, but does not explicitly state that the app will be rejected if these are not met, nor does it mention an app icon requirement on the Branding tab as a mandatory step before applying."
+      },
+      {
+        "category": "approval",
+        "statement": "Once an app has linked with at least 50 Dropbox users, the developer has two weeks to apply for and receive production status approval; if not applied within two weeks, the app's ability to link additional Dropbox users will be frozen.",
+        "evidence": [
+          {
+            "source_id": "S9",
+            "quote": "When you apply for production status, you'll be prompted to supply additional information such as how your app uses the API. Your request will then be submitted to us for review. While you may submit your request for production status anytime, it will not be reviewed until your app has linked with at least 50 Dropbox users, indicating that it will likely require production status. Once your app has linked 50 Dropbox users, you will have two weeks to apply for and receive production status approval, if you haven't already done so. If after two weeks you haven't applied for and received production approval, your app's ability to link additional Dropbox users will be frozen."
+          }
+        ],
+        "status": "UNVERIFIED",
+        "reason": "Quotation not found in retrieved evidence."
+      },
+      {
+        "category": "limitations",
+        "statement": "If the refresh_token_expiration_seconds parameter is omitted when using grant_type=authorization_code, the refresh token will be valid indefinitely until revoked.",
+        "evidence": [
+          {
+            "source_id": "S11",
+            "quote": "refresh_token_expiration_seconds Integer? Only allowed when grant_type=authorization_code. The unix timestamp, in seconds, that the returned refresh token is valid until. If this parameter is omitted, the refresh token will be valid indefinitely, until revoked."
+          }
+        ],
+        "status": "UNVERIFIED",
+        "reason": "Semantic verification failed: ValueError"
+      },
+      {
+        "category": "app_registration",
+        "statement": "The Developer Console displays an App key and App secret that uniquely identify the app and are used as part of the OAuth authorization flow.",
+        "evidence": [
+          {
+            "source_id": "S3",
+            "quote": "App key/App secret These are values that uniquely identify your app. When you implement OAuth app authorization, you’ll use these values as part of the authorization flow."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quote explicitly states that App key/App secret are values that uniquely identify the app and are used as part of the authorization flow."
+      },
+      {
+        "category": "app_registration",
+        "statement": "The Developer Console OAuth configuration area contains items to configure various portions of the OAuth authorization flow for the app.",
+        "evidence": [
+          {
+            "source_id": "S3",
+            "quote": "OAuth 2 This area contains items that allow you to configure various portions of the OAuth authorization flow for your app."
+          }
+        ],
+        "status": "SUPPORTED",
+        "reason": "The quote explicitly states that the OAuth 2 area contains items that allow configuring various portions of the OAuth authorization flow."
+      }
+    ],
+    "sources": [
+      {
+        "id": 2882,
+        "provider": "dropbox",
+        "title": "Authorization | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+        "content": "2.0 authorization flow. This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri . OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call . This is the recommended flow for apps that are running on a server. The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.] — The token or implicit grant",
+        "retrieved_at": "2026-12-08T08:12:27.862855+00:00",
+        "score": 0.6,
+        "ranking_score": 0.72,
+        "source_id": "S1"
+      },
+      {
+        "id": 2896,
+        "provider": "dropbox",
+        "title": "Authorization | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+        "content": "E > \\ -d client_id= < APP_KE Y > Example: PKCE refresh token request curl https://api.dropbox.com/oauth2/token \\ -d grant_type=refresh_token \\ -d refresh_token= < REFRESH_TOKE N > \\ -d client_id= < APP_KE Y > Parameters code String The code acquired by directing users to /oauth2/authorize?response_type=code . grant_type String The grant type, which must be authorization_code for completing a code flow or refresh_token for using a refresh token to get a new access token, or client_credentials for using client credentials to get an app auth token. App auth tokens can only be used to call endpoints that use App Authentication, not User or Team Authentication. refresh_token String? A unique, long-lived token that can be used to request new short-lived access tokens without direct interaction from a user in your app. client_id String? If credentials are passed in POST parameters, this parameter should be present and should be the app’s key (found in the Credentials section of your app’s Settings tab in the",
+        "retrieved_at": "2026-12-08T08:12:27.868855+00:00",
+        "score": 0.3934,
+        "ranking_score": 0.5134,
+        "source_id": "S2"
+      },
+      {
+        "id": 2922,
+        "provider": "dropbox",
+        "title": "Developer Console | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+        "content": "scopes in the OAuth Guide . App folder name If you’ve selected App folder access permissions for your app, this field will be present. By default this will be the same as your app name. You can use the Change button to modify the folder name that will be created for your app. Just be mindful that the new name respects all of the conditions put forth in the ‘Production Approval’ section of the DBX Platform developer guide and is not misleading or confusing to end users. App key/App secret These are values that uniquely identify your app. When you implement OAuth app authorization, you’ll use these values as part of the authorization flow. The app secret stays hidden until you click Reveal app secret . Reveal it only when you are ready to use it. OAuth 2 This area contains items that allow you to configure various portions of the OAuth authorization flow for your app. Redirect URIs .",
+        "retrieved_at": "2026-12-08T08:12:32.363939+00:00",
+        "score": 0.4874,
+        "ranking_score": 0.6074,
+        "source_id": "S3"
+      },
+      {
+        "id": 2921,
+        "provider": "dropbox",
+        "title": "Developer Console | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+        "content": "seamless transition from development to production status, please review the production approval section of the DBX Platform developer guide. Development users Initially, your new app will only be authorized for you. Clicking ‘Enable additional users’ will allow a limited number of additional users to link to you application for testing or internal use. You’ll need to apply for production to allow a larger audience to link your app. Permission type Displays the level of access your app will have to any linked Dropbox account. For non-Business API apps this can be either App folder or Full Dropbox. Business API permissions are described in the Access types section of the Business API reference documentation. Scoped apps have more granular control over what functionality they can access. You can more information on scopes in the OAuth Guide . App folder name If you’ve selected App folder access permissions for your app, this field will be present. By default this will be the",
+        "retrieved_at": "2026-12-08T08:12:32.362940+00:00",
+        "score": 0.205,
+        "ranking_score": 0.301,
+        "source_id": "S4"
+      },
+      {
+        "id": 2885,
+        "provider": "dropbox",
+        "title": "Authorization | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+        "content": "Auth URL for PKCE code flow https://www.dropbox.com/oauth2/authorize?client_id = <APP_KEY> & response_type = code & code_challenge =< CHALLENGE >& code_challenge_method =< METHOD > Parameters response_type String The grant type requested, either token or code . client_id String The app’s key, found in the Credentials section of your app’s Settings tab in the Developer Console . redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app’s Settings tab in the Developer Console ; even ‘localhost’ must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs. A redirect URI is required for the token flow, but optional for the code flow. If the redirect URI is omitted, the code will be presented directly to the user and they will be invited to enter the information in your app. scope String? This parameter allows your user to authorize a subset of",
+        "retrieved_at": "2026-12-08T08:12:27.863855+00:00",
+        "score": 0.5553,
+        "ranking_score": 0.6753,
+        "source_id": "S5"
+      },
+      {
+        "id": 2904,
+        "provider": "dropbox",
+        "title": "DBX Platform developer guide | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/developer-resources/developer-guide",
+        "content": "on your app’s Permissions tab in the Developer Console. Click Save changes in the page header when you are done. Saved permission changes do not affect existing access tokens. During the OAuth flow, a user authorizes the app to have that specific level of access. You can learn more about scopes in the OAuth Guide . If you’re migrating from a legacy app, we recommend reading Migrating App Permissions and Access Tokens . When creating a scoped app, developers need to select the level of content access. The selected scopes control an app’s behaviors and actions while the access level controls the content and resources the app can act on. Selecting App folder will grant you scoped access only to your app’s dedicated folder while selecting Full Dropbox will grant you scoped access to the user’s entire Dropbox. App folder A dedicated folder named after your app is created within the Apps folder of a user’s Dropbox. Your app gets",
+        "retrieved_at": "2026-12-08T08:12:30.088795+00:00",
+        "score": 0.6536,
+        "ranking_score": 0.7496,
+        "source_id": "S6"
+      },
+      {
+        "id": 2886,
+        "provider": "dropbox",
+        "title": "Authorization | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+        "content": "be presented directly to the user and they will be invited to enter the information in your app. scope String? This parameter allows your user to authorize a subset of the scopes selected on your app’s Permissions tab in the Developer Console . Multiple scopes are separated by a space. If this parameter is omitted, the authorization page will request all scopes selected on the Permissions tab. Read about scopes in the OAuth Guide . include_granted_scopes String? This parameter is optional. If set to user , Dropbox will return the currently requested scopes as well as all previously granted user scopes for the user. If set to team , Dropbox will return the currently requested scopes as well as all previously granted team scopes for the team. The request will fail if this parameter is provided but not set to user or team , or if it is set to user but the scope contains team scope, or if it",
+        "retrieved_at": "2026-12-08T08:12:27.864855+00:00",
+        "score": 0.6099,
+        "ranking_score": 0.7059,
+        "source_id": "S7"
+      },
+      {
+        "id": 2927,
+        "provider": "dropbox",
+        "title": "Developer Console | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+        "content": ". If your app has been approved for production status and you need to make a name change, you’ll need to request it through the developer contact page . Publisher The name of the company or individual distributing the app. Description A brief summary of the functionality of the app. App website The URL of app/publisher website. Privacy policy URL The URL of your app’s privacy policy. Analytics The Analytics tab is where developers can monitor the usage and growth of their app. Summary At this point we’ve created our first Dropbox app and explored the Developer Console to configure and monitor our app. The next step in building our app is to examine the API reference documentation and test some endpoints so we can start designing the functionality of the expense organizer app.",
+        "retrieved_at": "2026-12-08T08:12:32.365939+00:00",
+        "score": 0.4466,
+        "ranking_score": 0.4466,
+        "source_id": "S8"
+      },
+      {
+        "id": 2909,
+        "provider": "dropbox",
+        "title": "DBX Platform developer guide | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/developer-resources/developer-guide",
+        "content": "tab in the Developer Console . Before applying for production, make sure your app adheres to the developer branding guidelines and terms and conditions . It will be rejected if it doesn’t. Before you apply, add an app icon on your app’s Branding tab. When you apply for production status, you’ll be prompted to supply additional information such as how your app uses the API. Your request will then be submitted to us for review. While you may submit your request for production status anytime, it will not be reviewed until your app has linked with at least 50 Dropbox users , indicating that it will likely require production status. Once your app has linked 50 Dropbox users, you will have two weeks to apply for and receive production status approval, if you haven’t already done so. If after two weeks you haven’t applied for and received production approval, your app’s ability to link additional Dropbox users will be frozen",
+        "retrieved_at": "2026-12-08T08:12:30.090796+00:00",
+        "score": 0.4151,
+        "ranking_score": 0.4391,
+        "source_id": "S9"
+      },
+      {
+        "id": 2874,
+        "provider": "dropbox",
+        "title": "OAuth | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/oauth",
+        "content": "the API - meaning using the API when the end user is not actively interacting through your app - will not be able to prompt for re-authorization. These apps may instead use long-lived refresh tokens can be used to obtain new access tokens. When using refresh tokens, your call to the /oauth2/token endpoint with the grant_type of authorization_code will return a short-lived access token and a refresh token, which should be securely stored. Note : you’ll need to include token_access_type=offline as a parameter on your Authorization URL in order to return a refresh_token inside your access token payload. To update your access token, call the /oauth2/token endpoint - specifying your refresh_token as a parameter and using the grant_type of refresh_token . The endpoint will return a new short-lived access token and a timestamp indicating its expiration time. Working with refresh tokens is easier with an SDK. Helper methods accept the refresh token, and manage this update of the short-lived access",
+        "retrieved_at": "2026-12-08T08:12:23.642656+00:00",
+        "score": 0.7183,
+        "ranking_score": 0.8143,
+        "source_id": "S10"
+      },
+      {
+        "id": 2898,
+        "provider": "dropbox",
+        "title": "Authorization | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+        "content": "granted for the supplied refresh token. Multiple scopes are separated by a space. If this parameter is omitted, the returned access token will include all of the scopes originally granted for the supplied refresh token. refresh_token_expiration_seconds Integer? Only allowed when grant_type=authorization_code. The unix timestamp, in seconds, that the returned refresh token is valid until. If this parameter is omitted, the refresh token will be valid indefinitely, until revoked. Returns This endpoint returns a JSON-encoded dictionary including fields below: When input grant_type=authorization_code: access_token String The access token to be used to call the Dropbox API. This should always be treated as opaque with no guarantees as to the size or composition of this token. expires_in Integer The length of time in seconds that the access token will be valid for. token_type String Will always be bearer . scope String The permission set applied to the token. account_id String An API v2 account ID if this OAuth 2 flow is user-linked. team_id",
+        "retrieved_at": "2026-12-08T08:12:27.869855+00:00",
+        "score": 0.4637,
+        "ranking_score": 0.5837,
+        "source_id": "S11"
+      },
+      {
+        "id": 2864,
+        "provider": "dropbox",
+        "title": "OAuth | Dropbox API Documentation",
+        "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/oauth",
+        "content": "pre-existing content in the user’s account. Minimal Access Always ask for the least amount permissions required by your applications. Requesting more scope and content access than required may result in end users not accepting your OAuth request and could impact your app review process. When using API scopes, you may also ask for minimal permissions at authorization time - then re-authorize at later time if and when your application requires more permissions from the user. Different levels of scopes on a user's authorization page Remember, that pre-built components (the Chooser , Saver , and Embedder ) are authorized on dropbox.com. You don’t need to manage their access - but the components can be used in conjunction with apps making API calls. For example, you may discover that using these components for uploading, downloading, or previewing means that you don’t need to build functionality and request permission to do this in direct API endpoints. Implementing OAuth Setting up your app Before",
+        "retrieved_at": "2026-12-08T08:12:23.639656+00:00",
+        "score": 0.1788,
+        "ranking_score": 0.2748,
+        "source_id": "S12"
+      }
+    ],
+    "unconfirmed_candidates": [],
+    "unanswered_questions": [
+      "What is the exact process for requesting a name change after an app has been approved for production status?",
+      "How many distinct scope categories exist and what are their specific behavioral differences within the Dropbox OAuth system?",
+      "What are the specific content access differences between App folder and Full Dropbox access levels beyond the folder scope limitation?",
+      "Provider-specific setup duration is unknown.",
+      "Provider-specific approval duration is unknown.",
+      "Approval requirements need further confirmation.",
+      "App registration requirements need further confirmation.",
+      "Security requirements need further confirmation.",
+      "Agent capabilities need further confirmation.",
+      "Human intervention requirements need further confirmation."
+    ],
+    "errors": [],
+    "verification_summary": {
+      "total_claims": 10,
+      "supported": 6,
+      "partially_supported": 1,
+      "unverified": 3,
+      "contradicted": 0,
+      "support_rate": 60.0,
+      "supported_claims": 6,
+      "partially_supported_claims": 1,
+      "unverified_claims": 3,
+      "contradicted_claims": 0
+    },
+    "workflow_trace": [
+      "Found 73 indexed chunks for dropbox",
+      "Retrieved 12 evidence chunks in full_guide mode",
+      "Generated 8 claims",
+      "Evaluated 8 claims",
+      "Structured report assembled in full_guide mode",
+      "recovery:app_registration:2_supported_claims_added"
+    ],
+    "generated_at": "2026-12-08T08:12:56.390713+00:00",
+    "testing_status": "Documentation research only. No real OAuth installation or provider approval tested."
+  },
+  "assessment": {
+    "provider": "dropbox",
+    "difficulty": {
+      "level": "Unknown",
+      "score": null,
+      "maximum_score": 18,
+      "coverage": 50.0,
+      "confidence": "Unknown",
+      "rubric_version": "1.0",
+      "factors": [
+        {
+          "name": "Application registration",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "Registration information exists, but its complexity could not be classified reliably.",
+          "confidence": "Unknown",
+          "evidence": []
+        },
+        {
+          "name": "OAuth implementation",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Standard OAuth authorization or token exchange is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+            }
+          ]
+        },
+        {
+          "name": "Permission complexity",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Scope-based or permission-based access is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "Permission type Displays the level of access your app will have to any linked Dropbox account. For non-Business API apps this can be either App folder or Full Dropbox."
+            }
+          ]
+        },
+        {
+          "name": "Approval requirements",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "Approval requirements were not established.",
+          "confidence": "Unknown",
+          "evidence": []
+        },
+        {
+          "name": "Token lifecycle and security",
+          "score": null,
+          "maximum_score": 3,
+          "reason": "Security complexity could not be classified reliably.",
+          "confidence": "Unknown",
+          "evidence": []
+        },
+        {
+          "name": "Human intervention",
+          "score": 1,
+          "maximum_score": 3,
+          "reason": "Interactive setup or authorization is documented.",
+          "confidence": "Low",
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "App key/App secret These are values that uniquely identify your app. When you implement OAuth app authorization, you’ll use these values as part of the authorization flow."
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "OAuth 2 This area contains items that allow you to configure various portions of the OAuth authorization flow for your app."
+            }
+          ]
+        }
+      ],
+      "explanation": "3 of 6 difficulty factors could be assessed. Missing factors prevent an overall classification."
+    },
+    "engineering_effort": {
+      "total_estimate": {
+        "minimum": 2.5,
+        "maximum": 6.0,
+        "unit": "hours",
+        "basis": "engineering_estimate",
+        "confidence": "Low",
+        "description": "Approximately 2.5–6 developer-hours for a reference OAuth integration. Excludes external approval waiting time.",
+        "assumptions": [
+          "One developer familiar with OAuth 2.0.",
+          "An existing backend application is available.",
+          "A provider account and test environment are available.",
+          "The target integration uses a supported OAuth flow.",
+          "The developer has permission to configure the application."
+        ],
+        "exclusions": [
+          "Provider application verification waiting time.",
+          "Marketplace review waiting time.",
+          "Administrator approval waiting time.",
+          "Legal and compliance reviews.",
+          "Production infrastructure provisioning.",
+          "Provider-specific API business logic.",
+          "Unexpected debugging or account restrictions."
+        ],
+        "evidence": [
+          {
+            "source_id": "S3",
+            "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+            "quote": "App key/App secret These are values that uniquely identify your app. When you implement OAuth app authorization, you’ll use these values as part of the authorization flow."
+          },
+          {
+            "source_id": "S3",
+            "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+            "quote": "OAuth 2 This area contains items that allow you to configure various portions of the OAuth authorization flow for your app."
+          },
+          {
+            "source_id": "S1",
+            "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+            "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+          },
+          {
+            "source_id": "S1",
+            "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+            "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+          },
+          {
+            "source_id": "S5",
+            "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+            "quote": "redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app's Settings tab in the Developer Console; even 'localhost' must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs."
+          },
+          {
+            "source_id": "S4",
+            "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+            "quote": "Permission type Displays the level of access your app will have to any linked Dropbox account. For non-Business API apps this can be either App folder or Full Dropbox."
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "name": "Application registration",
+          "description": "Create or configure the application and obtain its client configuration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S3",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+                "quote": "App key/App secret These are values that uniquely identify your app. When you implement OAuth app authorization, you’ll use these values as part of the authorization flow."
+              },
+              {
+                "source_id": "S3",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+                "quote": "OAuth 2 This area contains items that allow you to configure various portions of the OAuth authorization flow for your app."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "App key/App secret These are values that uniquely identify your app. When you implement OAuth app authorization, you’ll use these values as part of the authorization flow."
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "OAuth 2 This area contains items that allow you to configure various portions of the OAuth authorization flow for your app."
+            }
+          ]
+        },
+        {
+          "name": "Redirect URI configuration",
+          "description": "Configure and validate the callback URL for the selected OAuth flow.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+              },
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+              },
+              {
+                "source_id": "S5",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app's Settings tab in the Developer Console; even 'localhost' must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+            },
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+            },
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app's Settings tab in the Developer Console; even 'localhost' must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs."
+            }
+          ]
+        },
+        {
+          "name": "Scope and permission configuration",
+          "description": "Identify and configure the minimum permissions required by the integration.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.25,
+            "maximum": 0.75,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S4",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+                "quote": "Permission type Displays the level of access your app will have to any linked Dropbox account. For non-Business API apps this can be either App folder or Full Dropbox."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "Permission type Displays the level of access your app will have to any linked Dropbox account. For non-Business API apps this can be either App folder or Full Dropbox."
+            }
+          ]
+        },
+        {
+          "name": "OAuth authorization implementation",
+          "description": "Implement the authorization request, callback handling and token exchange for the selected flow.",
+          "required": "conditional",
+          "automation": "automatable",
+          "estimate": {
+            "minimum": 0.75,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+              },
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+              },
+              {
+                "source_id": "S5",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app's Settings tab in the Developer Console; even 'localhost' must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+            },
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+            },
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app's Settings tab in the Developer Console; even 'localhost' must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs."
+            }
+          ]
+        },
+        {
+          "name": "Token storage and security",
+          "description": "Implement appropriate token storage and applicable security controls.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.0,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+              },
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+            },
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+            }
+          ]
+        },
+        {
+          "name": "Integration testing",
+          "description": "Test authorization, token handling, permission failures and an authorized API request using a test account.",
+          "required": "conditional",
+          "automation": "partially_automatable",
+          "estimate": {
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "unit": "hours",
+            "basis": "engineering_estimate",
+            "confidence": "Low",
+            "description": "Illustrative developer effort for this implementation task.",
+            "assumptions": [
+              "One developer familiar with OAuth 2.0.",
+              "An existing backend application is available.",
+              "A provider account and test environment are available.",
+              "The target integration uses a supported OAuth flow.",
+              "The developer has permission to configure the application."
+            ],
+            "exclusions": [
+              "Provider application verification waiting time.",
+              "Marketplace review waiting time.",
+              "Administrator approval waiting time.",
+              "Legal and compliance reviews.",
+              "Production infrastructure provisioning.",
+              "Provider-specific API business logic.",
+              "Unexpected debugging or account restrictions."
+            ],
+            "evidence": [
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+              },
+              {
+                "source_id": "S1",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+              },
+              {
+                "source_id": "S5",
+                "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+                "quote": "redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app's Settings tab in the Developer Console; even 'localhost' must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs."
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+            },
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "The PKCE flow is an extension of the code flow that uses dynamically generated codes instead of a secret to perform an OAuth exchange from public clients. The PKCE flow is a newer, more secure alternative to the token (implicit) flow. It is the recommended flow for client-side apps, such as mobile, desktop, or browser JavaScript apps. [Legacy. We recommend the PKCE flow.]"
+            },
+            {
+              "source_id": "S5",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "redirect_uri String? Where to redirect the user after authorization has completed. This must be the exact URI registered under OAuth 2 on your app's Settings tab in the Developer Console; even 'localhost' must be listed if it is used for testing. All redirect URIs must be HTTPS except for localhost URIs."
+            }
+          ]
+        }
+      ],
+      "prerequisites": [
+        "Authorized provider account.",
+        "Existing backend application.",
+        "Access to application configuration.",
+        "A suitable test environment."
+      ],
+      "assumptions": [
+        "One developer familiar with OAuth 2.0.",
+        "An existing backend application is available.",
+        "A provider account and test environment are available.",
+        "The target integration uses a supported OAuth flow.",
+        "The developer has permission to configure the application."
+      ],
+      "exclusions": [
+        "Provider application verification waiting time.",
+        "Marketplace review waiting time.",
+        "Administrator approval waiting time.",
+        "Legal and compliance reviews.",
+        "Production infrastructure provisioning.",
+        "Provider-specific API business logic.",
+        "Unexpected debugging or account restrictions."
+      ],
+      "explanation": "The total is the sum of illustrative task-level engineering estimates. Documentation supports the existence of relevant integration mechanisms, not the numerical duration estimates. These estimates have not been calibrated against measured implementation times."
+    },
+    "approval": {
+      "user_consent": {
+        "name": "OAuth user consent",
+        "authority": "end_user",
+        "status": "unknown",
+        "description": "Authorization granted by the appropriate user or resource owner. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "workspace_admin_approval": {
+        "name": "Workspace administrator approval",
+        "authority": "workspace_admin",
+        "status": "unknown",
+        "description": "Approval controlled by the workspace or team administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "organization_admin_approval": {
+        "name": "Organization administrator approval",
+        "authority": "organization_admin",
+        "status": "unknown",
+        "description": "Approval controlled by an organization, enterprise or tenant administrator. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "provider_review": {
+        "name": "Provider application verification",
+        "authority": "provider",
+        "status": "unknown",
+        "description": "Application verification, security review or other approval performed by the provider. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "marketplace_review": {
+        "name": "Marketplace review",
+        "authority": "marketplace",
+        "status": "unknown",
+        "description": "Review associated with listing or distributing an application through a provider marketplace. The applicable requirement has not been established.",
+        "applies_when": "Not established",
+        "required_actions": [],
+        "required_materials": [],
+        "human_action_required": null,
+        "timeline": {
+          "minimum": null,
+          "maximum": null,
+          "unit": null,
+          "basis": "unknown",
+          "confidence": "Unknown",
+          "description": "Unknown — no supported authority-specific approval duration was established.",
+          "assumptions": [],
+          "exclusions": [],
+          "evidence": []
+        },
+        "evidence": [],
+        "uncertainties": [
+          "No supported approval requirement was established for this authority.",
+          "No dependable approval duration has been established."
+        ]
+      },
+      "overall_timeline": {
+        "minimum": null,
+        "maximum": null,
+        "unit": null,
+        "basis": "unknown",
+        "confidence": "Unknown",
+        "description": "Unknown — no dependable overall approval duration was established.",
+        "assumptions": [],
+        "exclusions": [],
+        "evidence": []
+      },
+      "summary": "Requirements needing confirmation: OAuth user consent, Workspace administrator approval, Organization administrator approval, Provider application verification, Marketplace review.",
+      "uncertainties": [
+        "Approval requirements depend on the intended scopes, application type, account policies and distribution model.",
+        "User consent is not equivalent to provider application verification.",
+        "Marketplace listing review is not automatically required for every OAuth integration.",
+        "A documented processing duration does not guarantee approval.",
+        "Suggested actions are engineering guidance, not independently verified provider submission instructions.",
+        "No real application submission or approval process has been tested."
+      ]
+    },
+    "agent_access": {
+      "capabilities": [
+        {
+          "action": "Prepare application registration",
+          "automation": "partially_automatable",
+          "description": "An agent can potentially prepare registration instructions and configuration values. Actual app creation requires authorized access and a supported interface.",
+          "prerequisites": [
+            "Provider documentation.",
+            "Authorized developer account."
+          ],
+          "restrictions": [
+            "Do not assume an app registration API exists.",
+            "Do not bypass account verification or provider access restrictions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "App key/App secret These are values that uniquely identify your app. When you implement OAuth app authorization, you’ll use these values as part of the authorization flow."
+            },
+            {
+              "source_id": "S3",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "OAuth 2 This area contains items that allow you to configure various portions of the OAuth authorization flow for your app."
+            }
+          ]
+        },
+        {
+          "action": "Recommend OAuth scopes",
+          "automation": "automatable",
+          "description": "An agent can map documented permissions to intended application features and recommend least-privilege scope configurations.",
+          "prerequisites": [
+            "Documented provider permissions.",
+            "A defined integration use case."
+          ],
+          "restrictions": [
+            "Recommendations require review.",
+            "The agent cannot grant itself additional permissions."
+          ],
+          "evidence": [
+            {
+              "source_id": "S4",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/tutorial/app-console",
+              "quote": "Permission type Displays the level of access your app will have to any linked Dropbox account. For non-Business API apps this can be either App folder or Full Dropbox."
+            }
+          ]
+        },
+        {
+          "action": "Prepare OAuth authorization request",
+          "automation": "automatable",
+          "description": "An agent can potentially construct an authorization request using documented endpoints and parameters.",
+          "prerequisites": [
+            "Valid client configuration.",
+            "Documented authorization endpoint.",
+            "Correct redirect URI.",
+            "Required security parameters."
+          ],
+          "restrictions": [
+            "The authorization request must respect the selected OAuth flow.",
+            "Constructing a request does not grant authorization."
+          ],
+          "evidence": [
+            {
+              "source_id": "S1",
+              "source_url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+              "quote": "This isn’t an API call—it’s the web page that lets the user sign in to Dropbox and authorize your app. After the user decides whether or not to authorize your app, they will be redirected to the URI specified by redirect_uri. OAuth 2.0 supports three authorization flows: The code flow returns an authorization code via the optional redirect_uri callback which should then be converted into a bearer access token using the /oauth2/token call. This is the recommended flow for apps that are running on a server."
+            }
+          ]
+        },
+        {
+          "action": "Grant interactive OAuth consent",
+          "automation": "unknown",
+          "description": "Where interactive consent applies, authorization must come from the appropriate user or authorized party.",
+          "prerequisites": [
+            "Authorized user.",
+            "Valid authorization request."
+          ],
+          "restrictions": [
+            "An agent must not approve consent on behalf of an unauthorized user.",
+            "Existing grants and non-interactive flows may behave differently."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Exchange authorization code",
+          "automation": "unknown",
+          "description": "An authorized backend can automate the token exchange when the provider documents an applicable code flow.",
+          "prerequisites": [
+            "Valid authorization code.",
+            "Required client authentication.",
+            "Applicable OAuth security parameters."
+          ],
+          "restrictions": [
+            "Never expose client secrets in frontend code or agent prompts.",
+            "Use the documented token endpoint."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Manage token refresh or rotation",
+          "automation": "unknown",
+          "description": "An authorized backend can implement documented refresh or rotation mechanisms where supported and enabled.",
+          "prerequisites": [
+            "Applicable token lifecycle mechanism.",
+            "Valid credentials.",
+            "Secure token storage."
+          ],
+          "restrictions": [
+            "Refresh behavior is provider-specific.",
+            "Do not assume tokens expire by default.",
+            "Do not assume refresh tokens are issued."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Obtain administrator approval",
+          "automation": "unknown",
+          "description": "An agent may prepare an approval request, but cannot independently grant administrator authorization.",
+          "prerequisites": [
+            "Applicable approval requirement.",
+            "Authorized administrator."
+          ],
+          "restrictions": [
+            "Administrator approval must not be bypassed.",
+            "Approval may depend on workspace or organization policy."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Prepare provider review submission",
+          "automation": "unknown",
+          "description": "An agent may assist with technical documentation and review preparation. Submission and approval depend on the applicable provider process.",
+          "prerequisites": [
+            "Documented review requirements.",
+            "Authorized application owner.",
+            "Applicable review materials."
+          ],
+          "restrictions": [
+            "Do not fabricate compliance claims.",
+            "Do not guarantee provider approval.",
+            "Do not treat marketplace listing as universally mandatory."
+          ],
+          "evidence": []
+        },
+        {
+          "action": "Execute authorized API operations",
+          "automation": "unknown",
+          "description": "An agent may execute documented API operations through an authorized integration runtime.",
+          "prerequisites": [
+            "Valid access token.",
+            "Required permissions.",
+            "Documented API operation.",
+            "An implemented execution tool."
+          ],
+          "restrictions": [
+            "Only perform authorized operations.",
+            "Respect rate limits and provider policy.",
+            "OAuth access does not imply access to every provider API.",
+            "APM research tools do not themselves execute provider business operations."
+          ],
+          "evidence": []
+        }
+      ],
+      "human_actions": [
+        "Ensure an authorized account owner can create or configure the application."
+      ],
+      "limitations": [
+        "Automation classifications describe potential engineering capabilities, not tools already implemented by APM.",
+        "An AI agent must not bypass OAuth consent or administrator approval.",
+        "Credentials and tokens must be handled through an authorized secure runtime.",
+        "Provider access is limited by granted permissions and applicable policies.",
+        "No real OAuth installation or provider approval has been tested."
+      ],
+      "summary": "3 of 9 capability areas have relevant supporting documentation. Automation classifications are engineering judgments and have not been validated through real provider execution."
+    },
+    "limitations": [
+      "Difficulty scoring uses an evidence-based heuristic.",
+      "Engineering estimates are planning assumptions.",
+      "External approval waiting time is excluded from engineering effort.",
+      "Unknown requirements must not be interpreted as unnecessary.",
+      "Documentation research does not prove successful OAuth installation.",
+      "Machine verification is not independent human verification."
+    ],
+    "generated_at": "2026-12-08T08:13:05.599740+00:00"
+  }
+}
