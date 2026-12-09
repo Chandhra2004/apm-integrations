@@ -210,9 +210,6 @@ function Report({ report: r, onEndSession, onResearch, busy }) {
 
         {isPublicReport(r) ? (
           <div className="inline">
-            {r.cache_hit && (
-              <a className="secondary" href={`?guide=${encodeURIComponent(r.guideSlug)}`}>Shareable guide link</a>
-            )}
             {r.cache_hit && <button className="secondary" disabled={busy} onClick={onResearch}>Research current docs</button>}
             <button className="secondary" onClick={() => exportReport(true)}><Download size={16} /> Export Markdown</button>
             <button className="secondary" onClick={() => exportReport()}><Download size={16} /> Export JSON</button>
@@ -524,7 +521,6 @@ function enrichReport(payload, privateSession = false, researchRequest = null) {
     freshness: payload.freshness,
     cache_hit: payload.cache_hit,
     guide_metadata: payload.metadata,
-    guideSlug: payload.metadata?.slug || payload.provider || payload.report?.provider,
     sourceConfirmation: payload.source_confirmation,
     privateSession,
     researchRequest,

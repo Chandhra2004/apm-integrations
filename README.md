@@ -1,5 +1,7 @@
 # APM Integrations
 
+[Open the live app](https://apm-integrations.onrender.com/) · [Source repository](https://github.com/Chandhra2004/apm-integrations)
+
 APM Integrations helps AI agent builders plan and implement OAuth connections. Look up a provider to see how to register an app, which permissions to request, what approval applies, and where a developer, administrator, or end user needs to act.
 
 A provider OAuth app identifies the developer's integration and defines its callbacks and permissions. Each end user authorizes their own account. Some providers are supported by managed OAuth, so checking whether you need to register your own client is an early decision. [Composio managed OAuth directory](https://docs.composio.dev/toolkits/managed-auth)
@@ -8,16 +10,18 @@ A provider OAuth app identifies the developer's integration and defines its call
 
 | Try | What to look for |
 | --- | --- |
-| Open [LinkedIn](http://localhost:5173/?guide=linkedin) | A cached, self-service setup guide with a 2.5–6 hour engineering estimate, steps, citations, and Markdown export. |
-| Compare [Slack](http://localhost:5173/?guide=slack) and [Google Drive](http://localhost:5173/?guide=google-drive) | Slack's workspace pilot differs from Marketplace review. Google's review depends on audience and scope classification. Engineering time and approval wait appear separately. |
+| Open [LinkedIn](https://apm-integrations.onrender.com/?guide=linkedin) | A cached, self-service setup guide with a 2.5–6 hour engineering estimate, steps, citations, and Markdown export. |
+| Compare [Slack](https://apm-integrations.onrender.com/?guide=slack) and [Google Drive](https://apm-integrations.onrender.com/?guide=google-drive) | Slack's workspace pilot differs from Marketplace review. Google's review depends on audience and scope classification. Engineering time and approval wait appear separately. |
 | Enter **figma.com** in **Live research** | Figma is outside the library. The app runs discovery, retrieval, claim verification, and guide assembly for this request. Look for the live label, cited steps, and any unresolved checks. |
 | Expand the assessment and open **Sources** or **Trace** | Inspect the basis for the estimate, source excerpts, unknowns, and the workflow stages that ran. |
 
-The take-home has 12 prebuilt guides. Adding providers to the library requires evidence review. Research requests can cover providers beyond the library.
+The take-home has 12 prebuilt guides. Adding providers to the library requires evidence review. Research requests can cover providers beyond the library. The hosted app runs on Render's free plan and can take a moment to start after inactivity.
 
 ## Live example · Figma
 
 On December 9, 2026, I submitted **Figma** through the same FastAPI endpoint the browser uses, with a fresh SQLite database and actual Nemotron inference. The library lookup returned `404`. The research request returned `200` in **95.9 seconds**, with `origin=live`, `cache_hit=false`, and a **partial** guide. The run classified five of eight claims as supported. That count describes this run's verification results.
+
+A separate run on the public app returned a partial guide with two official sources, one supported claim, and two partially supported claims. The hosted run used one targeted recovery attempt.
 
 | Returned step | What the guide established |
 | --- | --- |
@@ -68,7 +72,7 @@ Open the [dashboard](http://localhost:5173) or [API documentation](http://127.0.
 | Orchestration | **LangGraph** routes a typed research state through discovery, retrieval, verification, recovery, and reporting. |
 | Model | **NVIDIA Nemotron 3.5 Lightning** through the OpenAI-compatible client drafts and verifies claims. |
 | Discovery and ingestion | **DDGS** finds candidate documentation. A restricted HTTPS scraper with **Beautiful Soup** extracts authorized pages before chunking and indexing. |
-| Retrieval and storage | **Sentence Transformers** `all-MiniLM-L6-v2` produces local embeddings. **NumPy** ranks by cosine similarity. **SQLite and SQLAlchemy** store provider data, evidence, and session decisions. |
+| Retrieval and storage | **Sentence Transformers** `all-MiniLM-L6-v2` produces embeddings in the default local setup. The hosted container uses hashed terms to fit the free instance's memory limit. **NumPy** ranks by cosine similarity. **SQLite and SQLAlchemy** store provider data, evidence, and session decisions. |
 | Agent interface | **MCP Python SDK / FastMCP** exposes the research and library tools over stdio. |
 | Delivery and tests | **Docker** packages one origin for the UI and API. **pytest, FastAPI TestClient, and Node's test runner** exercise the flows. |
 
@@ -142,24 +146,5 @@ Run `python -m app.mcp_server` from `backend` with the virtual environment activ
 - **Evidence and estimates.** Provider requirements link to source excerpts. Difficulty and engineering hours come from a planning rubric. Provider review time appears separately when supported.
 - **Public and session-scoped evidence.** Curated official sources can enter the shared index. Exact user-approved URLs stay scoped to their session. The scraper validates public DNS and every redirect. Revalidation blocks revoked evidence. Public guides can be exported, and private session reports stay in the browser tab.
 - **A focused take-home.** The app researches and explains setup. Credentialed registration, OAuth installation, and provider submissions require a human and were outside this verification.
-
-
-
-## Verify and deploy
-
-```powershell
-# From backend
-$testBase = Join-Path $PWD ('venv\pytest-' + [guid]::NewGuid())
-.\venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp $testBase
-
-# From frontend
-npm.cmd run lint
-npm.cmd run build
-node --test test/reportUtils.test.js
-```
-
-The backend suite passed **373 tests** after the Figma fixes. It uses disposable SQLite storage and controlled external responses. The evaluation dataset and runner under `backend/app/evaluation` check selected reference answers and citation behavior. Those checks measure performance on the selected cases. A live evaluation run can consume model quota.
-
-The Dockerfile builds a single-origin service with a persistent SQLite volume. For hosting, configure HTTPS, a persistent database path, a server-side inference key, and `/api/health`. For separate frontend and API hosts, configure `VITE_API_URL` and `APM_CORS_ORIGINS`. A public hosted URL is pending.
 
 [GitHub source branch](https://github.com/Chandhra2004/apm-integrations/tree/main)
