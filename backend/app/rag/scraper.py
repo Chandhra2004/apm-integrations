@@ -42,6 +42,7 @@ from app.rag.domain_registry import (
     normalize_source_url,
     UnsafeSourceError,
 )
+from app.rag.redaction import redact_provider_tokens
 
 from app.rag.sources import (
     require_authorized_source,
@@ -2135,30 +2136,15 @@ def extract_document(
     )
 
     if content_type in HTML_CONTENT_TYPES:
+        document = extract_html_document(url, content, charset)
+    elif content_type in TEXT_CONTENT_TYPES:
+        document = extract_text_document(url, content, charset)
+    else:
+        raise ScraperContentError("Unsupported document format")
 
-        return extract_html_document(
-
-            url,
-
-            content,
-
-            charset,
-        )
-
-    if content_type in TEXT_CONTENT_TYPES:
-
-        return extract_text_document(
-
-            url,
-
-            content,
-
-            charset,
-        )
-
-    raise ScraperContentError(
-        "Unsupported document format"
-    )
+    document["title"] = redact_provider_tokens(document["title"])
+    document["text"] = redact_provider_tokens(document["text"])
+    return document
 
 
 # ============================================================

@@ -55,7 +55,7 @@ For a complete example, open [the local LinkedIn guide](http://localhost:5173/?g
 
 ## Verify and deploy
 
-From `backend`, run `python -m pytest -q -p no:cacheprovider` in the virtual environment. If Windows denies access to its pytest temp directory, pass `--basetemp` with a fresh directory under `backend/venv`. Pytest uses a disposable SQLite database and disables model inference. The dynamic-source tests run FastAPI, LangGraph, authorization, scraping policy, and SQLite with controlled search, HTTP responses, embeddings, and model outputs. From `frontend`, run `npm run lint`, `npm run build`, and `node --test test/reportUtils.test.js`. See [project status](PROJECT_STATUS.md) for verified results and remaining deployment work.
+From `backend`, run `python -m pytest -q -p no:cacheprovider` in the virtual environment. If Windows denies access to its pytest temp directory, pass `--basetemp` with a fresh directory under `backend/venv`. Pytest uses a disposable SQLite database and disables model inference. The dynamic-source tests run FastAPI, LangGraph, authorization, scraping policy, and SQLite with controlled search, HTTP responses, embeddings, and model outputs. From `frontend`, run `npm run lint`, `npm run build`, and `node --test test/reportUtils.test.js`.
 
 The `Dockerfile` builds a single-origin React and FastAPI service. To run it locally with cached guides and persistent SQLite storage:
 

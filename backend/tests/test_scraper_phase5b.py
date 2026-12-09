@@ -27,6 +27,7 @@ from app.rag.scraper import (
     create_tls_context,
     authorize_source,
     authorize_redirect,
+    extract_document,
     extract_html_document,
     extract_text_document,
     parse_content_type,
@@ -585,6 +586,22 @@ def test_insufficient_content():
 
             b"Short text",
         )
+
+
+def test_document_extraction_redacts_provider_token_examples():
+    slack_example = "xoxb-" + "123-" * 4 + "example"
+    dropbox_example = "sl." + "A" * 40
+    content = f"# OAuth Guide {slack_example}\n\n{DOCUMENT_TEXT}\n\n{dropbox_example}"
+    document = extract_document(UNKNOWN_URL, {
+        "content_type": "text/markdown",
+        "body": content.encode("utf-8"),
+        "charset": "utf-8",
+    })
+    assert slack_example not in document["title"]
+    assert slack_example not in document["text"]
+    assert dropbox_example not in document["text"]
+    assert "[REDACTED_TOKEN]" in document["text"]
+    assert "access token" in document["text"]
 
 
 def test_antibot_page_rejected():
