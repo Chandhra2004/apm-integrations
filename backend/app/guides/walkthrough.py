@@ -1,5 +1,7 @@
 """Turn supported live research into the same walkthrough used by the library."""
 
+import re
+
 from app.quality.assessment import difficulty_rating, get_supported_claims, get_source_map
 
 
@@ -11,6 +13,14 @@ WALKTHROUGH_TOPICS = (
     ("security", "Secure the connection", "Check credential storage, token expiry, and renewal requirements."),
     ("approval", "Confirm the approval path", "Check when user consent, an administrator, or provider review is required."),
 )
+
+# A supported statement can still land in the wrong model-assigned category.
+# Keep unrelated facts in the research report and leave the setup task open.
+STEP_TOPICS = {
+    "redirect_uri": re.compile(r"\b(?:redirect|redirect_uri|callback)\b", re.IGNORECASE),
+    "oauth_flow": re.compile(r"\b(?:authorization code|authorization endpoint|token endpoint|token exchange|grant type|exchange(?:s|d)? .{0,40}code|authorize URL)\b", re.IGNORECASE),
+    "security": re.compile(r"\b(?:csrf|pkce|state parameter|client secret|credential|credentials|encrypt|encrypted|revocation|refresh token|token rotation|token expiry|token expiration|secure storage)\b", re.IGNORECASE),
+}
 
 
 def provisional_difficulty(assessment):
@@ -36,7 +46,10 @@ def add_live_walkthrough(report, assessment):
     sources = get_source_map(report)
     verified = {}
     for claim in get_supported_claims(report):
-        verified.setdefault(claim["category"], claim)
+        category = claim["category"]
+        topic = STEP_TOPICS.get(category)
+        if topic is None or topic.search(claim["statement"]):
+            verified.setdefault(category, claim)
 
     steps = []
     next_checks = []

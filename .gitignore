@@ -2,6 +2,7 @@
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .venv/
 venv/
 
@@ -28,6 +29,10 @@ dist/
 Thumbs.db
 
 *.db.backup
-*.db-wal
-*.db-shm
+*.db-*
+*.sqlite-*
+*.sqlite3-*
 /data/guides/*.json.bak
+/data/evaluations/*.json
+/backend/*-oauth-report.json
+/backend/*-assessment.json

@@ -44,6 +44,10 @@ RULES:
 
 15. Never claim a real OAuth installation was tested.
 
+16. Keep the requested product and API in scope.
+    A provider's own MCP server authorization is separate from setting up
+    an OAuth client for its REST API. Use facts about the specified flow.
+
 Return only valid JSON matching the supplied schema.
 """
 

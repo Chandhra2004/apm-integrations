@@ -34,11 +34,7 @@ def ask_nemotron(
     max_tokens: int = 8192
 ) -> str:
 
-    import sys
-
     client = get_nemotron_client()
-
-    
     response = client.chat.completions.create(
         model=NVIDIA_MODEL,
         messages=[
@@ -78,23 +74,6 @@ def ask_nemotron(
         getattr(message, "reasoning_content", None)
         or getattr(message, "reasoning", None)
         or ""
-    )
-
-    print(
-        "\n========== NEMOTRON DEBUG ==========",
-        file=sys.stderr
-    )
-
-    print("Model:", NVIDIA_MODEL, file=sys.stderr)
-    print("Max tokens:", max_tokens, file=sys.stderr)
-    print("Finish reason:", choice.finish_reason, file=sys.stderr)
-    print("Token usage:", response.usage, file=sys.stderr)
-    print("Content length:", len(content), file=sys.stderr)
-    print("Reasoning length:", len(reasoning), file=sys.stderr)
-
-    print(
-        "====================================\n",
-        file=sys.stderr
     )
 
     if choice.finish_reason == "length":
@@ -163,8 +142,6 @@ def ask_json(
     max_tokens: int = 8192
 ) -> dict:
 
-    import sys
-
     schema_text = json.dumps(
         schema.model_json_schema(),
         ensure_ascii=False,
@@ -184,12 +161,6 @@ def ask_json(
 
     for attempt in range(max_attempts):
 
-        print(
-            f"[NEMOTRON] JSON generation attempt "
-            f"{attempt + 1}/{max_attempts}",
-            file=sys.stderr
-        )
-
         try:
 
             response = ask_nemotron(
@@ -202,11 +173,6 @@ def ask_json(
 
             validated = schema.model_validate(parsed)
 
-            print(
-                "[NEMOTRON] JSON validation successful",
-                file=sys.stderr
-            )
-
             return validated.model_dump()
 
         except (ValueError, TypeError) as exc:
@@ -216,7 +182,7 @@ def ask_json(
             logger.warning(
                 "JSON generation attempt %s failed: %s",
                 attempt + 1,
-                str(exc)
+                type(exc).__name__,
             )
 
             full_prompt = (
@@ -233,5 +199,5 @@ def ask_json(
     raise ValueError(
         "Unable to generate valid structured output "
         f"after {max_attempts} attempts. "
-        f"Last error: {last_error}"
-    ) from last_error
+        f"Last error type: {type(last_error).__name__}."
+    ) from None

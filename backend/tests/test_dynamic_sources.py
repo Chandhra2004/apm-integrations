@@ -8,7 +8,9 @@ import pytest
 
 from app import main
 from app.database import load_session_document_chunks
+from app.guides.walkthrough import add_live_walkthrough
 from app.rag import discovery, domain_registry, ingestion, retriever, scraper
+from app.rag.sources import get_official_sources
 
 workflow = importlib.import_module("app.agents.workflow")
 PROVIDER = "orchard fixture"
@@ -153,3 +155,29 @@ def test_public_live_guide_has_steps_when_only_core_requirements_verify(dynamic_
     assert len(result["report"]["implementation_steps"]) == 3
     assert result["report"]["next_checks"]
     assert client.get(f"/api/guides/{PROVIDER}").status_code == 404
+
+
+def test_figma_oauth_docs_are_discoverable_on_a_library_cache_miss():
+    urls = {source["url"] for source in get_official_sources("figma")}
+    assert "https://developers.figma.com/docs/rest-api/oauth-apps/" in urls
+    assert "https://developers.figma.com/docs/rest-api/scopes/" in urls
+
+
+def test_supported_but_off_topic_claims_leave_the_setup_step_open():
+    statements = (
+        ("redirect_uri", "The provider uses the same API base URL for all endpoints."),
+        ("security", "The provider publishes an OpenAPI specification for its SDKs."),
+        ("oauth_flow", "Exchange the authorization code at the token endpoint."),
+    )
+    report = {
+        "sources": [{"source_id": "S1", "source_url": SOURCE, "content": " ".join(text for _, text in statements)}],
+        "claims": [
+            {"category": category, "status": "SUPPORTED", "statement": text,
+             "evidence": [{"source_id": "S1", "quote": text}]}
+            for category, text in statements
+        ],
+    }
+    add_live_walkthrough(report, None)
+    assert [step["title"] for step in report["implementation_steps"]] == ["Connect an account"]
+    assert any("redirect" in check for check in report["next_checks"])
+    assert any("credential" in check for check in report["next_checks"])
