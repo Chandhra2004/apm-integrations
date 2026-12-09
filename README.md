@@ -145,6 +145,6 @@ Run `python -m app.mcp_server` from `backend` with the virtual environment activ
 - **Fast answer and fresh answer.** The prebuilt path serves citation-validated JSON without inference. The live path gathers current evidence and can return a partial guide while launch questions are still open.
 - **Evidence and estimates.** Provider requirements link to source excerpts. Difficulty and engineering hours come from a planning rubric. Provider review time appears separately when supported.
 - **Public and session-scoped evidence.** Curated official sources can enter the shared index. Exact user-approved URLs stay scoped to their session. The scraper validates public DNS and every redirect. Revalidation blocks revoked evidence. Public guides can be exported, and private session reports stay in the browser tab.
-- **A focused take-home.** The app researches and explains setup. Credentialed registration, OAuth installation, and provider submissions require a human and were outside this verification.
+- **A focused Application.** The app researches and explains setup. Credentialed registration, OAuth installation, and provider submissions require a human and were outside this verification.
 
 [GitHub source branch](https://github.com/Chandhra2004/apm-integrations/tree/main)
