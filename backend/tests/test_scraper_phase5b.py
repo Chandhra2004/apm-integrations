@@ -574,6 +574,16 @@ def test_markdown_extraction():
     )
 
 
+def test_html_article_tolerates_sparse_nuls_without_accepting_binary_text():
+    html = f"<article><h1>OAuth Guide</h1><p>{DOCUMENT_TEXT * 15}scope\x00value</p></article>"
+    document = extract_html_document(UNKNOWN_URL, html)
+    assert "scope\ufffdvalue" in document["text"]
+
+    dense_nuls = f"<article>{DOCUMENT_TEXT}{'character\x00' * 100}</article>"
+    with pytest.raises(ScraperContentError, match="Binary content"):
+        extract_html_document(UNKNOWN_URL, dense_nuls)
+
+
 def test_insufficient_content():
 
     with pytest.raises(

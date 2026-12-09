@@ -536,6 +536,19 @@ DEFAULT_SEARCH_PROFILE = {
 
 CURATED_FALLBACK_SOURCES = {
 
+    "figma": [
+        {
+            "title": "Figma OAuth apps",
+            "url": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+            "topic": "oauth_flow",
+        },
+        {
+            "title": "Figma REST API scopes",
+            "url": "https://developers.figma.com/docs/rest-api/scopes/",
+            "topic": "permissions",
+        },
+    ],
+
     "whatsapp": [
 
         {

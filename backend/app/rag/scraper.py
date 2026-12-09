@@ -1956,6 +1956,12 @@ def extract_html_document(
         strip=False,
     )
 
+    # Some otherwise valid HTML articles include a few stray NUL characters.
+    # Keep a replacement character so adjacent OAuth identifiers stay distinct.
+    null_count = text.count("\x00")
+    if container.name in {"main", "article"} and 0 < null_count * 1000 <= len(text):
+        text = text.replace("\x00", "\ufffd")
+
     text = normalize_document_text(
         text
     )
