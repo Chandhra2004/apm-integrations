@@ -32,7 +32,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from typing import Any
 
-from app.rag.embeddings import embed_query
+from app.rag.embeddings import ACTIVE_MODEL_NAME, embed_query
 
 from app.rag.vector_store import (
     similarity_search,
@@ -2252,9 +2252,7 @@ def get_retriever_health() -> dict:
 
     return {
         "status": "configured",
-        "embedding_model": (
-            "sentence-transformers/all-MiniLM-L6-v2"
-        ),
+        "embedding_model": ACTIVE_MODEL_NAME,
         "embedding_dimension": 384,
         "vector_store": "SQLite + NumPy",
         "retrieval_strategy": "hybrid_relevance",

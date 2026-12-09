@@ -45,6 +45,7 @@ from app.rag.domain_registry import (
     classify_source,
     is_curated_official_source,
 )
+from app.rag.embeddings import ACTIVE_MODEL_NAME
 
 
 logger = logging.getLogger(__name__)
@@ -2025,9 +2026,7 @@ def get_vector_store_health() -> dict:
         "database": "SQLite",
         "vector_engine": "NumPy",
         "similarity_metric": "cosine",
-        "embedding_model": (
-            "sentence-transformers/all-MiniLM-L6-v2"
-        ),
+        "embedding_model": ACTIVE_MODEL_NAME,
         "embedding_dimension": EMBEDDING_DIMENSION,
         "default_top_k": DEFAULT_TOP_K,
         "maximum_top_k": MAX_TOP_K,

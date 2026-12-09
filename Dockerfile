@@ -10,14 +10,14 @@ FROM python:3.12-slim-bookworm
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     APM_FRONTEND_DIST=/opt/apm/frontend/dist \
-    APM_DATABASE_PATH=/var/lib/apm/apm.db \
-    HF_HOME=/var/lib/apm/huggingface \
+    APM_DATABASE_PATH=/var/lib/apm/apm-hashing-v1.db \
+    APM_EMBEDDING_BACKEND=hashing \
     ENABLE_ADMIN_ENDPOINTS=false \
     ENABLE_SESSION_SOURCE_RESEARCH=false
 WORKDIR /opt/apm/backend
 COPY backend/requirements.txt ./
-RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch \
-    && python -m pip install --no-cache-dir -r requirements.txt \
+RUN sed '/^sentence-transformers$/d; /^pytest$/d' requirements.txt > /tmp/runtime-requirements.txt \
+    && python -m pip install --no-cache-dir -r /tmp/runtime-requirements.txt \
     && useradd --create-home apm \
     && install -d -o apm -g apm /var/lib/apm
 COPY backend/app ./app

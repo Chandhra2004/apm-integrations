@@ -58,7 +58,7 @@ from app.rag.scraper import (
 
 from app.rag.chunker import chunk_text
 
-from app.rag.embeddings import embed_texts
+from app.rag.embeddings import ACTIVE_MODEL_NAME, embed_texts
 
 
 logger = logging.getLogger(__name__)
@@ -2138,9 +2138,7 @@ def get_ingestion_health() -> dict:
     return {
         "status": "configured",
         "embedding_provider": "local",
-        "embedding_model": (
-            "sentence-transformers/all-MiniLM-L6-v2"
-        ),
+        "embedding_model": ACTIVE_MODEL_NAME,
         "embedding_dimension": (
             EXPECTED_EMBEDDING_DIMENSION
         ),
